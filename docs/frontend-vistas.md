@@ -3,6 +3,10 @@
 Qué pantallas tiene el frontend, qué ve cada rol, qué campos lleva cada formulario, qué ruta de la API usa
 y quién la hace. Por ahora importa que **las vistas funcionen**; el diseño fino viene después.
 
+> [!IMPORTANT]
+> El reparto actual de páginas está en la [guía del equipo frontend](../tecnifix-frontend/equipo-frontend/README.md).
+> Si no coincide con este documento, vale la guía.
+
 - Plan técnico completo: `docs/plan-tecnico.html` · Modelo de datos: `docs/modelo-er.png`
 - Base ya lista (la hizo Oscar): login, menú por rol, protección de páginas, componentes comunes y datos de prueba.
   Cómo usarla: `tecnifix-frontend/README.md`.

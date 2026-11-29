@@ -3,6 +3,11 @@
 Interfaz web que consume la API del backend (`Sistema_de_Gestion_de_Ventas/tecnifix-backend`). Usa el
 **App Router** de Next.js 14, **Tailwind CSS 3** y componentes **shadcn/ui** (en JavaScript).
 
+> [!IMPORTANT]
+> **Equipo frontend: lean sus páginas antes de empezar.**
+> [Gabriel (Haro)](equipo-frontend/guia-diseno-gabriel.md) · [Adriana y Yakeli](equipo-frontend/guia-diseno-ventas.md) ·
+> [guía del equipo](equipo-frontend/README.md)
+
 ## Cómo correr
 
 ```bash
