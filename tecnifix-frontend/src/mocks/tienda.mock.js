@@ -215,12 +215,12 @@ export const COMPROMISOS = [
 
 // Reseñas de ejemplo (datos de prueba, se marcan así en la página).
 export const RESENAS = [
-  { autor: 'Milagros C.', fecha: '11/2026', producto: 'SSD NVMe M.2 de 1 TB', estrellas: 5, texto: 'Llevé mi laptop que tardaba cinco minutos en prender. Me instalaron el SSD en la tienda y ahora enciende en segundos.' },
-  { autor: 'Renzo A.', fecha: '10/2026', producto: 'Cargador GaN 65 W', estrellas: 5, texto: 'Dejé de cargar tres cargadores en la mochila. Con este cargo la laptop y el celular a la vez.' },
-  { autor: 'Kiara P.', fecha: '10/2026', producto: 'Pantalla de repuesto OLED', estrellas: 4, texto: 'Confirmaron por mensaje que había stock de mi modelo antes de ir. El cambio fue rápido.' },
-  { autor: 'Diego V.', fecha: '09/2026', producto: 'Kit de destornilladores 64 en 1', estrellas: 5, texto: 'Las puntas no se barren y el estuche trae todo rotulado. Lo uso para reparar las consolas de mis primos.' },
-  { autor: 'Fiorella M.', fecha: '09/2026', producto: 'Memoria RAM DDR4 16 GB', estrellas: 5, texto: 'Me revisaron qué memoria aceptaba mi laptop antes de venderme. Buena atención.' },
-  { autor: 'Joaquín T.', fecha: '08/2026', producto: 'Teclado mecánico RGB', estrellas: 5, texto: 'Me dieron boleta electrónica al toque y el teclado llegó sellado.' },
+  { autor: 'Milagros C.', slug: 'ssd-nvme-1tb', fecha: '11/2026', producto: 'SSD NVMe M.2 de 1 TB', estrellas: 5, texto: 'Llevé mi laptop que tardaba cinco minutos en prender. Me instalaron el SSD en la tienda y ahora enciende en segundos.' },
+  { autor: 'Renzo A.', slug: 'cargador-gan-65w', fecha: '10/2026', producto: 'Cargador GaN 65 W', estrellas: 5, texto: 'Dejé de cargar tres cargadores en la mochila. Con este cargo la laptop y el celular a la vez.' },
+  { autor: 'Kiara P.', slug: 'pantalla-celular-oled', fecha: '10/2026', producto: 'Pantalla de repuesto OLED', estrellas: 4, texto: 'Confirmaron por mensaje que había stock de mi modelo antes de ir. El cambio fue rápido.' },
+  { autor: 'Diego V.', slug: 'kit-destornilladores-64', fecha: '09/2026', producto: 'Kit de destornilladores 64 en 1', estrellas: 5, texto: 'Las puntas no se barren y el estuche trae todo rotulado. Lo uso para reparar las consolas de mis primos.' },
+  { autor: 'Fiorella M.', slug: 'memoria-ram-ddr4-16gb', fecha: '09/2026', producto: 'Memoria RAM DDR4 16 GB', estrellas: 5, texto: 'Me revisaron qué memoria aceptaba mi laptop antes de venderme. Buena atención.' },
+  { autor: 'Joaquín T.', slug: 'teclado-mecanico-rgb', fecha: '08/2026', producto: 'Teclado mecánico RGB', estrellas: 5, texto: 'Me dieron boleta electrónica al toque y el teclado llegó sellado.' },
 ];
 
 export const PREGUNTAS = [
@@ -297,3 +297,80 @@ export function recomendar({ equipo, objetivo, presupuesto }) {
   }
   return { exacto: false, productos: [] };
 }
+
+/* ---------- Contenido de ejemplo de la portada (se reemplazará con datos reales) ---------- */
+
+// Contacto de ejemplo: no son datos reales.
+export const CONTACTO = { telefono: '+51 900 000 000', correo: 'hola@tecnifix.example' };
+
+export const MENSAJES = [
+  'Recojo gratis en tienda el mismo día',
+  'Boleta o factura electrónica en cada compra',
+  'Garantía de 6 meses por defecto de fábrica',
+  'Pago con Yape, tarjeta o efectivo',
+  'Instalación gratis de SSD y memoria RAM',
+];
+
+// Escenario "cuatro formas de dar más vida a tu equipo"
+export const DESTACADOS = [
+  {
+    slug: 'cargador-gan-65w', insignia: 'Energía', lema: 'Un cargador para todo, pequeño y frío.',
+    datos: [['Potencia', '65 W'], ['Puertos', '2 USB-C + 1 USB-A'], ['Enchufe', 'Plegable'], ['Sirve para', 'Celular y laptop']],
+  },
+  {
+    slug: 'ssd-nvme-1tb', insignia: 'Velocidad', lema: 'Tu laptop enciende en segundos.',
+    datos: [['Capacidad', '1 TB'], ['Formato', 'M.2 NVMe'], ['Instalación', 'Gratis en tienda'], ['Sirve para', 'Laptop y PC']],
+  },
+  {
+    slug: 'audifonos-bluetooth-anc', insignia: 'Concentración', lema: 'Silencio para estudiar o trabajar.',
+    datos: [['Batería', 'Hasta 40 h'], ['Conexión', 'Bluetooth 5.3'], ['Cancelación', 'Activa'], ['Carga', 'USB-C']],
+  },
+  {
+    slug: 'teclado-mecanico-rgb', insignia: 'Comodidad', lema: 'Cada tecla responde como la primera vez.',
+    datos: [['Switches', 'Rojos'], ['Luz', 'RGB'], ['Conexión', 'USB'], ['Sirve para', 'Estudio y juego']],
+  },
+];
+
+export const GARANTIAS = ['Productos sellados', 'Garantía por escrito', 'Recojo el mismo día', 'Yape, tarjeta o efectivo'];
+
+// Boleta que se llena sola
+export const BOLETA = [
+  ['SSD NVMe 1 TB', 1, 259], ['Memoria RAM 16 GB', 1, 189], ['Pasta térmica', 1, 49.9], ['Cable USB-C 2 m', 2, 39.9],
+  ['Cargador GaN 65 W', 1, 149], ['Instalación de SSD', 1, 0], ['Limpieza interna', 1, 35], ['Paño de microfibra', 1, 0],
+];
+
+export const PRUEBAS = [
+  { dato: 'Comprobante', titulo: 'Boleta o factura electrónica', detalle: 'Con serie, número e IGV de 18 % en cada venta.', enlace: null },
+  { dato: 'Inventario', titulo: 'Stock en tiempo real', detalle: 'La tienda y la caja usan el mismo inventario.', enlace: { texto: 'Ver stock', href: '/catalogo' } },
+  { dato: 'Garantía', titulo: 'Seis meses por escrito', detalle: 'Tres meses en pantallas de repuesto.', enlace: null },
+  { dato: 'Precio', titulo: 'Precio final con IGV', detalle: 'Sin recargo por pagar con Yape o tarjeta.', enlace: null },
+  { dato: 'Producto', titulo: 'Caja original sellada', detalle: 'Puedes abrirlo frente al vendedor.', enlace: null },
+  { dato: 'Compatibilidad', titulo: 'Revisamos tu modelo', detalle: 'Antes de cobrar confirmamos que sí te sirva.', enlace: { texto: 'Asistente', href: '/#asistente' } },
+  { dato: 'Instalación', titulo: 'SSD y RAM sin costo', detalle: 'Se instala y se prueba en el momento.', enlace: { texto: 'Ver SSD', href: '/catalogo?categoria=almacenamiento' } },
+  { dato: 'Soporte', titulo: 'Ayuda después de comprar', detalle: 'Escríbenos con tu número de comprobante.', enlace: null },
+];
+
+export const GUIAS = [
+  {
+    archivo: 'guias/ssd.md', sobre: 'Cambiar a SSD', imagen: foto('photo-1597138804456-e7dca7f59d54'),
+    titulo: 'Cómo saber si tu laptop acepta un SSD', resumen: 'Tres datos que revisar antes de comprar, sin abrir el equipo.',
+    pasos: ['Busca el modelo exacto en la etiqueta inferior o en la configuración del sistema.', 'Averigua si usa disco de 2.5 pulgadas, ranura M.2 SATA o M.2 NVMe.', 'Respalda tus archivos antes de cualquier cambio.', 'Si tienes dudas, tráela: la revisamos antes de venderte.'],
+  },
+  {
+    archivo: 'guias/cargadores.md', sobre: 'Energía', imagen: foto('photo-1557767382-97b28f5488e7'),
+    titulo: 'Por qué el cable importa tanto como el cargador', resumen: 'La potencia que anuncia la caja solo llega si el cable la soporta.',
+    pasos: ['Revisa cuántos vatios acepta tu equipo.', 'Usa un cable certificado para esa potencia.', 'Evita cables doblados o con la punta suelta.', 'Si el cargador calienta demasiado, deja de usarlo.'],
+  },
+  {
+    archivo: 'guias/limpieza.md', sobre: 'Mantenimiento', imagen: foto('photo-1769085794153-54fd3d57efaf'),
+    titulo: 'Cuándo toca limpiar y cambiar la pasta térmica', resumen: 'Señales de que tu equipo se está calentando más de la cuenta.',
+    pasos: ['El ventilador suena fuerte aun sin programas pesados.', 'El equipo se pone lento después de un rato.', 'La base quema al tocarla.', 'Una limpieza cada 12 meses suele bastar.'],
+  },
+];
+
+// Fotos cortas de la tira "así trabajamos"
+export const TALLER = [
+  foto('photo-1769085794153-54fd3d57efaf'), foto('photo-1597138804456-e7dca7f59d54'),
+  foto('photo-1760376789487-994070337c76'), foto('photo-1595756630452-736bc8ef3693'),
+];
+

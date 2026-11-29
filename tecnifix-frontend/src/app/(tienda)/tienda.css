@@ -1,0 +1,581 @@
+/*
+  Estilos de la TIENDA pública (inspirados en hodl.swiss). Solo los carga app/(tienda)/layout.js,
+  así el panel interno no cambia. Reglas de fluidez: se anima solo con transform y opacity.
+*/
+
+.tienda {
+  --oro: 40 58% 63%;
+  --dock: 0px;
+  --cabecera: 68px;
+  background: #030305;
+  overflow-x: clip; /* clip (no hidden) para no romper los escenarios fijos */
+}
+@media (max-width: 1023px) {
+  .tienda {
+    --dock: 64px;
+    padding-bottom: var(--dock);
+  }
+}
+
+/* Scroll suave (librería Lenis) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ---------- Tipografía y bloques base ---------- */
+.th-ancho {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+  .th-ancho {
+    padding-inline: 2.25rem;
+  }
+}
+/* En pantallas anchas deja libre los costados para las barras laterales y el chat */
+@media (min-width: 1280px) {
+  .th-ancho {
+    padding-inline: 5.5rem;
+  }
+}
+
+.th-titulo {
+  font-family: 'Outfit Variable', sans-serif;
+  font-weight: 300;
+  font-size: clamp(2.15rem, 4.05vw, 3.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #fff;
+  text-wrap: balance;
+}
+.th-titulo-xl {
+  font-size: clamp(2.4rem, min(5.6vw, 10.5vh), 5.4rem);
+}
+.th-titulo-xxl {
+  font-size: clamp(2.8rem, min(6.4vw, 12.5vh), 6.2rem);
+  line-height: 0.98;
+}
+
+/* "—— ASISTENTE": etiqueta con línea dorada */
+.th-ceja {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #d4cde2;
+}
+.th-ceja::before {
+  content: '';
+  width: 2.25rem;
+  height: 1px;
+  background: linear-gradient(90deg, hsl(var(--oro)), transparent);
+}
+
+.th-texto {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #a9b1c3;
+}
+
+/* ---------- Botones ---------- */
+.th-boton,
+.th-boton-borde {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  height: 3.5rem;
+  padding-inline: 1.9rem;
+  border-radius: 999px;
+  font-family: 'Outfit Variable', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s ease,
+    border-color 0.25s ease,
+    background-position 0.7s ease;
+}
+.th-boton {
+  background-image: linear-gradient(115deg, #b51ec0 0%, #b51ec0 35%, #e85ee0 48%, #a52bc4 62%, #8e2bc4 100%);
+  background-size: 220% 100%;
+  background-position: 0% 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 10px 28px -10px rgb(206 38 217 / 0.9);
+}
+.th-boton:hover {
+  transform: translateY(-2px);
+  background-position: 100% 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 16px 36px -10px rgb(206 38 217 / 1);
+}
+.th-boton:disabled {
+  background: rgb(255 255 255 / 0.06);
+  color: #8d93a6;
+  box-shadow: none;
+  transform: none;
+}
+.th-boton-borde {
+  border: 1px solid rgb(247 248 252 / 0.2);
+  background: rgb(247 248 252 / 0.025);
+}
+.th-boton-borde:hover {
+  transform: translateY(-2px);
+  border-color: hsl(296 73% 55% / 0.65);
+}
+.th-boton-chico {
+  height: 2.6rem;
+  padding-inline: 1.15rem;
+  font-size: 0.72rem;
+}
+.th-flecha {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+a:hover > .th-flecha,
+button:hover > .th-flecha,
+.group:hover .th-flecha {
+  transform: translateX(5px);
+}
+
+.th-pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgb(247 248 252 / 0.08);
+  background: rgb(247 248 252 / 0.018);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8rem;
+  color: #c9cfdc;
+}
+
+/* ---------- Cajas ---------- */
+.th-caja {
+  position: relative;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 1.5rem;
+  background: linear-gradient(180deg, rgb(15 14 20 / 0.94), rgb(8 8 11 / 0.96));
+}
+/* Cuatro esquinas doradas */
+.th-esquinas::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  --l: linear-gradient(hsl(var(--oro) / 0.75), hsl(var(--oro) / 0.75));
+  background:
+    var(--l) left top / 14px 1px,
+    var(--l) left top / 1px 14px,
+    var(--l) right top / 14px 1px,
+    var(--l) right top / 1px 14px,
+    var(--l) left bottom / 14px 1px,
+    var(--l) left bottom / 1px 14px,
+    var(--l) right bottom / 14px 1px,
+    var(--l) right bottom / 1px 14px;
+  background-repeat: no-repeat;
+  transition: inset 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.th-elevable {
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.3s ease,
+    box-shadow 0.45s ease;
+}
+.th-elevable:hover {
+  transform: translateY(-6px);
+  border-color: hsl(296 73% 55% / 0.5);
+  box-shadow: 0 30px 70px -34px hsl(296 74% 50% / 0.85);
+}
+.th-elevable:hover.th-esquinas::after {
+  inset: 11px;
+}
+
+.th-chip-oro {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--oro) / 0.45);
+  background: hsl(var(--oro) / 0.08);
+  padding: 0.28rem 0.7rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--oro));
+}
+.th-chip-oro::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: hsl(296 80% 60%);
+}
+
+/* Barra superior de las "ventanas": tres puntos y nombre */
+.th-ventana-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.015);
+  padding: 0.85rem 1.4rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.72rem;
+  color: #8d93a6;
+}
+.th-puntos-ventana {
+  display: inline-flex;
+  gap: 6px;
+}
+.th-puntos-ventana i {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: hsl(var(--oro) / 0.75);
+}
+
+/* Rejilla tenue de fondo y línea divisoria dorada/violeta */
+.th-rejilla {
+  position: relative;
+  isolation: isolate;
+}
+.th-rejilla::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgb(255 255 255 / 0.028) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px);
+  background-size: 96px 96px;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.th-division {
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, hsl(var(--oro) / 0.35), hsl(296 73% 50% / 0.35), transparent) 1;
+}
+
+/* ---------- Escenarios fijos (la sección es alta y su contenido se queda quieto) ---------- */
+.th-escenario {
+  position: relative;
+}
+.th-fijo {
+  position: relative;
+}
+@media (min-width: 1024px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .th-escenario {
+    height: var(--alto, 300vh);
+  }
+  .th-fijo {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100vh;
+    height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding-top: var(--cabecera);
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* Palabra que se enciende según el avance (--p va de 0 a 1; sin escenario vale 1) */
+.th-palabra {
+  display: inline-block;
+  opacity: clamp(0.13, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 22)), 1);
+  transition: opacity 0.12s linear;
+}
+/* Bloque que entra según el avance */
+.th-entra {
+  --u: clamp(0, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 12)), 1);
+  opacity: var(--u);
+  transform: translate3d(calc((1 - var(--u)) * var(--dx, 0px)), calc((1 - var(--u)) * var(--dy, 42px)), 0);
+}
+/* Bloque que empieza abajo (centrado) y sube a su sitio */
+.th-sube {
+  --u: clamp(0, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 8)), 1);
+  transform: translate3d(0, calc((1 - var(--u)) * var(--desde, 20vh)), 0) scale(calc(1 + (1 - var(--u)) * var(--escala, 0.18)));
+  transform-origin: 50% 0;
+}
+/* Línea que se llena */
+.th-llena {
+  transform: scaleX(clamp(0, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 2.6)), 1));
+  transform-origin: left;
+}
+
+/* Fondo de un escenario: foto o video, velo y línea de escáner */
+.th-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+}
+.th-fondo > img,
+.th-fondo > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.th-acerca {
+  transform: scale(calc(1.04 + var(--p, 0) * 0.12));
+}
+.th-velo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 65% at 50% 45%, rgb(3 3 5 / 0.25), rgb(3 3 5 / 0.82)),
+    linear-gradient(115deg, rgb(120 30 160 / 0.34), transparent 60%);
+}
+.th-escaner {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 100%;
+  animation: th-escaner 7s linear infinite;
+}
+.th-escaner::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, hsl(var(--oro) / 0.5), hsl(296 80% 65% / 0.6), transparent);
+  box-shadow: 0 0 18px hsl(296 80% 60% / 0.5);
+}
+
+/* ---------- Apariciones generales ---------- */
+/* Las tarjetas "se expanden": usar junto a <Revelar> */
+.revelar.th-expandir {
+  transform: scale(0.84);
+}
+.revelar.th-expandir.es-visible {
+  transform: none;
+}
+.th-cascada {
+  animation: th-cascada 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.th-panel {
+  animation: th-panel 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: 50% 0;
+}
+.th-cambio {
+  animation: th-cambio 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Carga con brillo (mientras llega la imagen) */
+.th-carga {
+  background: linear-gradient(100deg, #0b0a10 30%, #1c1328 50%, #0b0a10 70%) 0 0 / 220% 100%;
+  animation: th-carga 1.4s linear infinite;
+}
+
+/* Cursor que parpadea al escribir */
+.th-cursor::after {
+  content: '';
+  display: inline-block;
+  width: 0.06em;
+  height: 0.9em;
+  margin-left: 0.08em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: th-parpadeo 0.9s steps(1) infinite;
+}
+
+/* ---------- Sección clara ---------- */
+.th-claro {
+  color: #15121c;
+  background:
+    linear-gradient(180deg, #030305, rgb(3 3 5 / 0.86) 4%, rgb(30 22 44 / 0.4) 9%, rgb(242 240 245 / 0) 16%),
+    linear-gradient(0deg, #030305, rgb(3 3 5 / 0.86) 4%, rgb(30 22 44 / 0.4) 9%, rgb(242 240 245 / 0) 16%),
+    radial-gradient(40rem 30rem at 0% 45%, rgb(190 120 230 / 0.2), transparent 70%),
+    #f2f0f5;
+  padding-block: 13rem 11rem;
+}
+.th-claro .th-titulo {
+  color: #110e18;
+}
+.th-claro .th-ceja {
+  color: #5a5268;
+}
+.th-claro .texto-marca {
+  background-image: linear-gradient(135deg, #b51ec0, #7a2bc4);
+}
+.th-caja-clara {
+  border: 1px solid rgb(227 223 233);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.86);
+  box-shadow: 0 16px 40px -30px rgb(60 30 90 / 0.5);
+}
+
+/* ---------- Barra de anuncio ---------- */
+.th-anuncio {
+  border-bottom: 1px solid rgb(227 191 104 / 0.8);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 45%),
+    linear-gradient(90deg, #6d0715, #c81230 50%, #6d0715);
+}
+
+/* ---------- Transición entre páginas ---------- */
+.th-telon {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: #020203;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.28s ease,
+    visibility 0s linear 0.28s;
+}
+.th-telon.activo {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.28s ease;
+}
+.th-telon span {
+  width: 9rem;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.12);
+}
+.th-telon span::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: #fff;
+  animation: th-linea 0.9s ease-in-out infinite;
+}
+
+/* ---------- Opiniones en 3D ---------- */
+.th-carrete {
+  perspective: 1500px;
+  transform-style: preserve-3d;
+}
+
+/* ---------- Teclas del buscador ---------- */
+.th-tecla {
+  border-radius: 6px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.05);
+  padding: 0.1rem 0.4rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.65rem;
+  color: #c9cfdc;
+}
+
+@keyframes th-escaner {
+  from {
+    transform: translateY(-4%);
+  }
+  to {
+    transform: translateY(104%);
+  }
+}
+@keyframes th-cascada {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes th-panel {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes th-cambio {
+  from {
+    opacity: 0;
+    transform: translate3d(34px, 0, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes th-carga {
+  to {
+    background-position: -220% 0;
+  }
+}
+@keyframes th-parpadeo {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes th-linea {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes th-nieve {
+  to {
+    transform: translate3d(var(--vaiven, 20px), 110vh, 0);
+  }
+}
+@keyframes th-pendulo {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-escaner,
+  .th-cascada,
+  .th-panel,
+  .th-cambio,
+  .th-carga,
+  .th-nieve,
+  .th-pendulo,
+  .th-cursor::after {
+    animation: none !important;
+  }
+  .revelar.th-expandir {
+    transform: none;
+  }
+}
