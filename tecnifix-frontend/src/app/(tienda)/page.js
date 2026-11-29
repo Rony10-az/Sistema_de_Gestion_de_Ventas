@@ -2,40 +2,42 @@
 
 import { Cintas } from '../../components/tienda/Cintas';
 import { Asistente } from '../../components/tienda/inicio/Asistente';
-import { Cadena } from '../../components/tienda/inicio/Cadena';
-import { Carrusel } from '../../components/tienda/inicio/Carrusel';
+import { BoletaViva } from '../../components/tienda/inicio/BoletaViva';
+import { CadenaEscenario } from '../../components/tienda/inicio/CadenaEscenario';
+import { Cierre } from '../../components/tienda/inicio/Cierre';
 import { Hero } from '../../components/tienda/inicio/Hero';
-import { Cierre, MarcaPropia, Opiniones, Preguntas, Respaldo } from '../../components/tienda/inicio/Secciones';
-import { PRODUCTOS } from '../../mocks/tienda.mock';
+import { Apoyo, KitDestacado, Responsable } from '../../components/tienda/inicio/Personas';
+import { ProductosEscenario } from '../../components/tienda/inicio/ProductosEscenario';
+import { Propios } from '../../components/tienda/inicio/Propios';
+import { PruebasEscenario } from '../../components/tienda/inicio/PruebasEscenario';
+import { ResenasEscenario } from '../../components/tienda/inicio/ResenasEscenario';
+import { SeccionClara } from '../../components/tienda/inicio/SeccionClara';
+import { Temporada } from '../../components/tienda/inicio/Temporada';
 
 export const metadata = {
   title: 'Repuestos y accesorios tecnológicos',
   description: 'Cargadores, audífonos, SSD, memorias y repuestos con stock real. Reserva en línea y recoge en tienda.',
 };
 
-const masVendidos = [...PRODUCTOS].filter((x) => x.stock > 0).sort((a, b) => b.resenas - a.resenas).slice(0, 10);
-
 export default function InicioTienda() {
   return (
     <>
-      <Hero />
+      <div data-seccion="Inicio">
+        <Hero />
+      </div>
       <Cintas />
+      <Temporada />
       <Asistente />
-      <Cadena />
-      <Carrusel
-        productos={masVendidos}
-        etiqueta="Lo más vendido"
-        titulo={
-          <>
-            Lo que más se llevan <span className="texto-marca">esta semana.</span>
-          </>
-        }
-        descripcion="Pocos productos elegidos con cuidado, no un catálogo infinito. Las fichas técnicas vienen del fabricante."
-      />
-      <MarcaPropia />
-      <Respaldo />
-      <Opiniones />
-      <Preguntas />
+      <CadenaEscenario />
+      <ProductosEscenario />
+      <Propios />
+      <BoletaViva />
+      <PruebasEscenario />
+      <ResenasEscenario />
+      <Responsable />
+      <KitDestacado />
+      <Apoyo />
+      <SeccionClara />
       <Cierre />
     </>
   );

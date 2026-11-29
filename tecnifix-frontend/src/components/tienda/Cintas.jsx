@@ -25,8 +25,8 @@ function Fila({ etiqueta, children, inversa, duracion }) {
 
 export function Cintas() {
   return (
-    <section aria-label="Marcas y compromisos" className="border-y border-white/[0.06] bg-[rgb(4_3_6)]">
-      <Fila etiqueta="Marcas que vendemos" duracion="48s">
+    <section aria-label="Marcas y compromisos" className="border-y border-white/[0.07] bg-[#040306]">
+      <Fila etiqueta="En catálogo" duracion="48s">
         {MARCAS.map((m) => (
           <li
             key={m}
@@ -36,7 +36,7 @@ export function Cintas() {
           </li>
         ))}
       </Fila>
-      <Fila etiqueta="Compromisos" inversa duracion="40s">
+      <Fila etiqueta="Datos" inversa duracion="40s">
         {COMPROMISOS.map((c) => (
           <li key={c} className="flex h-14 items-center gap-3.5 whitespace-nowrap font-mono text-[0.8rem] tracking-[0.04em] text-white/80">
             <span className="size-1.5 rotate-45 bg-primary" aria-hidden="true" />

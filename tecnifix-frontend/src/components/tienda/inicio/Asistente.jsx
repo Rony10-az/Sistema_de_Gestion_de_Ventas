@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Cable, Check, Clock, Coins, Gauge, Gem, Headphones, Keyboard, Laptop, Monitor,
-  RotateCcw, ShieldCheck, Smartphone, Store, Wallet, Wrench, Zap,
+  RotateCcw, ShieldCheck, ShoppingBag, Smartphone, Store, Wallet, Wrench, Zap,
 } from 'lucide-react';
 import { useCarrito } from '../../../context/CarritoContext';
 import { formatearSoles } from '../../../lib/formato';
@@ -37,39 +37,60 @@ function Resultado({ respuestas, alReiniciar }) {
     <div className="flex animate-in flex-col gap-5 fade-in slide-in-from-bottom-2 duration-500">
       <div>
         <p className="etiqueta text-[0.62rem] text-accent-foreground">Tu recomendación</p>
-        <p className="mt-2 font-display text-2xl font-semibold text-white sm:text-3xl">
+        <p className="mt-2 font-display text-2xl font-light text-white sm:text-3xl">
           {exacto ? 'Esto es lo que te sirve.' : 'Lo más cercano a lo que buscas.'}
         </p>
       </div>
-      <ul className="flex flex-col gap-3">
-        {productos.map((x, i) => (
-          <li
-            key={x.id}
-            className="flex animate-in items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-3 fade-in slide-in-from-right-3 fill-mode-both"
-            style={{ animationDelay: `${i * 90}ms` }}
-          >
-            <Link href={`/catalogo/${x.slug}`} className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-black">
-              <Image src={x.imagenes[0]} alt="" fill sizes="80px" className="object-cover transition-transform duration-500 hover:scale-110" />
+      {productos[0] && (
+        <article className="grid gap-5 sm:grid-cols-[11rem_1fr]">
+          <Link href={`/catalogo/${productos[0].slug}`} className="th-cambio relative aspect-square overflow-hidden rounded-2xl border border-white/[0.08] bg-black">
+            <Image src={productos[0].imagenes[0]} alt="" fill sizes="176px" className="object-cover transition-transform duration-700 hover:scale-110" />
+          </Link>
+          <div className="th-cascada flex flex-col gap-2.5" style={{ animationDelay: '120ms' }}>
+            <span className="th-chip-oro">{productos[0].marca}</span>
+            <Link href={`/catalogo/${productos[0].slug}`} className="font-display text-2xl font-light leading-tight text-white hover:underline">
+              {productos[0].nombre}
             </Link>
-            <div className="min-w-0 flex-1">
-              <Link href={`/catalogo/${x.slug}`} className="font-medium leading-snug text-white hover:underline">
-                {x.nombre}
+            <ul className="flex flex-col gap-1.5">
+              {productos[0].ficha.slice(0, 3).map(([k, v]) => (
+                <li key={k} className="flex items-center gap-2 text-sm text-[#c9cfdc]">
+                  <Check className="size-3.5 shrink-0 text-accent-foreground" aria-hidden="true" /> {k}: {v}
+                </li>
+              ))}
+            </ul>
+            <ChipStock producto={productos[0]} />
+            <p className="font-display text-2xl text-white">{formatearSoles(productos[0].precio_venta)}</p>
+            <div className="flex flex-wrap gap-2.5">
+              {productos[0].stock > 0 && (
+                <button type="button" onClick={() => agregar(productos[0])} className="th-boton th-boton-chico">
+                  <ShoppingBag className="size-3.5" aria-hidden="true" /> Agregar al carrito
+                </button>
+              )}
+              <Link href={`/catalogo/${productos[0].slug}`} className="th-boton-borde th-boton-chico">
+                Ver detalles <ArrowRight className="th-flecha size-3.5" aria-hidden="true" />
               </Link>
-              <ChipStock producto={x} className="mt-1 flex" />
-              <p className="mt-1 font-display font-semibold text-white">{formatearSoles(x.precio_venta)}</p>
             </div>
-            {x.stock > 0 && (
-              <button
-                type="button"
-                onClick={() => agregar(x)}
-                className="degradado-marca hidden h-10 shrink-0 items-center rounded-full px-4 font-display text-xs font-semibold uppercase tracking-[0.08em] text-white shadow-brillo sm:inline-flex"
-              >
-                Agregar
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+          </div>
+        </article>
+      )}
+      {productos.length > 1 && (
+        <ul className="flex flex-col gap-2">
+          {productos.slice(1).map((x, i) => (
+            <li key={x.id} className="th-cascada flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-2.5" style={{ animationDelay: `${260 + i * 90}ms` }}>
+              <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-black">
+                <Image src={x.imagenes[0]} alt="" fill sizes="48px" className="object-cover" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-mono text-[0.58rem] uppercase tracking-[0.16em] text-[#d9b46a]">También te sirve</span>
+                <span className="block truncate text-sm text-white">{x.nombre} · {formatearSoles(x.precio_venta)}</span>
+              </span>
+              <Link href={`/catalogo/${x.slug}`} className="th-boton-borde th-boton-chico">
+                Ver
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <button
         type="button"
         onClick={alReiniciar}
@@ -95,16 +116,14 @@ export function Asistente() {
   };
 
   return (
-    <section id="asistente" className="relative scroll-mt-24 overflow-hidden py-24 lg:py-32">
+    <section id="asistente" data-seccion="Asistente" className="th-rejilla th-division relative scroll-mt-16 overflow-hidden py-24 lg:py-28">
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-[40rem] w-[60rem] bg-[radial-gradient(closest-side,hsl(var(--primary)/0.18),transparent)]" aria-hidden="true" />
-      <div className="mx-auto grid max-w-[1400px] items-center gap-14 px-4 md:px-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="th-ancho grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="flex flex-col gap-6">
-          <Revelar as="p" className="etiqueta flex items-center gap-4 text-[0.68rem]">
-            <span className="text-accent-foreground">01</span>
-            <span className="h-px w-10 bg-white/25" aria-hidden="true" />
+          <Revelar as="p" className="th-ceja">
             Asistente de compra
           </Revelar>
-          <Revelar as="h2" retraso={1} className="font-display text-[clamp(2.2rem,4.8vw,4.2rem)] font-semibold leading-[1.04] tracking-tight text-white">
+          <Revelar as="h2" retraso={1} className="th-titulo">
             Tres preguntas. <span className="texto-marca">El repuesto correcto.</span>
           </Revelar>
           <Revelar as="p" retraso={2} className="max-w-[48ch] text-lg leading-relaxed text-muted-foreground">
@@ -122,15 +141,15 @@ export function Asistente() {
         </div>
 
         <Revelar retraso={2}>
-          <div className="vidrio overflow-hidden rounded-[1.75rem] bg-[hsl(270_18%_6%/0.85)] shadow-[0_40px_100px_-40px_hsl(var(--brillo)/0.6)]">
-            <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
-              <span className="flex gap-1.5" aria-hidden="true">
-                <i className="size-2.5 rounded-full bg-primary" />
-                <i className="size-2.5 rounded-full bg-white/15" />
-                <i className="size-2.5 rounded-full bg-white/15" />
+          <div className="th-caja th-esquinas overflow-hidden shadow-[0_40px_110px_-40px_hsl(var(--brillo)/0.75)]">
+            <div className="th-ventana-barra">
+              <span className="th-puntos-ventana" aria-hidden="true">
+                <i />
+                <i />
+                <i />
               </span>
-              <span className="font-mono text-xs text-muted-foreground">asistente-tecnifix</span>
-              <span className="font-mono text-xs text-muted-foreground">{terminado ? 'listo' : `${paso + 1}/3`}</span>
+              <span>asistente-tecnifix</span>
+              <span>{terminado ? 'Resultado' : `Paso ${paso + 1} de 3`}</span>
             </div>
 
             <div className="p-6 sm:p-8">
@@ -149,7 +168,7 @@ export function Asistente() {
                 <Resultado respuestas={respuestas} alReiniciar={reiniciar} />
               ) : (
                 <fieldset key={pregunta.clave} className="animate-in fade-in slide-in-from-right-4 duration-500">
-                  <legend className="font-display text-2xl font-semibold text-white sm:text-3xl">{pregunta.titulo}</legend>
+                  <legend className="font-display text-2xl font-normal text-white sm:text-[1.75rem]">{pregunta.titulo}</legend>
                   <p className="mt-2 text-sm text-muted-foreground">{pregunta.ayuda}</p>
                   <div className={cn('mt-6 grid gap-3', pregunta.opciones.length > 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
                     {pregunta.opciones.map((o) => {
@@ -201,7 +220,7 @@ export function Asistente() {
                     type="button"
                     onClick={() => setPaso((p) => p + 1)}
                     disabled={elegida == null}
-                    className="degradado-marca inline-flex h-11 items-center gap-2 rounded-full px-6 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white shadow-brillo transition-all hover:shadow-brillo-fuerte disabled:bg-none disabled:bg-white/[0.06] disabled:text-muted-foreground disabled:shadow-none"
+                    className="th-boton th-boton-chico"
                   >
                     {paso === ASISTENTE.length - 1 ? 'Ver resultado' : 'Siguiente'} <ArrowRight className="size-3.5" aria-hidden="true" />
                   </button>
