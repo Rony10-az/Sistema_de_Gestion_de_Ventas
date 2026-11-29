@@ -32,4 +32,30 @@ describe('auth.service', () => {
       message: 'Correo o contraseña incorrectos',
     });
   });
+
+  test('una contraseña incorrecta suma un intento', async () => {
+    repository.buscarPorEmail.mockResolvedValue(usuarioGuardado());
+    await expect(service.login({ email: 'ana@example.com', password: 'otra' })).rejects.toThrow();
+    expect(repository.registrarFallo).toHaveBeenCalledWith(3, { maximo: 5, minutos: 15 });
+  });
+
+  test('con la cuenta bloqueada responde 423 aunque la contraseña sea correcta', async () => {
+    const bloqueado_hasta = new Date(Date.now() + 60000);
+    repository.buscarPorEmail.mockResolvedValue({ ...usuarioGuardado(), bloqueado_hasta });
+    await expect(service.login({ email: 'ana@example.com', password: CLAVE })).rejects.toMatchObject({
+      status: 423,
+    });
+    expect(repository.registrarFallo).not.toHaveBeenCalled();
+  });
+
+  test('al entrar bien tras un bloqueo vencido se limpian los intentos', async () => {
+    const bloqueado_hasta = new Date(Date.now() - 60000);
+    repository.buscarPorEmail.mockResolvedValue({
+      ...usuarioGuardado(),
+      intentos_fallidos: 5,
+      bloqueado_hasta,
+    });
+    await service.login({ email: 'ana@example.com', password: CLAVE });
+    expect(repository.limpiarFallos).toHaveBeenCalledWith(3);
+  });
 });
