@@ -41,3 +41,21 @@ export function isoLima(dia, hora) {
 export function esDiaValido(texto) {
   return /^\d{4}-\d{2}-\d{2}$/.test(texto) && new Date(`${texto}T00:00:00Z`).toISOString().slice(0, 10) === texto;
 }
+
+const formatoFechaLima = new Intl.DateTimeFormat('es-PE', {
+  timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: 'numeric',
+});
+const formatoFechaHoraLima = new Intl.DateTimeFormat('es-PE', {
+  timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', hour12: false,
+});
+
+// "2026-11-28T03:30:00.000Z" → "27/11/2026" (siempre en hora de Lima, sin importar la zona del navegador)
+export function formatearFechaLima(valor) {
+  return valor ? formatoFechaLima.format(new Date(valor)) : '';
+}
+
+// "2026-11-28T03:30:00.000Z" → "27/11/2026, 22:30"
+export function formatearFechaHoraLima(valor) {
+  return valor ? formatoFechaHoraLima.format(new Date(valor)) : '';
+}
