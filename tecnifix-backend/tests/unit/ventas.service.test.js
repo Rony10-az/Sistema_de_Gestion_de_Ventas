@@ -17,19 +17,45 @@ const vendedor = { id: 7, rol: 'vendedor' };
 
 describe('ventas.service', () => {
   test('obtenerPorId falla si la venta no existe', async () => {
-    repository.obtenerPorId.mockResolvedValue(undefined);
-    await expect(service.obtenerPorId(999)).rejects.toThrow('Venta no encontrada');
+    repository.obtenerDetalle.mockResolvedValue(undefined);
+    await expect(service.obtenerPorId(999, { id: 1, rol: 'admin' })).rejects.toThrow(
+      'Venta no encontrada'
+    );
   });
 
-  test('el admin lista todas las ventas y el vendedor solo las suyas', async () => {
-    repository.obtenerTodas.mockResolvedValue([]);
-    await service.listar({ id: 1, rol: 'admin' });
-    await service.listar({ id: 7, rol: 'vendedor' });
-    expect(repository.obtenerTodas.mock.calls).toEqual([[{}], [{ vendedorId: 7 }]]);
+  describe('listar', () => {
+    const consulta = { pagina: 1, limite: 10, buscar: '', desde: '', hasta: '', estado: '' };
+
+    beforeEach(() => {
+      repository.listar.mockReset();
+      repository.listar.mockResolvedValue({ filas: [{ id: 1 }], total: 31 });
+    });
+
+    test('el admin lista todas las ventas y el vendedor solo las suyas', async () => {
+      await service.listar(consulta, { id: 1, rol: 'admin' });
+      await service.listar(consulta, { id: 7, rol: 'vendedor' });
+      expect(repository.listar.mock.calls.map(([filtros]) => filtros.vendedorId)).toEqual([null, 7]);
+    });
+
+    test('responde con el formato paginado y calcula el desplazamiento', async () => {
+      const filtros = { ...consulta, pagina: 3, limite: 5, buscar: 'ana', estado: 'pagada' };
+      const resultado = await service.listar(filtros, { id: 1, rol: 'admin' });
+
+      expect(resultado).toEqual({ data: [{ id: 1 }], total: 31, pagina: 3, limite: 5 });
+      expect(repository.listar).toHaveBeenCalledWith({
+        vendedorId: null,
+        buscar: 'ana',
+        desde: '',
+        hasta: '',
+        estado: 'pagada',
+        limite: 5,
+        desplazamiento: 10,
+      });
+    });
   });
 
   test('un vendedor no puede ver la venta de otro', async () => {
-    repository.obtenerPorId.mockResolvedValue({ id: 4, vendedor_id: 8 });
+    repository.obtenerDetalle.mockResolvedValue({ id: 4, vendedor_id: 8 });
     await expect(service.obtenerPorId(4, { id: 7, rol: 'vendedor' })).rejects.toMatchObject({
       status: 404,
     });

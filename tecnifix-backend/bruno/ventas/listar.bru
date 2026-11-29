@@ -15,7 +15,10 @@ auth:bearer {
 }
 
 tests {
-  test("responde 200", function () {
+  test("responde 200 con el listado paginado", function () {
     expect(res.getStatus()).to.equal(200);
+    const cuerpo = res.getBody();
+    expect(cuerpo.data).to.be.an("array");
+    expect(cuerpo).to.include.keys("total", "pagina", "limite");
   });
 }

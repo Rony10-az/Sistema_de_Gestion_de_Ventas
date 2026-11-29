@@ -17,10 +17,15 @@ describe('rutas de ventas', () => {
     expect(res.status).toBe(401);
   });
 
-  test('GET /ventas con sesión devuelve un arreglo', async () => {
+  test('GET /ventas con sesión devuelve el listado paginado', async () => {
     const res = await request(app).get('/ventas').set('Authorization', autorizacion());
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body).toEqual({
+      data: expect.any(Array),
+      total: expect.any(Number),
+      pagina: 1,
+      limite: 10,
+    });
   });
 });
 
@@ -318,12 +323,217 @@ describe('registrar ventas contra la base', () => {
     expect(creada.status).toBe(201);
 
     const propias = await request(app).get('/ventas').set('Authorization', auth);
-    expect(propias.body.map((v) => v.id)).toContain(creada.body.id);
-    expect(propias.body.every((v) => v.vendedor_id === vendedorId)).toBe(true);
+    expect(propias.body.data.map((v) => v.id)).toContain(creada.body.id);
+    expect(propias.body.data.every((v) => v.vendedor_id === vendedorId)).toBe(true);
 
     const ajenas = await request(app).get('/ventas').set('Authorization', otro);
-    expect(ajenas.body).toEqual([]);
+    expect(ajenas.body).toEqual({ data: [], total: 0, pagina: 1, limite: 10 });
     const detalle = await request(app).get(`/ventas/${creada.body.id}`).set('Authorization', otro);
     expect(detalle.status).toBe(404);
+  });
+});
+
+describe('historial y detalle de ventas contra la base', () => {
+  const marca = Date.now();
+  const admin = autorizacion({ rol: 'admin' });
+  let usuarios; // [vendedor del historial, otro vendedor]
+  let auth; // sesión del vendedor del historial
+  let otroAuth;
+  let cliente;
+  let producto;
+  let v1; // boleta sin cliente: 9 de marzo 23:30 en Lima (10 de marzo 04:30 UTC)
+  let v2; // boleta con cliente: 10 de marzo 00:30 en Lima (05:30 UTC)
+  let v3; // anulada: 15 de marzo
+  let ajena; // venta del otro vendedor
+  let alerta;
+
+  const listar = (consulta = '', cabecera = auth) =>
+    request(app).get(`/ventas${consulta}`).set('Authorization', cabecera);
+  const ids = (res) => res.body.data.map((v) => v.id);
+  const vender = async (cabecera, extra = {}) => {
+    const res = await request(app)
+      .post('/ventas')
+      .set('Authorization', cabecera)
+      .send({
+        tipo_comprobante: 'boleta',
+        metodo_pago: 'efectivo',
+        items: [{ producto_id: producto.id, cantidad: 1 }],
+        ...extra,
+      });
+    expect(res.status).toBe(201);
+    return res.body;
+  };
+  const conFecha = (id, fecha, estado = 'pagada') =>
+    pool.query('UPDATE ventas SET fecha = $2, estado = $3 WHERE id = $1', [id, fecha, estado]);
+
+  beforeAll(async () => {
+    alerta = jest.spyOn(inventarioService, 'avisarStockBajo').mockResolvedValue();
+
+    const { rows } = await pool.query(
+      `INSERT INTO usuarios (nombre, email, password_hash, rol)
+       VALUES ('Vendedor historial', $1, 'sin-clave', 'vendedor'),
+              ('Otro vendedor', $2, 'sin-clave', 'vendedor')
+       RETURNING id`,
+      [`historial${marca}@example.com`, `otro${marca}@example.com`]
+    );
+    usuarios = rows.map((fila) => fila.id);
+    auth = autorizacion({ id: usuarios[0], rol: 'vendedor' });
+    otroAuth = autorizacion({ id: usuarios[1], rol: 'vendedor' });
+
+    const clienteFila = await pool.query(
+      `INSERT INTO clientes (tipo_documento, documento, nombre)
+       VALUES ('DNI', $1, $2) RETURNING id, documento, nombre`,
+      [`6${String(marca).slice(-7)}`, `Zulema ${marca}`]
+    );
+    cliente = clienteFila.rows[0];
+
+    const categoria = await categorias.crear({ nombre: `Historial ${marca}` });
+    producto = await productos.crear({
+      sku: `HIS-${marca}`,
+      nombre: 'Producto del historial',
+      categoria_id: categoria.id,
+      precio_compra: 10,
+      precio_venta: 118,
+      stock_minimo: 0,
+    });
+    await pool.query('UPDATE productos SET stock = 100 WHERE id = $1', [producto.id]);
+
+    v1 = await vender(auth);
+    v2 = await vender(auth, { cliente_id: cliente.id, metodo_pago: 'yape' });
+    v3 = await vender(auth);
+    ajena = await vender(otroAuth);
+    await conFecha(v1.id, '2026-03-10T04:30:00Z');
+    await conFecha(v2.id, '2026-03-10T05:30:00Z');
+    await conFecha(v3.id, '2026-03-15T15:00:00Z', 'anulada');
+  });
+
+  afterAll(async () => {
+    alerta.mockRestore();
+    await pool.query('DELETE FROM ventas WHERE vendedor_id = ANY($1::int[])', [usuarios]);
+    await pool.query('DELETE FROM clientes WHERE id = $1', [cliente.id]);
+  });
+
+  test('lista las ventas del vendedor, de la más reciente a la más antigua, sin las líneas', async () => {
+    const res = await listar();
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ total: 3, pagina: 1, limite: 10 });
+    expect(ids(res)).toEqual([v3.id, v2.id, v1.id]);
+
+    const [anulada, conCliente, sinCliente] = res.body.data;
+    expect(anulada.estado).toBe('anulada');
+    expect(conCliente).toEqual({
+      id: v2.id,
+      serie_numero: v2.serie_numero,
+      tipo_comprobante: 'boleta',
+      cliente_id: cliente.id,
+      cliente_nombre: cliente.nombre,
+      vendedor_id: usuarios[0],
+      vendedor_nombre: 'Vendedor historial',
+      subtotal: 100,
+      igv: 18,
+      total: 118,
+      estado: 'pagada',
+      metodo_pago: 'yape',
+      fecha: '2026-03-10T05:30:00.000Z',
+      motivo_anulacion: null,
+      anulada_por: null,
+      anulada_en: null,
+    });
+    expect(sinCliente).toMatchObject({ cliente_id: null, cliente_nombre: null, metodo_pago: 'efectivo' });
+  });
+
+  test('pagina el listado', async () => {
+    const segunda = await listar('?limite=2&pagina=2');
+    expect(segunda.body).toMatchObject({ total: 3, pagina: 2, limite: 2 });
+    expect(ids(segunda)).toEqual([v1.id]);
+
+    const vacia = await listar('?limite=2&pagina=5');
+    expect(vacia.body.data).toEqual([]);
+    expect(vacia.body.total).toBe(3);
+  });
+
+  test('las fechas son días de Lima y ambas se incluyen', async () => {
+    // v1 es del 9 de marzo en Lima aunque en UTC ya sea el 10.
+    expect(ids(await listar('?desde=2026-03-10&hasta=2026-03-10'))).toEqual([v2.id]);
+    expect(ids(await listar('?desde=2026-03-09&hasta=2026-03-09'))).toEqual([v1.id]);
+    expect(ids(await listar('?desde=2026-03-09&hasta=2026-03-10'))).toEqual([v2.id, v1.id]);
+    expect(ids(await listar('?desde=2026-03-11'))).toEqual([v3.id]);
+    expect(ids(await listar('?hasta=2026-03-14'))).toEqual([v2.id, v1.id]);
+    expect(ids(await listar('?desde=2026-04-01'))).toEqual([]);
+  });
+
+  test('filtra por estado y un estado desconocido se ignora', async () => {
+    expect(ids(await listar('?estado=anulada'))).toEqual([v3.id]);
+    expect(ids(await listar('?estado=pagada'))).toEqual([v2.id, v1.id]);
+    expect(ids(await listar('?estado=otro'))).toHaveLength(3);
+  });
+
+  test('busca por serie, por nombre y por documento del cliente', async () => {
+    expect(ids(await listar(`?buscar=${v1.serie_numero.toLowerCase()}`))).toEqual([v1.id]);
+    expect(ids(await listar(`?buscar=zulema%20${marca}`))).toEqual([v2.id]);
+    expect(ids(await listar(`?buscar=${cliente.documento}`))).toEqual([v2.id]);
+    expect(ids(await listar('?buscar=noexiste-xyz'))).toEqual([]);
+  });
+
+  test('los comodines de la búsqueda se toman literalmente', async () => {
+    expect(ids(await listar('?buscar=%25'))).toEqual([]);
+    expect(ids(await listar('?buscar=_'))).toEqual([]);
+  });
+
+  test('los filtros mal escritos se ignoran', async () => {
+    expect(ids(await listar('?desde=2026-13-45&hasta=ayer&limite=0'))).toHaveLength(3);
+  });
+
+  test('el admin ve las ventas de todos y el vendedor solo las suyas', async () => {
+    const todas = await listar(`?buscar=${ajena.serie_numero}`, admin);
+    expect(ids(todas)).toEqual([ajena.id]);
+    expect(todas.body.data[0].vendedor_id).toBe(usuarios[1]);
+
+    expect(ids(await listar(`?buscar=${ajena.serie_numero}`))).toEqual([]);
+    expect(ids(await listar('', otroAuth))).toEqual([ajena.id]);
+  });
+
+  test('el detalle trae el cliente, el pago y las líneas', async () => {
+    const res = await request(app).get(`/ventas/${v2.id}`).set('Authorization', auth);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      id: v2.id,
+      serie_numero: v2.serie_numero,
+      cliente_nombre: cliente.nombre,
+      vendedor_nombre: 'Vendedor historial',
+      subtotal: 100,
+      igv: 18,
+      total: 118,
+      metodo_pago: 'yape',
+      estado: 'pagada',
+    });
+    expect(res.body.items).toEqual([
+      {
+        producto_id: producto.id,
+        sku: producto.sku,
+        nombre: 'Producto del historial',
+        cantidad: 1,
+        precio_unitario: 100,
+        subtotal: 100,
+      },
+    ]);
+  });
+
+  test('el admin abre cualquier venta; una ajena o inexistente responde 404 al vendedor', async () => {
+    const comoAdmin = await request(app).get(`/ventas/${v1.id}`).set('Authorization', admin);
+    expect(comoAdmin.status).toBe(200);
+
+    const ajenaDelOtro = await request(app).get(`/ventas/${v1.id}`).set('Authorization', otroAuth);
+    expect(ajenaDelOtro.status).toBe(404);
+    expect(ajenaDelOtro.body).toEqual({ error: 'Venta no encontrada' });
+
+    const inexistente = await request(app).get('/ventas/2147483647').set('Authorization', admin);
+    expect(inexistente.status).toBe(404);
+  });
+
+  test('un id inválido responde 400', async () => {
+    const res = await request(app).get('/ventas/abc').set('Authorization', admin);
+    expect(res.status).toBe(400);
+    expect(res.body.campos).toHaveProperty('id');
   });
 });

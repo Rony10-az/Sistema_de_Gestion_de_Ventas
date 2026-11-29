@@ -22,13 +22,24 @@ function errorHttp(status, mensaje) {
 // El vendedor solo ve sus propias ventas; el admin, todas.
 const soloPropias = (usuario) => usuario?.rol === 'vendedor';
 
-async function listar(usuario) {
-  return ventasRepository.obtenerTodas(soloPropias(usuario) ? { vendedorId: usuario.id } : {});
+// Los filtros llegan ya validados; un filtro vacío ('') no se aplica.
+async function listar({ pagina, limite, buscar, desde, hasta, estado }, usuario) {
+  const desplazamiento = (pagina - 1) * limite;
+  const { filas, total } = await ventasRepository.listar({
+    vendedorId: soloPropias(usuario) ? usuario.id : null,
+    buscar,
+    desde,
+    hasta,
+    estado,
+    limite,
+    desplazamiento,
+  });
+  return { data: filas, total, pagina, limite };
 }
 
 // Una venta ajena responde igual que una que no existe.
 async function obtenerPorId(id, usuario) {
-  const venta = await ventasRepository.obtenerPorId(id);
+  const venta = await ventasRepository.obtenerDetalle(id);
   if (!venta || (soloPropias(usuario) && venta.vendedor_id !== usuario.id)) {
     throw errorHttp(404, 'Venta no encontrada');
   }

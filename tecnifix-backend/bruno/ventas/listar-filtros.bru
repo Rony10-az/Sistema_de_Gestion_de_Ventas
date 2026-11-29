@@ -1,0 +1,33 @@
+meta {
+  name: Listar ventas con filtros
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/ventas?estado=pagada&buscar=B001&desde=2026-01-01&limite=5&pagina=1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Filtros: desde y hasta (AAAA-MM-DD, hora de Lima, ambas incluidas), estado (pagada o anulada)
+  y buscar (serie, nombre o documento del cliente). Un valor mal escrito se ignora.
+}
+
+tests {
+  test("responde 200 y respeta los filtros", function () {
+    expect(res.getStatus()).to.equal(200);
+    const cuerpo = res.getBody();
+    expect(cuerpo.limite).to.equal(5);
+    expect(cuerpo.data.length).to.be.at.most(5);
+    cuerpo.data.forEach(function (venta) {
+      expect(venta.estado).to.equal("pagada");
+      expect(venta.serie_numero).to.contain("B001");
+    });
+  });
+}

@@ -14,8 +14,17 @@ auth:bearer {
   token: {{token}}
 }
 
+docs {
+  Necesita haber ejecutado antes `Crear venta` (variable ventaId).
+}
+
 tests {
-  test("responde 200", function () {
+  test("responde 200 con la venta y sus líneas", function () {
     expect(res.getStatus()).to.equal(200);
+    const venta = res.getBody();
+    expect(venta.serie_numero).to.match(/^[BF]001-\d{6}$/);
+    expect(venta.items).to.be.an("array").that.is.not.empty;
+    expect(venta.items[0]).to.include.keys("producto_id", "nombre", "cantidad", "precio_unitario", "subtotal");
+    expect(venta).to.include.keys("cliente_nombre", "vendedor_nombre", "metodo_pago", "subtotal", "igv", "total");
   });
 }

@@ -62,6 +62,30 @@ const venta = z
     ...limpiarReferencia(datos),
   }));
 
+// El id es un SERIAL de PostgreSQL: entero positivo de 32 bits.
+const parametros = z.object({
+  id: z.coerce.number().int().positive().max(2147483647, 'El id no es válido'),
+});
+
+// Una fecha AAAA-MM-DD que existe en el calendario (rechaza, por ejemplo, 2026-02-31).
+const fecha = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((texto) => {
+    const dia = new Date(`${texto}T00:00:00Z`);
+    return !Number.isNaN(dia.getTime()) && dia.toISOString().startsWith(texto);
+  });
+
+// Un valor de consulta ausente o mal escrito toma el valor por defecto: sin filtro ('').
+const consulta = z.object({
+  pagina: z.coerce.number().int().min(1).max(100000).catch(1),
+  limite: z.coerce.number().int().min(1).max(100).catch(10),
+  buscar: z.string().trim().max(60).catch(''),
+  desde: fecha.catch(''),
+  hasta: fecha.catch(''),
+  estado: z.enum(['pagada', 'anulada']).catch(''),
+});
+
 // Valida req[origen] y deja el resultado ya limpio en res.locals[origen].
 function validarCon(esquema, origen) {
   return (req, res, next) => {
@@ -81,4 +105,6 @@ function validarCon(esquema, origen) {
 
 module.exports = {
   validarVenta: validarCon(venta, 'body'),
+  validarId: validarCon(parametros, 'params'),
+  validarConsulta: validarCon(consulta, 'query'),
 };

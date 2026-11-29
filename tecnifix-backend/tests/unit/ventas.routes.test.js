@@ -1,5 +1,5 @@
-// Prueba rutas, roles y validación de POST /ventas sin base de datos: monta solo el
-// router de ventas y simula el service.
+// Prueba rutas, roles y validación de las rutas de ventas sin base de datos: monta solo
+// el router de ventas y simula el service.
 
 jest.mock('../../src/services/ventas.service');
 const express = require('express');
@@ -115,5 +115,94 @@ describe('POST /ventas', () => {
     const res = await crear(boleta);
     expect(res.status).toBe(409);
     expect(res.body).toEqual({ error: 'Stock insuficiente para Mouse' });
+  });
+});
+
+describe('GET /ventas', () => {
+  const POR_DEFECTO = { pagina: 1, limite: 10, buscar: '', desde: '', hasta: '', estado: '' };
+  const listar = (consulta = '', rol = 'vendedor') =>
+    request(app).get(`/ventas${consulta}`).set('Authorization', como(rol));
+  const filtrosUsados = () => service.listar.mock.calls[0][0];
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    service.listar.mockResolvedValue({ data: [], total: 0, pagina: 1, limite: 10 });
+  });
+
+  test('sin sesión responde 401 y el almacenero 403', async () => {
+    expect((await request(app).get('/ventas')).status).toBe(401);
+    expect((await listar('', 'almacenero')).status).toBe(403);
+    expect(service.listar).not.toHaveBeenCalled();
+  });
+
+  test.each(['admin', 'vendedor'])('el rol %s lista con el formato del contrato', async (rol) => {
+    const res = await listar('', rol);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: [], total: 0, pagina: 1, limite: 10 });
+    expect(service.listar).toHaveBeenCalledWith(POR_DEFECTO, expect.objectContaining({ rol, id: 7 }));
+  });
+
+  test('pasa los filtros ya limpios al service', async () => {
+    await listar('?pagina=2&limite=5&buscar=%20Ana%20&desde=2026-03-01&hasta=2026-03-31&estado=anulada');
+    expect(filtrosUsados()).toEqual({
+      pagina: 2,
+      limite: 5,
+      buscar: 'Ana',
+      desde: '2026-03-01',
+      hasta: '2026-03-31',
+      estado: 'anulada',
+    });
+  });
+
+  test.each([
+    ['pagina=0&limite=500', { pagina: 1, limite: 10 }],
+    ['pagina=abc&limite=-3', { pagina: 1, limite: 10 }],
+    ['limite=100', { limite: 100 }],
+    [`buscar=${'a'.repeat(61)}`, { buscar: '' }],
+    ['desde=2026-13-45&hasta=ayer', { desde: '', hasta: '' }],
+    ['desde=2026-02-31', { desde: '' }],
+    ['desde=2026-3-1', { desde: '' }],
+    ['estado=cualquiera', { estado: '' }],
+    ['estado=pagada&estado=anulada', { estado: '' }],
+  ])('un valor mal escrito toma el valor por defecto: %s', async (consulta, esperado) => {
+    const res = await listar(`?${consulta}`);
+    expect(res.status).toBe(200);
+    expect(filtrosUsados()).toEqual({ ...POR_DEFECTO, ...esperado });
+  });
+});
+
+describe('GET /ventas/:id', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    service.obtenerPorId.mockResolvedValue({ id: 12, items: [] });
+  });
+
+  test('sin sesión responde 401 y el almacenero 403', async () => {
+    expect((await request(app).get('/ventas/12')).status).toBe(401);
+    const res = await request(app).get('/ventas/12').set('Authorization', como('almacenero'));
+    expect(res.status).toBe(403);
+  });
+
+  test('devuelve la venta y pasa el id numérico y el usuario al service', async () => {
+    const res = await request(app).get('/ventas/12').set('Authorization', como('vendedor'));
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ id: 12, items: [] });
+    expect(service.obtenerPorId).toHaveBeenCalledWith(12, expect.objectContaining({ id: 7 }));
+  });
+
+  test.each(['abc', '0', '-1', '1.5', '2147483648'])('el id %s responde 400', async (id) => {
+    const res = await request(app).get(`/ventas/${id}`).set('Authorization', como('admin'));
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Datos inválidos', campos: { id: expect.any(String) } });
+    expect(service.obtenerPorId).not.toHaveBeenCalled();
+  });
+
+  test('una venta inexistente o ajena responde 404', async () => {
+    service.obtenerPorId.mockRejectedValue(
+      Object.assign(new Error('Venta no encontrada'), { status: 404 })
+    );
+    const res = await request(app).get('/ventas/99').set('Authorization', como('vendedor'));
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Venta no encontrada' });
   });
 });
