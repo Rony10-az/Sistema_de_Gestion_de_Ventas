@@ -1,0 +1,33 @@
+meta {
+  name: Crear venta con tarjeta rechazada
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/ventas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "tipo_comprobante": "boleta",
+    "metodo_pago": "tarjeta",
+    "referencia_pago": "4000000000000002",
+    "items": [
+      { "producto_id": 1, "cantidad": 1 }
+    ]
+  }
+}
+
+tests {
+  test("responde 409 y no guarda la venta", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().error).to.equal("Pago rechazado");
+  });
+}

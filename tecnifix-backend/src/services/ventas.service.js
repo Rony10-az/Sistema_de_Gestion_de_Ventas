@@ -1,10 +1,23 @@
-// Reglas de negocio de ventas: validar stock disponible antes de vender,
-// calcular el total, descontar stock del producto, asociar al cliente y
-// al usuario que la registró. Orquesta productos.repository y
-// ventas.repository (puede necesitar leer stock de otro dominio).
+// Reglas de negocio de ventas: valida cliente, comprobante y pago; calcula los montos
+// con los precios de la base; y guarda la venta, su detalle, el pago, el descuento de
+// stock y el kardex en una sola transacción. Reutiliza las funciones de inventario.
 
 const ventasRepository = require('../repositories/ventas.repository');
+const pagosRepository = require('../repositories/pagos.repository');
+const clientesRepository = require('../repositories/clientes.repository');
 const productosRepository = require('../repositories/productos.repository');
+const inventarioRepository = require('../repositories/inventario.repository');
+const inventarioService = require('./inventario.service');
+const pagosService = require('./pagos.service');
+
+const IGV = 1.18; // el precio de venta ya incluye el 18 % de IGV
+const TOTAL_MAXIMO = 99999999.99; // NUMERIC(10, 2)
+
+function errorHttp(status, mensaje) {
+  const error = new Error(mensaje);
+  error.status = status;
+  return error;
+}
 
 // El vendedor solo ve sus propias ventas; el admin, todas.
 const soloPropias = (usuario) => usuario?.rol === 'vendedor';
@@ -17,20 +30,121 @@ async function listar(usuario) {
 async function obtenerPorId(id, usuario) {
   const venta = await ventasRepository.obtenerPorId(id);
   if (!venta || (soloPropias(usuario) && venta.vendedor_id !== usuario.id)) {
-    const error = new Error('Venta no encontrada');
-    error.status = 404;
-    throw error;
+    throw errorHttp(404, 'Venta no encontrada');
   }
   return venta;
 }
 
-async function crear({ clienteId, items }, usuario) {
-  // TODO:
-  // 1. Por cada item, verificar stock en productosRepository.
-  // 2. Calcular el total sumando (precio * cantidad) de cada item.
-  // 3. Descontar el stock vendido.
-  // 4. Guardar la venta y su detalle en una transacción.
-  return ventasRepository.crear({ clienteId, items, vendedorId: usuario.id });
+// Calcula todo en céntimos para no arrastrar errores de decimales. El precio de venta
+// incluye IGV; el de cada línea se muestra sin IGV (precio ÷ 1.18). El subtotal de la
+// venta es la suma de las líneas, el total es lo que paga el cliente y el IGV es la
+// diferencia, así que subtotal + igv = total siempre.
+function calcularMontos(lineas) {
+  let subtotal = 0;
+  let total = 0;
+  const detalle = lineas.map(({ producto_id, cantidad, precio_venta }) => {
+    const precio = Math.round(precio_venta * 100);
+    const unitario = Math.round(precio / IGV);
+    subtotal += cantidad * unitario;
+    total += cantidad * precio;
+    return {
+      producto_id,
+      cantidad,
+      precio_unitario: unitario / 100,
+      subtotal: (cantidad * unitario) / 100,
+    };
+  });
+  return { detalle, subtotal: subtotal / 100, igv: (total - subtotal) / 100, total: total / 100 };
 }
 
-module.exports = { listar, obtenerPorId, crear };
+async function validarCliente(cliente_id, tipo_comprobante) {
+  const cliente = cliente_id == null ? undefined : await clientesRepository.obtenerPorId(cliente_id);
+  if (cliente_id != null && !cliente) throw errorHttp(404, 'Cliente no encontrado');
+  if (tipo_comprobante === 'factura' && cliente?.tipo_documento !== 'RUC') {
+    throw errorHttp(400, 'La factura exige un cliente con RUC');
+  }
+}
+
+// Recibe los datos ya validados (ver ventas.validator.js).
+async function crear(datos, usuario) {
+  const { cliente_id, tipo_comprobante, metodo_pago, referencia_pago, items } = datos;
+
+  await validarCliente(cliente_id, tipo_comprobante);
+
+  // La misma regla de POST /pagos/simular: un pago rechazado no guarda nada.
+  if (!pagosService.evaluarPago({ metodo_pago, referencia_pago }).aprobado) {
+    throw errorHttp(409, 'Pago rechazado');
+  }
+
+  // Los productos se procesan siempre ordenados por id para que dos ventas
+  // simultáneas no se queden esperando una a la otra.
+  const ordenados = [...items].sort((a, b) => a.producto_id - b.producto_id);
+
+  const { ventaId } = await inventarioRepository.enTransaccion(async (client) => {
+    const productos = await productosRepository.bloquearPorIds(
+      client,
+      ordenados.map((item) => item.producto_id)
+    );
+    const porId = new Map(productos.map((producto) => [producto.id, producto]));
+
+    for (const { producto_id } of ordenados) {
+      const producto = porId.get(producto_id);
+      if (!producto) throw errorHttp(404, `Producto ${producto_id} no encontrado`);
+      if (!producto.activo) throw errorHttp(409, `El producto ${producto.nombre} está desactivado`);
+    }
+
+    const montos = calcularMontos(
+      ordenados.map(({ producto_id, cantidad }) => ({
+        producto_id,
+        cantidad,
+        precio_venta: porId.get(producto_id).precio_venta,
+      }))
+    );
+    if (montos.total > TOTAL_MAXIMO) throw errorHttp(400, 'El total de la venta es demasiado alto');
+
+    // La serie se pide antes de descontar el stock: el kardex la usa como referencia.
+    const serie_numero = await ventasRepository.siguienteNumero(client, tipo_comprobante);
+    const id = await ventasRepository.insertar(client, {
+      serie_numero,
+      tipo_comprobante,
+      cliente_id,
+      vendedor_id: usuario.id,
+      subtotal: montos.subtotal,
+      igv: montos.igv,
+      total: montos.total,
+    });
+
+    for (const linea of montos.detalle) {
+      await ventasRepository.insertarDetalle(client, id, linea);
+    }
+
+    await pagosRepository.insertar(client, {
+      venta_id: id,
+      monto: montos.total,
+      metodo: metodo_pago,
+      // De la tarjeta solo se guardan los últimos 4 dígitos.
+      referencia: referencia_pago ? referencia_pago.slice(-4) : null,
+    });
+
+    // Sin stock lanza el error 409 y se deshace toda la venta.
+    for (const { producto_id, cantidad } of ordenados) {
+      await inventarioService.registrarSalida(client, {
+        producto_id,
+        cantidad,
+        referencia: `venta:${serie_numero}`,
+        usuario_id: usuario.id,
+      });
+    }
+
+    return { ventaId: id };
+  });
+
+  // Después del COMMIT y sin await: la respuesta no espera al servidor de correo.
+  inventarioService.avisarStockBajo(
+    ordenados.map(({ producto_id, cantidad }) => ({ producto_id, cantidad }))
+  );
+
+  return ventasRepository.obtenerDetalle(ventaId);
+}
+
+module.exports = { listar, obtenerPorId, crear, calcularMontos };

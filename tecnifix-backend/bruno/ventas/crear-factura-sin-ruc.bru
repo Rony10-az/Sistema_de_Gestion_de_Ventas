@@ -1,0 +1,37 @@
+meta {
+  name: Crear factura para un cliente sin RUC
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/ventas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "cliente_id": {{clienteId}},
+    "tipo_comprobante": "factura",
+    "metodo_pago": "efectivo",
+    "items": [
+      { "producto_id": 1, "cantidad": 1 }
+    ]
+  }
+}
+
+docs {
+  El cliente de `clientes / Crear cliente` tiene DNI, así que la factura se rechaza.
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().error).to.equal("La factura exige un cliente con RUC");
+  });
+}

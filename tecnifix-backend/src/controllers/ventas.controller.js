@@ -1,5 +1,6 @@
 // Controlador de "ventas": traduce HTTP <-> service.
 // req.usuario viene del auth.middleware (usuario autenticado que vende).
+// Los datos de crear llegan ya validados en res.locals (ver ventas.validator.js).
 
 const ventasService = require('../services/ventas.service');
 
@@ -23,7 +24,7 @@ async function obtenerPorId(req, res, next) {
 
 async function crear(req, res, next) {
   try {
-    const venta = await ventasService.crear(req.body, req.usuario);
+    const venta = await ventasService.crear(res.locals.body, req.usuario);
     res.status(201).json(venta);
   } catch (error) {
     next(error);

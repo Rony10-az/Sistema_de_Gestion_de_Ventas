@@ -16,9 +16,19 @@ auth:bearer {
 
 body:json {
   {
-    "clienteId": 1,
-    "items": []
+    "cliente_id": {{clienteId}},
+    "tipo_comprobante": "boleta",
+    "metodo_pago": "tarjeta",
+    "referencia_pago": "4111111111111111",
+    "items": [
+      { "producto_id": 1, "cantidad": 1 }
+    ]
   }
+}
+
+docs {
+  Necesita haber ejecutado antes `clientes / Crear cliente` (variable clienteId) y que el
+  producto 1 de los datos de prueba tenga stock. Para una boleta sin cliente, quita `cliente_id`.
 }
 
 script:post-response {
@@ -26,7 +36,12 @@ script:post-response {
 }
 
 tests {
-  test("responde 201", function () {
+  test("responde 201 con la venta completa", function () {
     expect(res.getStatus()).to.equal(201);
+    const venta = res.getBody();
+    expect(venta.serie_numero).to.match(/^B001-\d{6}$/);
+    expect(venta.estado).to.equal("pagada");
+    expect(venta.items.length).to.equal(1);
+    expect(Math.round((venta.subtotal + venta.igv) * 100)).to.equal(Math.round(venta.total * 100));
   });
 }

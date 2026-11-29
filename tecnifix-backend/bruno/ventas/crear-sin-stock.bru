@@ -1,0 +1,32 @@
+meta {
+  name: Crear venta sin stock
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/ventas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "tipo_comprobante": "boleta",
+    "metodo_pago": "efectivo",
+    "items": [
+      { "producto_id": 1, "cantidad": 1000000 }
+    ]
+  }
+}
+
+tests {
+  test("responde 409 y dice qué producto falta", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().error).to.match(/^Stock insuficiente para /);
+  });
+}

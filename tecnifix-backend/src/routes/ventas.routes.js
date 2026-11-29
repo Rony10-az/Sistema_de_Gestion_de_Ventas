@@ -5,6 +5,7 @@ const { Router } = require('express');
 const ventasController = require('../controllers/ventas.controller');
 const authMiddleware = require('../middlewares/auth.middleware');
 const verificarRol = require('../middlewares/rol.middleware');
+const { validarVenta } = require('../validators/ventas.validator');
 
 const router = Router();
 
@@ -12,6 +13,6 @@ router.use(authMiddleware, verificarRol('admin', 'vendedor'));
 
 router.get('/', ventasController.listar);
 router.get('/:id', ventasController.obtenerPorId);
-router.post('/', ventasController.crear);
+router.post('/', validarVenta, ventasController.crear);
 
 module.exports = router;
