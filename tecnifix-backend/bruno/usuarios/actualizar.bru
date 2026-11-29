@@ -1,0 +1,29 @@
+meta {
+  name: Actualizar usuario
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/usuarios/{{usuarioId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Usuario Bruno editado",
+    "rol": "vendedor",
+    "activo": false
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

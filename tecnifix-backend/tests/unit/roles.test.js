@@ -6,6 +6,10 @@ const verificarRol = require('../../src/middlewares/rol.middleware');
 const { autorizacion } = require('../helpers/token');
 
 const PROHIBIDO = [
+  ['vendedor', 'get', '/usuarios'],
+  ['almacenero', 'post', '/usuarios'],
+  ['vendedor', 'put', '/usuarios/1'],
+  ['vendedor', 'patch', '/usuarios/1/desbloquear'],
   ['almacenero', 'get', '/clientes'],
   ['almacenero', 'post', '/clientes'],
   ['vendedor', 'delete', '/clientes/1'],

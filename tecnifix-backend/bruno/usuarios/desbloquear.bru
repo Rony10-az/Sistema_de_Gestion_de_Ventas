@@ -1,0 +1,21 @@
+meta {
+  name: Desbloquear usuario
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/usuarios/{{usuarioId}}/desbloquear
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

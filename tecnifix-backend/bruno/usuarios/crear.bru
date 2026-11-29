@@ -1,0 +1,38 @@
+meta {
+  name: Crear usuario
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Usuario Bruno",
+    "email": "{{usuarioEmail}}",
+    "password": "Clave-de-prueba-1",
+    "rol": "vendedor"
+  }
+}
+
+script:pre-request {
+  bru.setVar("usuarioEmail", "bruno." + Date.now() + "@example.com");
+}
+
+script:post-response {
+  bru.setVar("usuarioId", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
