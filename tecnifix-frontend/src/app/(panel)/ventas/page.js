@@ -17,7 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { BadgeEstadoVenta } from '@/components/ventas/BadgeEstadoVenta';
 import { useAuth } from '@/hooks/useAuth';
-import { formatearFecha, formatearSoles } from '@/lib/formato';
+import { formatearSoles } from '@/lib/formato';
+import { formatearFechaLima } from '@/services/fechas-lima';
 import { listarVentas } from '@/services/ventas.service';
 
 const LIMITE = 10;
@@ -183,8 +184,8 @@ export default function VentasPage() {
                       {v.serie_numero}
                     </Link>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{formatearFecha(v.fecha)}</TableCell>
-                  <TableCell>{v.cliente_nombre}</TableCell>
+                  <TableCell className="whitespace-nowrap">{formatearFechaLima(v.fecha)}</TableCell>
+                  <TableCell>{v.cliente_nombre || <span className="text-muted-foreground">Sin cliente</span>}</TableCell>
                   <TableCell className="hidden md:table-cell">{v.vendedor_nombre}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatearSoles(v.total)}</TableCell>
                   <TableCell>
