@@ -143,12 +143,12 @@ function FormularioLogin() {
 export default function LoginPage() {
   return (
     <main className={estilos.pagina}>
-      <aside className={estilos.imagen}>
-        <Image src="/imagenes/haro/mesa-reparacion.jpg" alt="" fill unoptimized sizes="(min-width: 851px) 50vw, 0px" />
-        <div className={estilos.imagenTexto}>
-          <Boxes className="mb-4 size-7 text-accent-foreground" aria-hidden="true" />
-          <p className="font-display text-4xl font-semibold leading-tight tracking-tight text-white xl:text-5xl">Ventas e inventario en un solo panel.</p>
-        </div>
+      <div className={estilos.fondo} aria-hidden="true">
+        <Image src="/imagenes/haro/mesa-reparacion.jpg" alt="" fill priority unoptimized sizes="100vw" />
+      </div>
+      <aside className={estilos.imagenTexto}>
+        <Boxes className="mb-4 size-7 text-accent-foreground" aria-hidden="true" />
+        <p className="font-display text-4xl font-semibold leading-tight tracking-tight text-white xl:text-5xl">Ventas e inventario en un solo panel.</p>
       </aside>
       <section className={estilos.acceso} aria-labelledby="titulo-login">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
@@ -160,7 +160,7 @@ export default function LoginPage() {
             <ArrowLeft className="size-4" aria-hidden="true" /> Volver a la tienda
           </Link>
         </div>
-        <div className="rounded-2xl border border-border bg-card/70 p-5 shadow-xl sm:p-8">
+        <div className={`${estilos.formulario} rounded-2xl border border-white/15 p-5 shadow-xl sm:p-8`}>
           <h1 id="titulo-login" className="font-display text-3xl font-semibold tracking-tight text-white">Iniciar sesión</h1>
           <p className="mb-7 mt-2 text-sm text-muted-foreground">Accede al panel con tu cuenta de TecniFix.</p>
           <Suspense fallback={<Skeleton className="h-52 w-full" />}>
