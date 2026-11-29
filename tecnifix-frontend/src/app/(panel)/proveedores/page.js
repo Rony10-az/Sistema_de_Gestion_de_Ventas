@@ -1,12 +1,17 @@
 'use client';
 
+import { Phone, Truck } from 'lucide-react';
 import { CatalogoInventario } from '@/components/inventario/CatalogoInventario';
 import { guardarProveedor, listarProveedores } from '@/services/proveedores.service';
 
 const columnas = [
-  { titulo: 'RUC', clase: 'whitespace-nowrap font-mono', mostrar: (p) => p.ruc },
-  { titulo: 'Razón social', mostrar: (p) => p.razon_social },
-  { titulo: 'Teléfono', mostrar: (p) => p.telefono || '—' },
+  { titulo: 'Razón social', principal: true, mostrar: (p) => <span className="font-semibold">{p.razon_social}</span> },
+  { titulo: 'RUC', clase: 'whitespace-nowrap', mostrar: (p) => <span className="font-mono text-xs text-muted-foreground">{p.ruc}</span> },
+  { titulo: 'Teléfono', mostrar: (p) => p.telefono ? (
+    <a href={`tel:${p.telefono}`} className="inline-flex items-center gap-1.5 tabular-nums text-accent-foreground hover:underline">
+      <Phone className="size-3.5 shrink-0" aria-hidden="true" /> {p.telefono}
+    </a>
+  ) : <span className="text-muted-foreground">Sin teléfono</span> },
 ];
 
 const formulario = {
@@ -32,7 +37,7 @@ const formulario = {
 };
 
 export default function ProveedoresPage() {
-  return <CatalogoInventario titulo="Proveedores" descripcion="Gestiona los datos de los proveedores de inventario."
+  return <CatalogoInventario titulo="Proveedores" icono={Truck} descripcion="Consulta el RUC y los datos de contacto de tus proveedores."
     buscarPor="Buscar por razón social o RUC" vacio="No se encontraron proveedores" listar={listarProveedores}
     columnas={columnas} formulario={formulario} />;
 }
