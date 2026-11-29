@@ -13,18 +13,18 @@ describe('auth.middleware', () => {
   test.each([
     ['sin cabecera', undefined],
     ['con un token inválido', 'Bearer abc'],
-  ])('responde 401 %s', (_caso, authorization) => {
+  ])('responde 401 %s', async (_caso, authorization) => {
     const res = respuesta();
     const next = jest.fn();
-    authMiddleware({ headers: { authorization } }, res, next);
+    await authMiddleware({ headers: { authorization } }, res, next);
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
   });
 
-  test('con un token válido deja el usuario en req.usuario', () => {
+  test('con un token válido deja el usuario en req.usuario', async () => {
     const req = { headers: { authorization: autorizacion({ id: 5 }) } };
     const next = jest.fn();
-    authMiddleware(req, respuesta(), next);
+    await authMiddleware(req, respuesta(), next);
     expect(req.usuario).toMatchObject({ id: 5 });
     expect(next).toHaveBeenCalled();
   });

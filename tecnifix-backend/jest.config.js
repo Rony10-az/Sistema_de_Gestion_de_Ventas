@@ -9,6 +9,7 @@ module.exports = {
       testEnvironment: 'node',
       testMatch: ['<rootDir>/tests/unit/**/*.test.js'],
       setupFiles: ['<rootDir>/tests/helpers/env-unit.js'],
+      setupFilesAfterEnv: ['<rootDir>/tests/helpers/sesion-simulada.js'],
       clearMocks: true,
     },
     {
@@ -16,6 +17,7 @@ module.exports = {
       testEnvironment: 'node',
       testMatch: ['<rootDir>/tests/integration/**/*.test.js'],
       setupFiles: ['<rootDir>/tests/helpers/env-integration.js'],
+      setupFilesAfterEnv: ['<rootDir>/tests/helpers/sesion-simulada.js'],
       globalSetup: '<rootDir>/tests/helpers/preparar-base.js',
     },
   ],
