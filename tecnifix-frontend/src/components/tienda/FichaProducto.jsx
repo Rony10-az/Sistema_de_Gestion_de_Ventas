@@ -7,7 +7,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { BadgeCheck, Receipt, ShieldCheck, ShoppingBag, Store, Truck } from 'lucide-react';
+import { BadgeCheck, ChevronDown, MessageSquare, Receipt, ShieldCheck, ShoppingBag, Store, Truck } from 'lucide-react';
 import { useCarrito } from '../../context/CarritoContext';
 import { formatearSoles } from '../../lib/formato';
 import { cn } from '../../lib/utils';
@@ -116,7 +116,7 @@ export function FichaProducto({ producto }) {
 
   return (
     <>
-      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 pb-10 pt-8 md:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-12">
+      <div className="th-ancho grid gap-10 pb-10 pt-8 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-12">
         <div className="animate-aparecer lg:sticky lg:top-24 lg:self-start">
           <Galeria producto={producto} />
         </div>
@@ -132,7 +132,7 @@ export function FichaProducto({ producto }) {
             <ChipEtiqueta className="w-fit gap-2">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" /> {producto.marca}
             </ChipEtiqueta>
-            <h1 className="font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1.05] tracking-tight text-white">
+            <h1 className="th-titulo !text-[clamp(2rem,3.6vw,3.2rem)] !font-normal">
               {producto.nombre}
             </h1>
             <Estrellas valor={producto.calificacion} resenas={producto.resenas} />
@@ -153,8 +153,8 @@ export function FichaProducto({ producto }) {
             <p className="mt-1 text-sm text-muted-foreground">Incluye IGV. Boleta o factura electrónica.</p>
           </div>
 
-          <p className="max-w-[56ch] animate-aparecer text-lg leading-relaxed text-white/80" style={{ animationDelay: '200ms' }}>
-            {producto.descripcion}
+          <p className="th-texto max-w-[56ch] animate-aparecer" style={{ animationDelay: '200ms' }}>
+            {producto.resumen}
           </p>
 
           <div ref={zonaCompra} className="flex animate-aparecer flex-col gap-4 rounded-3xl border border-white/[0.08] bg-white/[0.02] p-5" style={{ animationDelay: '240ms' }}>
@@ -172,11 +172,7 @@ export function FichaProducto({ producto }) {
                   nombre={producto.nombre}
                   alCambiar={(n) => setCantidad(Math.max(1, Math.min(n, producto.stock)))}
                 />
-                <button
-                  type="button"
-                  onClick={comprar}
-                  className="degradado-marca inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-8 font-display text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-brillo transition-all hover:-translate-y-0.5 hover:shadow-brillo-fuerte active:translate-y-0 sm:flex-none"
-                >
+                <button type="button" onClick={comprar} className="th-boton !h-12 flex-1">
                   <ShoppingBag className="size-4" aria-hidden="true" /> Agregar al carrito
                 </button>
               </div>
@@ -195,7 +191,29 @@ export function FichaProducto({ producto }) {
             ))}
           </ul>
 
-          <ul className="flex animate-aparecer flex-col gap-3 text-sm text-white/80" style={{ animationDelay: '340ms' }}>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('tecnifix:abrir-chat'))}
+            className="th-caja flex animate-aparecer items-center gap-3 !rounded-2xl px-4 py-3 text-left transition-colors hover:border-primary/50"
+            style={{ animationDelay: '320ms' }}
+          >
+            <span className="degradado-marca grid size-10 place-items-center rounded-full text-white">
+              <MessageSquare className="size-4" aria-hidden="true" />
+            </span>
+            <span className="flex-1">
+              <span className="block text-sm font-semibold text-white">¿Dudas antes de comprar?</span>
+              <span className="block text-xs text-muted-foreground">Escríbenos el modelo de tu equipo.</span>
+            </span>
+          </button>
+
+          <details className="th-caja group animate-aparecer !rounded-2xl px-4" style={{ animationDelay: '360ms' }}>
+            <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-white [&::-webkit-details-marker]:hidden">
+              Descripción <ChevronDown className="size-4 text-accent-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <p className="animate-in fade-in slide-in-from-top-1 pb-4 text-sm leading-relaxed text-muted-foreground">{producto.descripcion}</p>
+          </details>
+
+          <ul className="flex animate-aparecer flex-col gap-3 text-sm text-white/80" style={{ animationDelay: '400ms' }}>
             <li className="flex gap-3">
               <Store className="size-4 shrink-0 text-accent-foreground" aria-hidden="true" /> Reserva en línea y recoge hoy mismo en tienda.
             </li>
@@ -208,8 +226,8 @@ export function FichaProducto({ producto }) {
 
       <div
         className={cn(
-          'fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.08] bg-background/85 backdrop-blur-xl transition-transform duration-500',
-          barraVisible && !agotado ? 'translate-y-0' : 'translate-y-full',
+          'fixed inset-x-0 bottom-[var(--dock,0px)] z-30 border-t border-white/[0.08] bg-[#030305]/95 backdrop-blur-md transition-[transform,visibility] duration-500',
+          barraVisible && !agotado ? 'visible translate-y-0' : 'invisible translate-y-full',
         )}
         aria-hidden={!barraVisible}
       >
@@ -225,7 +243,7 @@ export function FichaProducto({ producto }) {
             type="button"
             onClick={comprar}
             tabIndex={barraVisible ? 0 : -1}
-            className="degradado-marca inline-flex h-11 items-center gap-2 rounded-full px-6 font-display text-xs font-semibold uppercase tracking-[0.1em] text-white shadow-brillo"
+            className="th-boton th-boton-chico !h-11"
           >
             <ShoppingBag className="size-4" aria-hidden="true" /> Agregar
           </button>

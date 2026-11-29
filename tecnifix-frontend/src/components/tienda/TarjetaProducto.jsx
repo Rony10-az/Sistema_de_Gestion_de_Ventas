@@ -1,10 +1,11 @@
 'use client';
 
-// Tarjeta de producto del catálogo. Al pasar el mouse la tarjeta se eleva, el borde
-// se ilumina y la foto se acerca. Muestra el stock real (con el stock mínimo del inventario).
+// Tarjeta de producto. Mientras llega la foto muestra un brillo de carga; al pasar el
+// mouse se eleva, las esquinas se cierran y la foto se acerca. Muestra el stock real.
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
 import { useCarrito } from '../../context/CarritoContext';
 import { formatearSoles } from '../../lib/formato';
@@ -16,7 +17,7 @@ export function ChipEtiqueta({ children, className }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border border-primary/40 bg-black/60 px-2.5 py-1 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-accent-foreground backdrop-blur',
+        'inline-flex items-center rounded-full border border-primary/40 bg-black/70 px-2.5 py-1 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-accent-foreground',
         className,
       )}
     >
@@ -30,7 +31,7 @@ export function ChipStock({ producto, className }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em]',
+        'inline-flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-[0.12em]',
         estado.tono === 'disponible' && 'text-success',
         estado.tono === 'pocos' && 'text-warning',
         estado.tono === 'agotado' && 'text-destructive',
@@ -45,72 +46,51 @@ export function ChipStock({ producto, className }) {
 
 export function TarjetaProducto({ producto, prioridad = false, className }) {
   const { agregar } = useCarrito();
+  const [cargada, setCargada] = useState(false);
   const agotado = producto.stock <= 0;
   const enlace = `/catalogo/${producto.slug}`;
 
   return (
-    <article
-      className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-card/80 transition-all duration-500 ease-out',
-        'hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-[0_24px_60px_-24px_hsl(var(--brillo)/0.7)]',
-        className,
-      )}
-    >
-      <Link href={enlace} className="relative block aspect-[4/3.4] overflow-hidden bg-black" tabIndex={-1} aria-hidden="true">
+    <article className={cn('th-caja th-esquinas th-elevable group relative flex h-full flex-col overflow-hidden', className)}>
+      <div className={cn('relative aspect-square overflow-hidden', !cargada && 'th-carga')}>
         <Image
           src={producto.imagenes[0]}
           alt=""
           fill
           priority={prioridad}
-          sizes="(min-width: 1280px) 22rem, (min-width: 768px) 40vw, 90vw"
+          sizes="(min-width: 1280px) 20rem, (min-width: 768px) 40vw, 90vw"
+          onLoad={() => setCargada(true)}
           className={cn(
-            'object-cover transition-transform duration-700 ease-out group-hover:scale-110',
+            'object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-110',
+            cargada ? 'opacity-100' : 'opacity-0',
             agotado && 'grayscale',
           )}
         />
-        <span
-          className="absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_100%,hsl(var(--primary)/0.45),transparent)] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
-          aria-hidden="true"
-        />
-        <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-card to-transparent" aria-hidden="true" />
-      </Link>
+        <span className="absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_105%,hsl(var(--primary)/0.5),transparent)] opacity-50 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" />
+        <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b0a10] to-transparent" aria-hidden="true" />
+      </div>
 
       <div className="absolute left-4 top-4 flex flex-wrap gap-2">
         {producto.etiqueta && <ChipEtiqueta>{producto.etiqueta}</ChipEtiqueta>}
         {agotado && <ChipEtiqueta className="border-destructive/50 text-destructive">Agotado</ChipEtiqueta>}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-accent-foreground/90">
+      <div className="flex flex-1 flex-col gap-2.5 p-5">
+        <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-[#d9b46a]">
           {producto.marca} · {categoriaPorId(producto.categoria_id)?.nombre}
         </p>
-        <h3 className="font-display text-lg font-semibold leading-snug text-white">
+        <h3 className="font-display text-[1.05rem] leading-snug text-white">
           <Link href={enlace} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {producto.nombre}
           </Link>
         </h3>
         <Estrellas valor={producto.calificacion} resenas={producto.resenas} />
-        <p className="text-sm text-muted-foreground">{producto.resumen}</p>
-
-        <dl className="mt-1 divide-y divide-white/[0.06] border-y border-white/[0.06] text-sm">
-          {producto.ficha.slice(0, 2).map(([clave, valor]) => (
-            <div key={clave} className="flex justify-between gap-4 py-2">
-              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted-foreground">{clave}</dt>
-              <dd className="text-right text-white/90">{valor}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-          <div>
-            <ChipStock producto={producto} />
-            <p className="mt-1 flex items-baseline gap-2">
-              <span className="font-display text-2xl font-semibold text-white">{formatearSoles(producto.precio_venta)}</span>
-              {producto.precio_anterior && (
-                <span className="text-sm text-muted-foreground line-through">{formatearSoles(producto.precio_anterior)}</span>
-              )}
-            </p>
-          </div>
+        <ChipStock producto={producto} />
+        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+          <p className="flex flex-wrap items-baseline gap-2">
+            <span className="font-display text-2xl text-white">{formatearSoles(producto.precio_venta)}</span>
+            {producto.precio_anterior && <span className="text-sm text-muted-foreground line-through">{formatearSoles(producto.precio_anterior)}</span>}
+          </p>
           {agotado ? (
             <span className="relative z-10 inline-flex items-center gap-1 font-display text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Ver <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -119,7 +99,7 @@ export function TarjetaProducto({ producto, prioridad = false, className }) {
             <button
               type="button"
               onClick={() => agregar(producto)}
-              className="degradado-marca relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-white shadow-brillo transition-transform duration-300 hover:scale-110 hover:shadow-brillo-fuerte focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+              className="degradado-marca relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-white shadow-brillo transition-transform duration-300 hover:rotate-90 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
               aria-label={`Agregar ${producto.nombre} al carrito`}
             >
               <Plus className="size-5" aria-hidden="true" />

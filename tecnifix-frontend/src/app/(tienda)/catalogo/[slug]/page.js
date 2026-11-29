@@ -1,11 +1,11 @@
-// /catalogo/[slug]: ficha de un producto, "¿es para ti?" con la ficha técnica y productos relacionados.
+// /catalogo/[slug]: ficha de un producto, "¿es para ti?" con la ficha técnica, los tres
+// pasos para llevárselo y productos que completan la compra.
 
 import { notFound } from 'next/navigation';
-import { Check } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 import { FichaProducto } from '../../../../components/tienda/FichaProducto';
 import { Revelar } from '../../../../components/tienda/Revelar';
 import { TarjetaProducto } from '../../../../components/tienda/TarjetaProducto';
-import { EncabezadoSeccion } from '../../../../components/tienda/inicio/EncabezadoSeccion';
 import { PRODUCTOS, categoriaPorId, productoPorSlug } from '../../../../mocks/tienda.mock';
 
 export function generateStaticParams() {
@@ -18,17 +18,28 @@ export function generateMetadata({ params }) {
 }
 
 const PERFIL = {
-  celular: 'Celulares y tablets',
-  laptop: 'Laptops',
-  pc: 'PC de escritorio',
-  cargar: 'Cargar más rápido',
-  mejorar: 'Que tu equipo vaya más rápido',
-  reparar: 'Reparar en casa o en el taller',
-  conectar: 'Conectar más accesorios',
-  escuchar: 'Escuchar y moverte sin cables',
-  trabajar: 'Trabajar o estudiar cómodo',
-  jugar: 'Jugar con precisión',
+  celular: 'Usas celular o tablet',
+  laptop: 'Usas laptop',
+  pc: 'Usas una PC de escritorio',
+  cargar: 'Quieres cargar más rápido',
+  mejorar: 'Quieres que tu equipo vaya más rápido',
+  reparar: 'Quieres reparar en casa o en el taller',
+  conectar: 'Necesitas conectar más accesorios',
+  escuchar: 'Quieres escuchar y moverte sin cables',
+  trabajar: 'Quieres trabajar o estudiar cómodo',
+  jugar: 'Juegas y buscas precisión',
 };
+
+const ANTES = [
+  'Primero revisa que sea compatible con el modelo de tu equipo.',
+  'Si necesitas instalación y no quieres abrir tu equipo, pídela en tienda.',
+];
+
+const PASOS = [
+  { titulo: 'Reserva', texto: 'Agrégalo al carrito y pulsa Reservar pedido. No pagas todavía.' },
+  { titulo: 'Confirmamos', texto: 'Revisamos el stock y que sirva para tu modelo antes de que vengas.' },
+  { titulo: 'Recoge y paga', texto: 'Pagas en tienda con Yape, tarjeta o efectivo y te llevas tu comprobante.' },
+];
 
 export default function ProductoPage({ params }) {
   const producto = productoPorSlug(params.slug);
@@ -42,66 +53,87 @@ export default function ProductoPage({ params }) {
     <>
       <FichaProducto producto={producto} />
 
-      <section className="mx-auto max-w-[1400px] px-4 py-20 md:px-8 lg:py-28">
-        <EncabezadoSeccion
-          numero="01"
-          etiqueta="De un vistazo"
-          titulo={
-            <>
-              ¿Es para <span className="texto-marca">ti?</span>
-            </>
-          }
-        />
-        <div className="mt-12 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-          <Revelar className="vidrio flex flex-col gap-5 rounded-3xl p-7">
-            <p className="etiqueta text-[0.62rem] text-accent-foreground">Para quién</p>
-            <p className="text-lg leading-relaxed text-white/90">{producto.resumen}</p>
-            <ul className="flex flex-col gap-3">
-              {producto.para.map((t) => (
-                <li key={t} className="flex items-center gap-3 text-white/85">
-                  <span className="grid size-6 place-items-center rounded-full border border-primary/40 bg-primary/10">
-                    <Check className="size-3.5 text-accent-foreground" aria-hidden="true" />
-                  </span>
-                  {PERFIL[t] ?? t}
-                </li>
-              ))}
-            </ul>
+      <section className="th-rejilla th-division mt-16 py-24">
+        <div className="th-ancho">
+          <Revelar as="p" className="th-ceja">De un vistazo</Revelar>
+          <Revelar as="h2" retraso={1} className="th-titulo mt-5">
+            ¿Es para <span className="texto-marca">ti?</span>
           </Revelar>
-
-          <Revelar retraso={1} className="vidrio overflow-hidden rounded-3xl">
-            <div className="flex items-center gap-3 border-b border-white/[0.06] px-6 py-3.5">
-              <span className="flex gap-1.5" aria-hidden="true">
-                <i className="size-2.5 rounded-full bg-primary" />
-                <i className="size-2.5 rounded-full bg-white/15" />
-                <i className="size-2.5 rounded-full bg-white/15" />
-              </span>
-              <span className="truncate font-mono text-xs text-muted-foreground">{producto.slug}/ficha-tecnica</span>
+          <div className="mt-12 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
+            <div className="flex flex-col gap-5">
+              <Revelar className="th-caja th-esquinas flex flex-col gap-3 p-7">
+                <p className="font-mono text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#d9b46a]">Te sirve si…</p>
+                <ul className="flex flex-col gap-3">
+                  {producto.para.map((t) => (
+                    <li key={t} className="flex items-center gap-3 text-white/90">
+                      <span className="grid size-6 place-items-center rounded-full border border-primary/40 bg-primary/10">
+                        <Check className="size-3.5 text-accent-foreground" aria-hidden="true" />
+                      </span>
+                      {PERFIL[t] ?? t}
+                    </li>
+                  ))}
+                </ul>
+              </Revelar>
+              <Revelar retraso={1} className="th-caja flex flex-col gap-3 p-7">
+                <p className="font-mono text-[0.62rem] font-bold uppercase tracking-[0.2em] text-muted-foreground">Ten en cuenta</p>
+                <ul className="flex flex-col gap-3">
+                  {ANTES.map((t) => (
+                    <li key={t} className="flex gap-3 text-sm text-white/75">
+                      <Minus className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> {t}
+                    </li>
+                  ))}
+                </ul>
+              </Revelar>
             </div>
-            <dl className="divide-y divide-white/[0.06]">
-              {[...producto.ficha, ['Marca', producto.marca], ['Categoría', categoriaPorId(producto.categoria_id).nombre], ['SKU', producto.sku]].map(
-                ([clave, valor]) => (
-                  <div key={clave} className="grid grid-cols-[9rem_1fr] gap-4 px-6 py-4 transition-colors hover:bg-white/[0.02] sm:grid-cols-[12rem_1fr]">
-                    <dt className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">{clave}</dt>
-                    <dd className="text-white/90">{valor}</dd>
-                  </div>
-                ),
-              )}
-            </dl>
+
+            <Revelar retraso={2} className="th-caja th-esquinas self-start overflow-hidden">
+              <div className="th-ventana-barra !justify-start">
+                <span className="th-puntos-ventana" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="truncate">{producto.slug}/ficha-tecnica</span>
+              </div>
+              <dl className="divide-y divide-white/[0.06]">
+                {[...producto.ficha, ['Marca', producto.marca], ['Categoría', categoriaPorId(producto.categoria_id).nombre], ['SKU', producto.sku]].map(
+                  ([clave, valor]) => (
+                    <div key={clave} className="grid grid-cols-[9rem_1fr] gap-4 px-6 py-4 transition-colors hover:bg-white/[0.02] sm:grid-cols-[12rem_1fr]">
+                      <dt className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted-foreground">{clave}</dt>
+                      <dd className="text-white/90">{valor}</dd>
+                    </div>
+                  ),
+                )}
+              </dl>
+            </Revelar>
+          </div>
+        </div>
+      </section>
+
+      <section className="th-division relative overflow-hidden py-24">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_100%,hsl(var(--primary)/0.2),transparent)]" aria-hidden="true" />
+        <div className="th-ancho relative">
+          <Revelar as="h2" className="th-titulo">
+            Tres pasos y <span className="texto-marca">es tuyo.</span>
           </Revelar>
+          <ol className="mt-12 grid gap-5 md:grid-cols-3">
+            {PASOS.map((p, i) => (
+              <Revelar as="li" key={p.titulo} retraso={i * 2} className="th-caja th-esquinas flex flex-col gap-3 p-7">
+                <span className="degradado-marca grid size-10 place-items-center rounded-full font-mono text-sm text-white shadow-brillo">{i + 1}</span>
+                <h3 className="font-display text-xl text-white">{p.titulo}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{p.texto}</p>
+              </Revelar>
+            ))}
+          </ol>
         </div>
       </section>
 
       {relacionados.length > 0 && (
-        <section className="mx-auto max-w-[1400px] px-4 pb-10 md:px-8">
-          <EncabezadoSeccion
-            numero="02"
-            etiqueta="Relacionados"
-            titulo={
-              <>
-                También te puede <span className="texto-marca">servir.</span>
-              </>
-            }
-          />
+        <section className="th-ancho th-division py-24">
+          <Revelar as="h2" className="th-titulo">
+            Completa tu <span className="texto-marca">compra.</span>
+          </Revelar>
+          <Revelar as="p" retraso={1} className="th-texto mt-3">Elegidos por categoría y por el uso que le darías.</Revelar>
           <ul className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {relacionados.map((x, i) => (
               <Revelar as="li" key={x.id} retraso={i}>

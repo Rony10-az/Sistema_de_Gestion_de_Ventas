@@ -1,225 +1,208 @@
 'use client';
 
-// Catálogo con filtros: categoría (chips), búsqueda, "solo con stock" y orden.
-// Los filtros se reflejan en la URL (?categoria=…&q=…) para poder compartir el enlace.
+// Catálogo: cabecera de colección, botones "Filtros" y "Ordenar", búsqueda, rejilla con
+// aparición escalonada y preguntas al final. Categoría y búsqueda quedan en la URL.
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BadgeCheck, PackageSearch, Search, Store, Truck, X } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageSearch, Plus, Search, SlidersHorizontal, Store, Truck, X } from 'lucide-react';
+import { formatearSoles } from '../../lib/formato';
 import { cn } from '../../lib/utils';
-import { CATEGORIAS, PRODUCTOS, categoriaPorId, categoriaPorSlug } from '../../mocks/tienda.mock';
+import { CATEGORIAS, PREGUNTAS, PRODUCTOS, categoriaPorId, categoriaPorSlug } from '../../mocks/tienda.mock';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { FiltrosCatalogo, SIN_FILTROS } from './FiltrosCatalogo';
 import { Revelar } from './Revelar';
 import { TarjetaProducto } from './TarjetaProducto';
 
 const ORDENES = [
   { valor: 'destacados', texto: 'Destacados' },
+  { valor: 'vendidos', texto: 'Más comentados' },
   { valor: 'precio-asc', texto: 'Precio: menor a mayor' },
   { valor: 'precio-desc', texto: 'Precio: mayor a menor' },
+  { valor: 'nombre', texto: 'Nombre: A a Z' },
   { valor: 'calificacion', texto: 'Mejor calificados' },
 ];
 
+const COMPARAR = {
+  destacados: (a, b) => (b.stock > 0) - (a.stock > 0) || Boolean(b.etiqueta) - Boolean(a.etiqueta) || b.resenas - a.resenas,
+  vendidos: (a, b) => b.resenas - a.resenas,
+  'precio-asc': (a, b) => a.precio_venta - b.precio_venta,
+  'precio-desc': (a, b) => b.precio_venta - a.precio_venta,
+  nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+  calificacion: (a, b) => b.calificacion - a.calificacion,
+};
+
 const valida = (slug) => (categoriaPorSlug(slug) ? slug : '');
-const normalizar = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const pastilla = 'inline-flex h-10 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.025] px-5 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' }) {
   const pathname = usePathname();
-  const [categoria, setCategoria] = useState(valida(categoriaInicial));
+  const [filtros, setFiltros] = useState({ ...SIN_FILTROS, categoria: valida(categoriaInicial) });
   const [busqueda, setBusqueda] = useState(busquedaInicial.slice(0, 60));
-  const [soloStock, setSoloStock] = useState(false);
   const [orden, setOrden] = useState('destacados');
+  const [panel, setPanel] = useState(false);
 
   // Si se llega desde el menú con otra categoría (o búsqueda) estando ya en el catálogo.
-  useEffect(() => setCategoria(valida(categoriaInicial)), [categoriaInicial]);
+  useEffect(() => setFiltros((f) => ({ ...f, categoria: valida(categoriaInicial) })), [categoriaInicial]);
   useEffect(() => setBusqueda(busquedaInicial.slice(0, 60)), [busquedaInicial]);
 
   // Cambia la URL sin recargar la página (así el campo de búsqueda no pierde el foco).
-  const actualizarUrl = (cat, q) => {
+  const actualizarUrl = (categoria, q) => {
     const params = new URLSearchParams();
-    if (cat) params.set('categoria', cat);
+    if (categoria) params.set('categoria', categoria);
     if (q.trim()) params.set('q', q.trim());
     const texto = params.toString();
     window.history.replaceState(null, '', texto ? `${pathname}?${texto}` : pathname);
   };
-
-  const elegirCategoria = (slug) => {
-    setCategoria(slug);
-    actualizarUrl(slug, busqueda);
+  const aplicar = (nuevos) => {
+    setFiltros(nuevos);
+    actualizarUrl(nuevos.categoria, busqueda);
+  };
+  const escribir = (texto) => {
+    setBusqueda(texto);
+    actualizarUrl(filtros.categoria, texto);
   };
 
   const lista = useMemo(() => {
-    const cat = categoriaPorSlug(categoria);
+    const cat = categoriaPorSlug(filtros.categoria);
     const q = normalizar(busqueda.trim());
-    const filtrada = PRODUCTOS.filter(
+    return PRODUCTOS.filter(
       (x) =>
         (!cat || x.categoria_id === cat.id) &&
-        (!soloStock || x.stock > 0) &&
+        (!filtros.soloStock || x.stock > 0) &&
+        (filtros.minimo === '' || x.precio_venta >= Number(filtros.minimo)) &&
+        (filtros.maximo === '' || x.precio_venta <= Number(filtros.maximo)) &&
         (!q || normalizar(`${x.nombre} ${x.marca} ${categoriaPorId(x.categoria_id)?.nombre}`).includes(q)),
-    );
-    const ordenar = {
-      destacados: (a, b) => (b.stock > 0) - (a.stock > 0) || Boolean(b.etiqueta) - Boolean(a.etiqueta) || b.resenas - a.resenas,
-      'precio-asc': (a, b) => a.precio_venta - b.precio_venta,
-      'precio-desc': (a, b) => b.precio_venta - a.precio_venta,
-      calificacion: (a, b) => b.calificacion - a.calificacion,
-    }[orden];
-    return [...filtrada].sort(ordenar);
-  }, [categoria, busqueda, soloStock, orden]);
+    ).sort(COMPARAR[orden]);
+  }, [filtros, busqueda, orden]);
 
-  const actual = categoriaPorSlug(categoria);
+  const actual = categoriaPorSlug(filtros.categoria);
+  const palabras = (actual?.nombre ?? 'Repuestos y accesorios').split(' ');
+
+  // Filtros activos, cada uno con su forma de quitarlo
+  const activos = [
+    filtros.soloStock && { texto: 'Solo con stock', quitar: { soloStock: false } },
+    filtros.minimo !== '' && { texto: `Desde ${formatearSoles(filtros.minimo)}`, quitar: { minimo: '' } },
+    filtros.maximo !== '' && { texto: `Hasta ${formatearSoles(filtros.maximo)}`, quitar: { maximo: '' } },
+  ].filter(Boolean);
 
   return (
     <>
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute right-[-10%] top-[-30%] -z-10 h-[40rem] w-[50rem] rounded-full bg-primary/15 blur-[120px]" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-4 pb-10 pt-12 md:px-8 lg:pt-16">
-          <nav aria-label="Ruta" className="etiqueta animate-aparecer text-[0.62rem]">
-            <Link href="/" className="hover:text-white">Inicio</Link> / <span className="text-white/80">Catálogo</span>
-            {actual && <> / <span className="text-accent-foreground">{actual.nombre}</span></>}
-          </nav>
-
-          <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-5">
-              <p className="etiqueta inline-flex w-fit animate-aparecer items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[0.62rem]">
-                <span className="size-1.5 animate-respirar rounded-full bg-primary" aria-hidden="true" /> Tienda · TecniFix
-              </p>
-              <h1 key={categoria} className="animate-aparecer font-display text-[clamp(2.4rem,5.5vw,4.6rem)] font-semibold leading-[1.02] tracking-tight text-white">
-                {actual ? (
-                  <>
-                    {actual.nombre.split(' ').slice(0, -1).join(' ')}{' '}
-                    <span className="texto-marca">{actual.nombre.split(' ').at(-1)}</span>
-                  </>
-                ) : (
-                  <>
-                    Catálogo de <span className="texto-marca">repuestos</span>
-                  </>
-                )}
+        <div className="pointer-events-none absolute right-[-8%] top-[-35%] -z-0 h-[40rem] w-[52rem] rounded-full bg-primary/15 blur-[120px]" aria-hidden="true" />
+        <div className="th-ancho relative pb-9 pt-12 lg:pt-16">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col items-start gap-5">
+              <nav aria-label="Ruta" className="th-pildora th-cascada font-mono !text-[0.62rem] uppercase tracking-[0.18em]">
+                <span className="size-1.5 animate-respirar rounded-full bg-primary" aria-hidden="true" />
+                <Link href="/" className="hover:text-white">Tienda</Link> · <span className="text-white">TecniFix</span>
+              </nav>
+              <h1 key={filtros.categoria} className="th-cambio font-display text-[clamp(2.5rem,5.4vw,4.75rem)] font-normal leading-none tracking-[-0.03em] text-white">
+                {palabras.slice(0, -1).join(' ')} <span className="texto-marca">{palabras.at(-1)}</span>
               </h1>
-              <p className="max-w-[58ch] animate-aparecer text-lg text-muted-foreground" style={{ animationDelay: '120ms' }}>
-                {actual
-                  ? actual.resumen
-                  : 'Productos originales y sellados, con el stock que hay hoy en tienda. ¿No sabes cuál te sirve? Usa el asistente.'}
+              <p className="th-texto th-cascada max-w-[58ch]" style={{ animationDelay: '90ms' }}>
+                {actual ? actual.resumen : 'Productos originales y sellados, con el stock que hay hoy en tienda. ¿No sabes cuál te sirve? Usa el asistente.'}
               </p>
+              <ul className="th-cascada flex flex-wrap gap-2" style={{ animationDelay: '160ms' }}>
+                {[[BadgeCheck, 'Originales y sellados'], [Store, 'Recojo el mismo día'], [Truck, 'Envíos a todo Lima']].map(([Icono, texto]) => (
+                  <li key={texto} className="th-pildora">
+                    <Icono className="size-4 text-accent-foreground" aria-hidden="true" /> {texto}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex animate-aparecer flex-col items-start gap-4 lg:items-end" style={{ animationDelay: '200ms' }}>
-              <p className="flex items-baseline gap-2">
-                <span className="texto-marca font-display text-6xl font-bold leading-none">{lista.length}</span>
-                <span className="etiqueta text-[0.62rem]">productos</span>
+            <div className="th-cascada flex flex-col items-start gap-4 lg:items-end" style={{ animationDelay: '220ms' }}>
+              <p className="flex items-baseline gap-2" aria-live="polite">
+                <span key={lista.length} className="th-cambio texto-marca font-display text-6xl font-light leading-none">{lista.length}</span>
+                <span className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-muted-foreground">{lista.length === 1 ? 'producto' : 'productos'}</span>
               </p>
-              <Link
-                href="/#asistente"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-white hover:border-primary/60"
-              >
-                ¿Cuál me sirve? <ArrowRight className="size-4" aria-hidden="true" />
+              <Link href="/#asistente" className="th-boton-borde th-boton-chico">
+                <Search className="size-3.5" aria-hidden="true" /> ¿Cuál me sirve?
               </Link>
             </div>
           </div>
 
-          <ul className="mt-8 flex animate-aparecer flex-wrap gap-2" style={{ animationDelay: '260ms' }}>
-            {[
-              { icono: BadgeCheck, texto: 'Originales y sellados' },
-              { icono: Store, texto: 'Recojo el mismo día' },
-              { icono: Truck, texto: 'Envíos a todo Lima' },
-            ].map(({ icono: Icono, texto }) => (
-              <li key={texto} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/85">
-                <Icono className="size-4 text-accent-foreground" aria-hidden="true" /> {texto}
+          <ul className="sin-barra mt-8 flex gap-2 overflow-x-auto" aria-label="Categorías">
+            {[{ slug: '', nombre: 'Todos' }, ...CATEGORIAS].map((c, i) => (
+              <li key={c.slug || 'todos'} className="th-cascada shrink-0" style={{ animationDelay: `${260 + i * 40}ms` }}>
+                <button
+                  type="button"
+                  aria-pressed={filtros.categoria === c.slug}
+                  onClick={() => aplicar({ ...filtros, categoria: c.slug })}
+                  className={cn(
+                    'rounded-full border px-4 py-2 text-sm transition-all',
+                    filtros.categoria === c.slug ? 'degradado-marca border-transparent text-white shadow-brillo' : 'border-white/10 bg-white/[0.02] text-white/80 hover:border-white/30 hover:text-white',
+                  )}
+                >
+                  {c.nombre}
+                </button>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-4 md:px-8" aria-label="Productos">
-        <div className="sticky top-16 z-20 -mx-4 border-y border-white/[0.06] bg-background/80 px-4 py-4 backdrop-blur-xl md:-mx-8 md:px-8">
-          <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
-            <div className="sin-barra -mx-1 flex items-center gap-2 overflow-x-auto px-1">
-              <span className="etiqueta shrink-0 pr-2 text-[0.6rem]">Categoría</span>
-              {[{ slug: '', nombre: 'Todos' }, ...CATEGORIAS].map((c) => (
-                <button
-                  key={c.slug || 'todos'}
-                  type="button"
-                  aria-pressed={categoria === c.slug}
-                  onClick={() => elegirCategoria(c.slug)}
-                  className={cn(
-                    'shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-all',
-                    categoria === c.slug
-                      ? 'degradado-marca border-transparent text-white shadow-brillo'
-                      : 'border-white/10 bg-white/[0.03] text-white/80 hover:border-white/25 hover:text-white',
-                  )}
-                >
-                  {c.nombre}
-                </button>
+      <section className="th-ancho" aria-label="Productos">
+        <div className="sticky top-[var(--cabecera)] z-20 -mx-4 flex flex-wrap items-center gap-3 border-y border-white/[0.06] bg-[#030305]/90 px-4 py-3.5 backdrop-blur-md md:-mx-9 md:px-9">
+          <button type="button" onClick={() => setPanel(true)} className={pastilla}>
+            <SlidersHorizontal className="size-3.5" aria-hidden="true" /> Filtros
+            {activos.length > 0 && <span className="degradado-marca grid size-4 place-items-center rounded-full text-[0.6rem]">{activos.length}</span>}
+          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className={pastilla}>
+                Ordenar por <ChevronDown className="size-3.5" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-60 rounded-2xl border-white/10 bg-[#08070d] p-1.5">
+              {ORDENES.map((o) => (
+                <DropdownMenuItem key={o.valor} onSelect={() => setOrden(o.valor)} className="justify-between rounded-xl py-2.5 text-sm">
+                  {o.texto}
+                  {orden === o.valor && <Check className="size-4 text-accent-foreground" aria-label="elegido" />}
+                </DropdownMenuItem>
               ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="relative">
-                <span className="sr-only">Buscar en el catálogo</span>
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <input
-                  value={busqueda}
-                  maxLength={60}
-                  onChange={(e) => {
-                    setBusqueda(e.target.value);
-                    actualizarUrl(categoria, e.target.value);
-                  }}
-                  placeholder="Buscar…"
-                  className="h-10 w-52 rounded-full border border-white/10 bg-white/[0.03] pl-10 pr-9 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-primary/60"
-                />
-                {busqueda && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBusqueda('');
-                      actualizarUrl(categoria, '');
-                    }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
-                    aria-label="Borrar búsqueda"
-                  >
-                    <X className="size-4" aria-hidden="true" />
-                  </button>
-                )}
-              </label>
-              <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/85">
-                <input
-                  type="checkbox"
-                  checked={soloStock}
-                  onChange={(e) => setSoloStock(e.target.checked)}
-                  className="size-4 accent-[hsl(296_73%_50%)]"
-                />
-                Solo con stock
-              </label>
-              <label className="inline-flex items-center gap-2">
-                <span className="etiqueta text-[0.6rem]">Ordenar</span>
-                <select
-                  value={orden}
-                  onChange={(e) => setOrden(e.target.value)}
-                  className="h-10 rounded-full border border-white/10 bg-[hsl(270_16%_7%)] px-4 text-sm text-white outline-none focus:border-primary/60"
-                >
-                  {ORDENES.map((o) => (
-                    <option key={o.valor} value={o.valor}>
-                      {o.texto}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {activos.map((a) => (
+            <button key={a.texto} type="button" onClick={() => aplicar({ ...filtros, ...a.quitar })} className="th-cambio inline-flex h-8 items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-3 text-xs text-white" aria-label={`Quitar filtro: ${a.texto}`}>
+              {a.texto} <X className="size-3" aria-hidden="true" />
+            </button>
+          ))}
+          <label className="relative ml-auto">
+            <span className="sr-only">Buscar en el catálogo</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
+              value={busqueda}
+              maxLength={60}
+              onChange={(e) => escribir(e.target.value)}
+              placeholder="Buscar…"
+              className="h-10 w-44 rounded-full border border-white/10 bg-white/[0.025] pl-10 pr-9 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-primary/60 sm:w-60"
+            />
+            {busqueda && (
+              <button type="button" onClick={() => escribir('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white" aria-label="Borrar búsqueda">
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </label>
         </div>
 
         {lista.length === 0 ? (
-          <div className="my-20 flex animate-aparecer flex-col items-center gap-4 rounded-3xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-16 text-center">
+          <div className="th-cascada my-20 flex flex-col items-center gap-4 rounded-3xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-16 text-center">
             <span className="grid size-16 place-items-center rounded-2xl border border-primary/30 bg-primary/10">
               <PackageSearch className="size-7 text-accent-foreground" aria-hidden="true" />
             </span>
-            <p className="font-display text-2xl text-white">No hay productos con esos filtros</p>
-            <p className="max-w-[44ch] text-muted-foreground">Prueba con otra categoría o quita el filtro de stock. También puedes preguntarle al asistente.</p>
+            <p className="font-display text-2xl font-light text-white">No hay productos con esos filtros</p>
+            <p className="max-w-[44ch] text-muted-foreground">Prueba con otra categoría o quita algún filtro. También puedes preguntarle al asistente.</p>
             <button
               type="button"
               onClick={() => {
                 setBusqueda('');
-                setSoloStock(false);
-                elegirCategoria('');
+                setFiltros(SIN_FILTROS);
+                actualizarUrl('', '');
               }}
-              className="mt-2 inline-flex h-11 items-center rounded-full border border-white/15 px-6 font-display text-xs font-semibold uppercase tracking-[0.1em] text-white hover:border-primary/60"
+              className="th-boton-borde th-boton-chico mt-2"
             >
               Ver todo el catálogo
             </button>
@@ -227,13 +210,43 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
         ) : (
           <ul className="grid gap-5 py-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {lista.map((x, i) => (
-              <Revelar as="li" key={`${categoria}-${x.id}`} retraso={i % 4}>
+              <Revelar as="li" key={`${filtros.categoria}-${orden}-${x.id}`} retraso={i % 4}>
                 <TarjetaProducto producto={x} prioridad={i < 4} />
               </Revelar>
             ))}
           </ul>
         )}
       </section>
+
+      <section className="th-ancho grid gap-12 py-24 lg:grid-cols-[0.8fr_1.2fr]" aria-label="Preguntas frecuentes">
+        <div className="flex flex-col items-start gap-5">
+          <Revelar as="h2" className="th-titulo">
+            Resuelto, <span className="texto-marca">antes de que elijas.</span>
+          </Revelar>
+          <Revelar as="p" retraso={1} className="th-texto max-w-[40ch]">Las preguntas que más llegan antes de la primera compra.</Revelar>
+          <Revelar retraso={2}>
+            <button type="button" onClick={() => window.dispatchEvent(new Event('tecnifix:abrir-chat'))} className="th-boton-borde th-boton-chico">
+              ¿Otra duda? Escríbenos <ArrowRight className="th-flecha size-3.5" aria-hidden="true" />
+            </button>
+          </Revelar>
+        </div>
+        <div className="flex flex-col gap-3">
+          {PREGUNTAS.map(({ p, r }, i) => (
+            <Revelar key={p} retraso={i}>
+              <details className="th-caja group !rounded-2xl px-5 open:border-primary/40">
+                <summary className="flex cursor-pointer list-none items-center gap-4 py-4 text-white [&::-webkit-details-marker]:hidden">
+                  <span className="font-mono text-[0.65rem] text-[#d9b46a]">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="flex-1 font-display">{p}</span>
+                  <Plus className="size-4 text-accent-foreground transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
+                </summary>
+                <p className="animate-in fade-in slide-in-from-top-1 pb-5 pl-9 leading-relaxed text-muted-foreground">{r}</p>
+              </details>
+            </Revelar>
+          ))}
+        </div>
+      </section>
+
+      <FiltrosCatalogo abierto={panel} alCambiar={setPanel} filtros={filtros} alAplicar={aplicar} />
     </>
   );
 }
