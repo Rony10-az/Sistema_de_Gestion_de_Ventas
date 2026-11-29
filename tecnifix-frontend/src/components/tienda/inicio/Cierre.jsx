@@ -4,7 +4,8 @@
 // las líneas se dibujan hasta una moneda de TecniFix y el lema se escribe solo.
 
 import Link from 'next/link';
-import { ArrowRight, MessageSquare, Wrench } from 'lucide-react';
+import { ArrowRight, MessageSquare } from 'lucide-react';
+import { EscudoTecniFix } from '../../layout/EscudoTecniFix';
 import { cn } from '../../../lib/utils';
 import { MARCAS } from '../../../mocks/tienda.mock';
 import { Boletin } from '../Boletin';
@@ -122,7 +123,7 @@ function Sello() {
               </svg>
             </span>
             <span className="absolute inset-0 grid place-items-center">
-              <Wrench className="size-14 text-[#f3dfae]" strokeWidth={1.5} aria-hidden="true" />
+              <EscudoTecniFix size={64} />
             </span>
           </span>
         </div>

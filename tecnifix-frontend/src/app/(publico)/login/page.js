@@ -4,7 +4,8 @@ import { Suspense, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Boxes, Eye, EyeOff, FlaskConical, LoaderCircle, Wrench } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Boxes, Eye, EyeOff, FlaskConical, LoaderCircle } from 'lucide-react';
+import { EscudoTecniFix } from '@/components/layout/EscudoTecniFix';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { CampoFormulario } from '@/components/ui/campo-formulario';
@@ -153,7 +154,7 @@ export default function LoginPage() {
       <section className={estilos.acceso} aria-labelledby="titulo-login">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <Link href="/" className="inline-flex items-center gap-2.5 font-display text-xl font-semibold" aria-label="TecniFix, ir a la tienda">
-            <span className="degradado-marca grid size-9 place-items-center rounded-xl"><Wrench className="size-4" aria-hidden="true" /></span>
+            <EscudoTecniFix size={36} className="shrink-0" />
             TecniFix
           </Link>
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">

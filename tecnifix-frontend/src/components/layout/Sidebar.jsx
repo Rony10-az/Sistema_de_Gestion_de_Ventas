@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ArrowUpRight, ChartColumn, LayoutDashboard, Package, PackagePlus, ReceiptText, Tags, Truck, UserCog, Users, Wrench,
+  ArrowUpRight, ChartColumn, LayoutDashboard, Package, PackagePlus, ReceiptText, Tags, Truck, UserCog, Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { menuParaRol } from '@/lib/roles';
+import { EscudoTecniFix } from './EscudoTecniFix';
 
 const ICONOS = {
   dashboard: LayoutDashboard,
@@ -23,9 +24,7 @@ const ICONOS = {
 export function Marca({ onNavegar }) {
   return (
     <Link href="/dashboard" onClick={onNavegar} className="flex items-center gap-3 rounded-xl px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="grid size-10 shrink-0 place-items-center rounded-[0.8rem] border border-border bg-secondary text-foreground">
-        <Wrench className="size-5" aria-hidden="true" />
-      </span>
+      <EscudoTecniFix className="shrink-0" />
       <span className="font-display text-xl font-semibold tracking-tight text-white">TecniFix</span>
     </Link>
   );

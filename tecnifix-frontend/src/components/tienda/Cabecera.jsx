@@ -7,7 +7,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, LayoutDashboard, LogIn, Search, ShoppingBag, User, Wrench } from 'lucide-react';
+import { ArrowRight, ChevronDown, LayoutDashboard, LogIn, Search, ShoppingBag, User } from 'lucide-react';
+import { EscudoTecniFix } from '../layout/EscudoTecniFix';
 import { useAuth } from '../../hooks/useAuth';
 import { useCarrito } from '../../context/CarritoContext';
 import { formatearSoles } from '../../lib/formato';
@@ -22,9 +23,7 @@ import { MENU } from './cabecera/menu';
 export function Logo({ className }) {
   return (
     <Link href="/" className={cn('flex shrink-0 items-center gap-2.5', className)} aria-label="TecniFix, inicio">
-      <span className="grid size-10 place-items-center rounded-lg border border-[hsl(var(--oro,40_58%_63%)/0.5)] bg-gradient-to-br from-[#1b1220] to-black shadow-[0_0_18px_-6px_hsl(var(--brillo))]">
-        <Wrench className="size-[1.15rem] text-[#d9b46a]" aria-hidden="true" />
-      </span>
+      <EscudoTecniFix className="shrink-0" />
       <span className="font-display text-[1.15rem] font-semibold tracking-tight text-white">
         Tecni<span className="texto-marca">Fix</span>
       </span>

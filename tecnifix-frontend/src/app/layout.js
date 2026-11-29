@@ -7,6 +7,7 @@ import '@fontsource-variable/nunito-sans';
 import './globals.css';
 import { AuthProvider } from '../context/AuthContext';
 import { Toaster } from '../components/ui/sonner';
+import { ESCUDO_TECNIFIX } from '../components/layout/EscudoTecniFix';
 
 export const metadata = {
   title: {
@@ -14,6 +15,7 @@ export const metadata = {
     template: '%s | TecniFix',
   },
   description: 'Gestión de ventas e inventario para una tienda de repuestos y accesorios tecnológicos',
+  icons: { icon: ESCUDO_TECNIFIX },
   // Es un sistema interno: los buscadores no deben indexarlo.
   robots: { index: false, follow: false },
 };
