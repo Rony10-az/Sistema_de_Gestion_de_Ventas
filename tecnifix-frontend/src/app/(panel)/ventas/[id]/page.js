@@ -5,17 +5,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Ban } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ConfirmarDialogo } from '@/components/ui/confirmar-dialogo';
 import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
 import { EstadoError, TablaCargando } from '@/components/ui/estados';
+import { AnularVentaDialogo } from '@/components/ventas/AnularVentaDialogo';
 import { BadgeEstadoVenta } from '@/components/ventas/BadgeEstadoVenta';
 import { TablaComprobante } from '@/components/ventas/TablaComprobante';
 import { useAuth } from '@/hooks/useAuth';
-import { formatearFechaHora } from '@/lib/formato';
+import { formatearFechaHoraLima } from '@/services/fechas-lima';
 import { anularVenta, obtenerVenta } from '@/services/ventas.service';
 
 const METODOS_PAGO = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', yape: 'Yape' };
@@ -53,13 +53,11 @@ export default function ComprobantePage() {
     cargar();
   }, [cargar]);
 
-  async function anular() {
-    try {
-      setVenta(await anularVenta(id));
-      toast.success(`Venta ${venta.serie_numero} anulada`);
-    } catch (e) {
-      toast.error(e.message);
-    }
+  // El diálogo muestra los errores (400, 409...) y se cierra solo si esto termina bien.
+  async function anular(motivo) {
+    const anulada = await anularVenta(id, motivo);
+    setVenta(anulada);
+    toast.success(`Venta ${anulada.serie_numero} anulada`);
   }
 
   const volver = (
@@ -109,20 +107,7 @@ export default function ComprobantePage() {
     <>
       {volver}
       <EncabezadoPagina titulo={venta.serie_numero} descripcion={TIPOS[venta.tipo_comprobante]}>
-        {puedeAnular && (
-          <ConfirmarDialogo
-            titulo={`¿Anular la venta ${venta.serie_numero}?`}
-            descripcion="El comprobante quedará como anulado y esta acción no se puede deshacer."
-            textoConfirmar="Anular venta"
-            peligro
-            onConfirmar={anular}
-          >
-            <Button variant="destructive">
-              <Ban aria-hidden="true" />
-              Anular venta
-            </Button>
-          </ConfirmarDialogo>
-        )}
+        {puedeAnular && <AnularVentaDialogo serie={venta.serie_numero} onAnular={anular} />}
       </EncabezadoPagina>
 
       <Card className="mb-6">
@@ -132,17 +117,29 @@ export default function ComprobantePage() {
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Dato etiqueta="Comprobante" valor={venta.serie_numero} />
-            <Dato etiqueta="Fecha" valor={formatearFechaHora(venta.fecha)} />
+            <Dato etiqueta="Fecha" valor={formatearFechaHoraLima(venta.fecha)} />
             <Dato etiqueta="Estado">
               <BadgeEstadoVenta estado={venta.estado} />
             </Dato>
             <Dato etiqueta="Cliente">
-              <Link href={`/clientes/${venta.cliente_id}`} className="hover:underline">
-                {venta.cliente_nombre}
-              </Link>
+              {venta.cliente_id ? (
+                <Link href={`/clientes/${venta.cliente_id}`} className="hover:underline">
+                  {venta.cliente_nombre}
+                </Link>
+              ) : (
+                <span className="text-muted-foreground">Sin cliente</span>
+              )}
             </Dato>
             <Dato etiqueta="Vendedor" valor={venta.vendedor_nombre} />
             <Dato etiqueta="Método de pago" valor={METODOS_PAGO[venta.metodo_pago]} />
+            {venta.estado === 'anulada' && (
+              <>
+                <Dato etiqueta="Anulada el" valor={formatearFechaHoraLima(venta.anulada_en)} />
+                <div className="sm:col-span-2">
+                  <Dato etiqueta="Motivo de la anulación" valor={venta.motivo_anulacion || 'Sin motivo indicado'} />
+                </div>
+              </>
+            )}
           </dl>
         </CardContent>
       </Card>

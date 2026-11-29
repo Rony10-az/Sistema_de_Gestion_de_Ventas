@@ -1,5 +1,6 @@
 // Llamadas al dominio /ventas del backend (o a los datos de prueba si USAR_MOCKS).
-// Rutas: GET /ventas?desde=&hasta=&estado=&buscar=&pagina=&limite= · GET /ventas/:id · PATCH /ventas/:id/anular
+// Rutas: GET /ventas?desde=&hasta=&estado=&buscar=&pagina=&limite= · GET /ventas/:id · POST /ventas
+//        PATCH /ventas/:id/anular (cuerpo opcional { motivo })
 
 import { apiFetch } from '../lib/fetcher';
 import { USAR_MOCKS, simular, simularError, paginar } from '../lib/mock';
@@ -8,6 +9,7 @@ import { clientesMock } from '../mocks/clientes.mock';
 import { usuarioMock } from '../mocks/reportes.mock';
 import { obtenerProducto } from './productos.service';
 import { evaluarPago } from './pagos.service';
+import { diaLima } from './fechas-lima';
 
 const IGV = 1.18;
 const redondear = (valor) => Math.round(valor * 100) / 100;
@@ -122,13 +124,21 @@ export function crearVenta({ cliente_id, tipo_comprobante, metodo_pago, referenc
 // Con la API real el backend filtra por el usuario del token.
 export function listarVentas({ desde = '', hasta = '', estado = '', buscar = '', pagina = 1, limite = 10, vendedor_id = '' } = {}) {
   if (USAR_MOCKS) {
+    // Como el backend: busca por serie y número, nombre o documento del cliente (hasta 60 caracteres).
+    const texto = buscar.trim().length <= 60 ? buscar.trim().toLowerCase() : '';
+    const documentoDe = (v) => clientesMock.find((c) => c.id === v.cliente_id)?.documento ?? '';
     const lista = ventasMock
-      .filter((v) => !desde || v.fecha.slice(0, 10) >= desde)
-      .filter((v) => !hasta || v.fecha.slice(0, 10) <= hasta)
+      .filter((v) => !desde || diaLima(v.fecha) >= desde)
+      .filter((v) => !hasta || diaLima(v.fecha) <= hasta)
       .filter((v) => !estado || v.estado === estado)
       .filter((v) => !vendedor_id || v.vendedor_id === Number(vendedor_id))
+      .filter(
+        (v) =>
+          !texto ||
+          [v.serie_numero, v.cliente_nombre, documentoDe(v)].some((campo) => String(campo ?? '').toLowerCase().includes(texto)),
+      )
       .sort((a, b) => b.fecha.localeCompare(a.fecha));
-    return simular(paginar(lista, { buscar, pagina, limite, camposBusqueda: ['serie_numero', 'cliente_nombre'] }));
+    return simular(paginar(lista, { pagina, limite }));
   }
   const filtros = { desde, hasta, estado, buscar };
   const params = new URLSearchParams({ pagina, limite });
@@ -146,13 +156,29 @@ export function obtenerVenta(id) {
   return apiFetch(`/ventas/${id}`);
 }
 
-export function anularVenta(id) {
+// motivo es opcional: si se escribe, debe tener de 5 a 200 caracteres. Sin motivo no se envía cuerpo.
+export function anularVenta(id, motivo = '') {
+  const texto = String(motivo ?? '').trim();
   if (USAR_MOCKS) {
+    let usuario;
+    try {
+      usuario = usuarioMock(['admin']);
+    } catch (error) {
+      return Promise.reject(error);
+    }
     const venta = ventasMock.find((v) => v.id === Number(id));
     if (!venta) return simularError(404, 'Venta no encontrada');
-    if (venta.estado === 'anulada') return simularError(400, 'La venta ya está anulada');
-    venta.estado = 'anulada';
+    if (texto && (texto.length < 5 || texto.length > 200)) {
+      return simularError(400, 'Datos inválidos', { motivo: 'El motivo debe tener de 5 a 200 caracteres' });
+    }
+    if (venta.estado === 'anulada') return simularError(409, 'La venta ya está anulada');
+    Object.assign(venta, {
+      estado: 'anulada',
+      motivo_anulacion: texto || null,
+      anulada_por: usuario.id,
+      anulada_en: new Date().toISOString(),
+    });
     return simular(venta);
   }
-  return apiFetch(`/ventas/${id}/anular`, { method: 'PATCH' });
+  return apiFetch(`/ventas/${id}/anular`, { method: 'PATCH', ...(texto ? { body: { motivo: texto } } : {}) });
 }

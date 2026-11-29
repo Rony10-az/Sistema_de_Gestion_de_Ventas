@@ -11,14 +11,17 @@ export function TablaComprobante({ venta }) {
           <TableRow>
             <TableHead>Producto</TableHead>
             <TableHead className="text-right">Cant.</TableHead>
-            <TableHead className="text-right">P. unitario</TableHead>
+            <TableHead className="text-right">P. unitario (sin IGV)</TableHead>
             <TableHead className="text-right">Importe</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {venta.items.map((i) => (
             <TableRow key={i.producto_id}>
-              <TableCell className="font-medium">{i.nombre}</TableCell>
+              <TableCell className="font-medium">
+                {i.nombre}
+                {i.sku && <span className="block text-xs font-normal text-muted-foreground">{i.sku}</span>}
+              </TableCell>
               <TableCell className="text-right tabular-nums">{formatearNumero(i.cantidad)}</TableCell>
               <TableCell className="text-right tabular-nums">{formatearSoles(i.precio_unitario)}</TableCell>
               <TableCell className="text-right tabular-nums">{formatearSoles(i.subtotal)}</TableCell>
