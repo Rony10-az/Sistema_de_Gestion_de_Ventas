@@ -15,6 +15,7 @@ const inventarioRoutes = require('./inventario.routes');
 const pagosRoutes = require('./pagos.routes');
 const reportesRoutes = require('./reportes.routes');
 const usuariosRoutes = require('./usuarios.routes');
+const tiendaRoutes = require('./tienda.routes');
 
 const router = Router();
 
@@ -29,5 +30,6 @@ router.use('/inventario', inventarioRoutes);
 router.use('/pagos', pagosRoutes);
 router.use('/reportes', reportesRoutes);
 router.use('/usuarios', usuariosRoutes);
+router.use('/tienda', tiendaRoutes);
 
 module.exports = router;
