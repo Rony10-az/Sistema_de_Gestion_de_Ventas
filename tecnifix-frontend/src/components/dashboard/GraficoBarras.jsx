@@ -29,7 +29,7 @@ export function GraficoBarras({ datos, etiqueta = 'Ventas por día' }) {
   const anchoUtil = ANCHO - MARGEN.izq - MARGEN.der;
   const altoUtil = ALTO - MARGEN.arriba - MARGEN.abajo;
   const paso = anchoUtil / datos.length;
-  const ancho = Math.max(2, paso * 0.7);
+  const ancho = Math.max(1, paso * 0.7); // con rangos largos (hasta 366 días) las barras son muy finas
   const y = (valor) => MARGEN.arriba + altoUtil - (valor / eje) * altoUtil;
 
   const total = datos.reduce((suma, d) => suma + d.total, 0);

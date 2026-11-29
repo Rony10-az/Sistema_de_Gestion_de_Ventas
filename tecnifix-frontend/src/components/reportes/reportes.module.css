@@ -1,0 +1,54 @@
+/* Estilos propios de /reportes. Lo único "global" que hace es la impresión: al imprimir se oculta
+   el menú lateral y la barra superior del panel (sin tocar sus archivos) y se pasa a colores claros,
+   porque el panel es oscuro y el papel casi nunca imprime fondos. */
+
+.reporte {
+  --reporte-tinta: 0 0% 8%;
+}
+
+.soloImprimir {
+  display: none;
+}
+
+@media print {
+  /* El menú (aside) y la barra superior (header) del panel. Solo cuando esta página está abierta. */
+  body:has(.reporte) :global(aside),
+  body:has(.reporte) :global(header) {
+    display: none !important;
+  }
+
+  .noImprimir {
+    display: none !important;
+  }
+
+  .soloImprimir {
+    display: block;
+  }
+
+  .reporte {
+    /* Colores de tinta sobre papel claro: pisan las variables del tema oscuro solo en esta página. */
+    --foreground: 0 0% 8%;
+    --muted-foreground: 0 0% 30%;
+    --border: 0 0% 72%;
+    --accent-foreground: 265 45% 30%;
+    color: hsl(var(--reporte-tinta));
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .reporte :is(h1, h2, h3, th, td, dt, dd, p, span) {
+    color: inherit;
+  }
+
+  .reporte :global(.text-white) {
+    color: hsl(var(--reporte-tinta));
+  }
+
+  .bloque {
+    break-inside: avoid;
+    box-shadow: none;
+    backdrop-filter: none;
+    background: transparent;
+    border: 1px solid hsl(var(--border));
+  }
+}
