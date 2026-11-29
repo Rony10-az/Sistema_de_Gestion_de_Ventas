@@ -36,6 +36,20 @@ pueden repetir sin duplicar. Un cambio en la base es un archivo nuevo numerado
 Usuarios de prueba (contraseña `tecnifix123`, solo local): `admin@tecnifix.pe`,
 `vendedor@tecnifix.pe` y `almacen@tecnifix.pe`.
 
+## Seguridad
+
+| Medida | Comportamiento |
+|---|---|
+| Sesión | Token JWT; en cada petición se comprueba en la base que el usuario siga activo y su rol actual |
+| Roles | `admin`, `vendedor`, `almacenero` con `verificarRol` |
+| Bloqueo | 5 contraseñas incorrectas seguidas bloquean la cuenta 15 minutos (423) |
+| Límite por IP | `LIMITE_LOGIN` fallos cada 15 minutos, 20 por defecto (429) |
+| Errores | Los inesperados responden 500 sin detalles internos |
+| Cuentas | No hay registro público: las crea el admin en `/usuarios` |
+
+Un admin puede desbloquear una cuenta con `PATCH /usuarios/:id/desbloquear`. Si solo hay
+un admin y se bloquea, hay que esperar los 15 minutos.
+
 ## Capas
 
 | Carpeta | Qué hace | Qué NO hace |
@@ -45,7 +59,7 @@ Usuarios de prueba (contraseña `tecnifix123`, solo local): `admin@tecnifix.pe`,
 | `services/` | Reglas de negocio: validaciones, cálculos, orquestar varias repositorios, hashear contraseñas, firmar JWT. | No conoce `req`/`res` de Express, no escribe SQL directo. |
 | `repositories/` | Única capa que sabe que la base de datos es PostgreSQL. Arma y ejecuta queries SQL con `pg`. | No valida reglas de negocio. |
 | `validators/` | Reglas de validación de los datos de cada módulo (`modulo.validator.js`). | No consulta la base de datos. |
-| `middlewares/` | Funciones que se ejecutan antes del controlador: verificar JWT y rol, manejar errores. | — |
+| `middlewares/` | Funciones que se ejecutan antes del controlador: sesión, rol, límite de intentos y errores. | — |
 | `utils/` | Helpers reutilizables sin estado (firmar/verificar JWT, formatear respuestas). | — |
 | `database/migrations` | Scripts SQL que crean/alteran tablas. | — |
 | `database/seeds` | Scripts SQL con datos de prueba. | — |
@@ -76,6 +90,7 @@ objetivo").
   detalle y el pago, y descuenta el stock en una sola transacción.
 - **pagos** — simulación del cobro (`/pagos/simular`).
 - **reportes** — resumen de ventas y productos más vendidos.
+- **tienda** — catálogo público de solo lectura.
 
 ## Rutas (sin prefijo `/api/`)
 
@@ -123,9 +138,13 @@ POST   /pagos/simular
 
 GET    /reportes/resumen
 GET    /reportes/productos-mas-vendidos   (solo admin)
+
+GET    /tienda/categorias                 (sin sesión)
+GET    /tienda/productos                  (sin sesión)
+GET    /tienda/productos/:id              (sin sesión)
 ```
 
-Todas piden sesión, menos las de `/auth`. Cuerpos, respuestas, permisos y errores de
+Todas piden sesión, menos las de `/auth` y `/tienda`. Cuerpos, respuestas, permisos y errores de
 cada ruta: [`../docs/API.md`](../docs/API.md).
 
 ## Módulo de inventario

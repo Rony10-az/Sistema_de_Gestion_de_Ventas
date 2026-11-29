@@ -41,7 +41,7 @@ base que el usuario siga activo y se usa su rol actual; si no, responde 401.
 
 ## Permisos por rol
 
-Todas las rutas, salvo `/auth/login`, exigen sesión. Sin sesión
+Todas las rutas, salvo `/auth/login` y las de `/tienda`, exigen sesión. Sin sesión
 responden 401 y con un rol no permitido, 403.
 
 | Rutas | Admin | Vendedor | Almacenero |
@@ -116,6 +116,37 @@ sesiones que ya tenía dejan de valer.
 
 Errores: 400, 401, 403 (no es admin, o intenta desactivarse o cambiar su propio rol),
 404 y 409 (correo repetido).
+
+---
+
+# Tienda (catálogo público)
+
+Sin sesión y solo de lectura. Muestra únicamente productos activos y **nunca**
+`precio_compra`.
+
+| Método | Ruta | Responde |
+|---|---|---|
+| GET | `/tienda/categorias` | `[{ "id": 1, "nombre": "General" }]` (arreglo, sin paginar) |
+| GET | `/tienda/productos?buscar=&categoria=&pagina=&limite=` | `{ data, total, pagina, limite }`; `buscar` usa nombre o SKU |
+| GET | `/tienda/productos/:id` | Un producto |
+
+Cada producto:
+
+```json
+{
+  "id": 1,
+  "sku": "TEC-001",
+  "nombre": "Teclado mecánico",
+  "descripcion": null,
+  "categoria_id": 1,
+  "precio_venta": 189.9,
+  "stock": 25,
+  "stock_minimo": 5
+}
+```
+
+`descripcion` puede ser `null`. Errores: 400 (`id` inválido) y 404 (no existe o está
+desactivado). La base todavía no tiene `marca`, `imagen_url` ni `slug`.
 
 ---
 

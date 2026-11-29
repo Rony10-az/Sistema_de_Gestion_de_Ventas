@@ -30,7 +30,28 @@ Cambios de roles sobre inventario:
 - [x] Cortar las sesiones abiertas de un usuario desactivado o con rol cambiado
 - [x] Errores inesperados con 500 sin detalles internos, y 404 en JSON
 - [x] Contrato de auth y usuarios en `docs/API.md`
-- [ ] Despliegue y `CORS_ORIGIN` con la URL del frontend en Vercel
+### Antes de entregar (lo importante que falta)
+
+- [ ] Confirmar con el docente si el despliegue en la nube es obligatorio
+- [ ] Si lo es: conexión a la base en la nube (`DATABASE_URL` y SSL) y confiar en el proxy
+      para que el límite por IP funcione
+- [ ] `CORS_ORIGIN` con la URL del frontend en Vercel
+- [ ] Ruta `/health` para comprobar que la API está viva
+- [ ] No cargar los usuarios de prueba en producción (hoy Docker los crea al arrancar)
+- [ ] Rechazar el `JWT_SECRET` de ejemplo al arrancar
+
+### Inventario (Jerónimo)
+
+- [x] Flujo probado contra la API por rol: alta y edición, compra, ajuste, kardex y stock bajo
+- [x] Envío del correo de stock mínimo comprobado con un servidor SMTP local de prueba
+- [x] Catálogo público de la tienda: `/tienda/categorias`, `/tienda/productos` y `/tienda/productos/:id`
+- [ ] Probar las pantallas de inventario con la API real
+- [ ] Probar el correo con un proveedor SMTP real (necesita sus credenciales en `.env`)
+
+> **Aviso para Jerónimo (29/11/2026):** se agregó el módulo `tienda`
+> (`routes`, `controller`, `service`, `repository` y `validator`), su registro en
+> `routes/index.js`, pruebas, Bruno y la sección "Tienda" de `docs/API.md`. No se cambió
+> tu código de inventario. Haz `git pull --rebase origin main` antes de seguir.
 
 ### Clientes, ventas, pagos y reportes (Yakeli y Adriana)
 
@@ -43,7 +64,8 @@ Cambios de roles sobre inventario:
 
 ### Por conversar con frontend
 
-- [ ] Catálogo público para la tienda y columnas nuevas
+- [x] Catálogo público para la tienda (`/tienda`)
+- [ ] Columnas nuevas opcionales: `marca`, `imagen_url` y `slug`
 - [ ] Reservas de la tienda
 
 Los pedidos completos están en
@@ -52,6 +74,8 @@ Los pedidos completos están en
 ### Respuestas a los pedidos de frontend
 
 - **Pedido 1, login con 401:** hecho. El 423 por bloqueo también.
+- **Pedido 5, catálogo público:** hecho como se propuso, sin las columnas opcionales
+  (ver "Tienda" en [`docs/API.md`](../../docs/API.md)).
 - **Pedido 3, usuarios:** hecho, como se propuso (ver [`docs/API.md`](../../docs/API.md)).
   `/auth/register` ya no existe: se puede quitar `register` de `services/auth.service.js`.
 - **Pedido 2, contrato:** ya están en [`docs/API.md`](../../docs/API.md) clientes, ventas,
@@ -111,11 +135,12 @@ Los commits siguen la forma `tipo(backend): resumen`, con viñetas que expliquen
 | Login | `{ "token": "...", "usuario": { } }` |
 
 Códigos: 200, 201, 400, 401 (sin sesión), 403 (rol sin permiso), 404, 409 (stock
-insuficiente o duplicado), 423 (cuenta bloqueada).
+insuficiente o duplicado), 423 (cuenta bloqueada), 429 (demasiados intentos) y 500
+(fallo inesperado, sin detalles).
 
 Roles: `admin`, `vendedor`, `almacenero`. Rutas sin prefijo `/api/`.
 
-Inventario, clientes y ventas ya cumplen el formato.
+Todos los módulos cumplen el formato.
 
 ## 6. Ponerlo a funcionar
 
@@ -184,7 +209,7 @@ cantidad lleva signo: positiva si el stock sube y negativa si baja.
 
 ## 8. Recomendaciones
 
-- Completar pronto un flujo corto de punta a punta: login → producto → venta → stock.
+- Completar el flujo desde las pantallas: la caja es lo que falta para vender sin Bruno.
 - No subir a `main` con pruebas fallando y revisar la pestaña **Actions** tras el push.
 - Integrar seguido con frontend, apagando los datos de prueba módulo por módulo.
 - Confirmar con el docente el despliegue: la rúbrica pide la nube y hoy la base es local.
