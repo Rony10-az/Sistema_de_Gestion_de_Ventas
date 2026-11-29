@@ -7,7 +7,7 @@ export default function ErrorGlobal() {
     <html lang="es">
       <head><title>Error de aplicación | TecniFix</title></head>
       <body style={{ margin: 0 }}>
-        <EstadoPagina codigo={500} reintentar={() => window.location.reload()} />
+        <EstadoPagina codigo={500} reintentar />
       </body>
     </html>
   );

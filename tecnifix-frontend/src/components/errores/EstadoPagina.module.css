@@ -67,3 +67,70 @@
   .tarjeta { grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); }
   .numero { min-height: 16rem; }
 }
+
+.ilustrada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 3.75rem);
+  background:
+    radial-gradient(ellipse at 74% 58%, rgb(106 47 142 / .26), transparent 53%),
+    #131119;
+}
+.ilustrada:not(.integrada) { justify-content: stretch; }
+.cabecera { width: min(100%, 87rem); }
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  color: #f8f3fd;
+  font: 650 clamp(1.12rem, 2vw, 1.5rem)/1 'Outfit Variable', system-ui, sans-serif;
+  text-decoration: none;
+  border-radius: .35rem;
+}
+.marca:focus-visible { outline: 2px solid #e1a8ff; outline-offset: 4px; }
+.composicion {
+  flex: 1;
+  width: min(100%, 87rem);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'robot' 'texto';
+  align-content: center;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+.robot {
+  grid-area: robot;
+  display: block;
+  width: min(100%, 19rem);
+  height: auto;
+  max-height: 38svh;
+  object-fit: contain;
+  justify-self: center;
+  filter: drop-shadow(0 1rem 1.4rem #08050e99);
+}
+.texto { grid-area: texto; text-align: center; }
+.ilustrada .codigo {
+  margin-bottom: .6rem;
+  color: #d59bf6;
+  font-size: clamp(3.1rem, 8vw, 6.4rem);
+  letter-spacing: -.045em;
+}
+.ilustrada .titulo { font-size: clamp(1.8rem, 3.9vw, 4.3rem); }
+.ilustrada .descripcion { margin-top: .85rem; font-size: clamp(.93rem, 1.35vw, 1.22rem); }
+.ilustrada .acciones { justify-content: center; }
+.ilustrada .accion { justify-content: center; font-size: .95rem; }
+.ilustrada .primaria { color: #fff; border-color: #884bc1; background: #884bc1; }
+.ilustrada .primaria:hover { background: #753ba8; }
+.integrada .composicion { flex: initial; }
+.integrada .titulo { font-size: clamp(1.8rem, 3vw, 3.5rem); }
+
+@media (min-width: 820px) {
+  .composicion {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-areas: 'texto robot';
+  }
+  .texto { text-align: left; }
+  .robot { width: min(100%, 41rem); max-height: 70svh; }
+  .integrada .robot { max-height: 26rem; }
+  .ilustrada .acciones { justify-content: flex-start; }
+}

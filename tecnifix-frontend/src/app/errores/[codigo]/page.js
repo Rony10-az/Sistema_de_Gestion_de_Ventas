@@ -12,6 +12,9 @@ export function generateMetadata({ params: { codigo } }) {
 
 export default function VistaError({ params: { codigo } }) {
   if (!Object.hasOwn(erroresHttp, codigo)) notFound();
+  if (codigo === '404' || codigo === '500') {
+    return <EstadoPagina codigo={Number(codigo)} reintentar={codigo === '500'} />;
+  }
 
   const acciones = [
     { href: '/errores', texto: 'Ver páginas de error' },
