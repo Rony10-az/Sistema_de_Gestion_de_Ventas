@@ -31,7 +31,7 @@ Cambios de roles sobre inventario:
 - [ ] Contrato de auth en `docs/API.md`
 - [ ] Despliegue y `CORS_ORIGIN` con la URL del frontend en Vercel
 
-### Clientes, ventas, pagos y reportes (Jacqueline y Chinchaiguara)
+### Clientes, ventas, pagos y reportes (Yakeli y Adriana)
 
 - [x] Clientes: validación, DNI o RUC, búsqueda, paginación, 404 e historial
 - [x] Ventas: IGV, detalle, pago y descuento de stock en **una sola transacción**

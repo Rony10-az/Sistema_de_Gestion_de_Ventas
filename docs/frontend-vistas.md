@@ -49,7 +49,7 @@ y quién la hace. Por ahora importa que **las vistas funcionen**; el diseño fin
 
 Falta: formulario de reserva (nombre, DNI, teléfono) y conectarla a la API pública (`docs/pendientes-backend.md`, puntos 5 y 6).
 
-"Pareja de ventas" = Jacqueline y Chinchaiguara, por turnos (la que esté en frontend ese día).
+"Pareja de ventas" = Yakeli y Adriana, por turnos (la que esté en frontend ese día).
 El menú y el bloqueo por rol ya están en `src/lib/roles.js`: si una ruta nueva necesita otro permiso, se le pide a Oscar.
 
 ## 3. Detalle de cada vista
@@ -107,7 +107,7 @@ El stock empieza en 0: solo sube con compras y cambia con ventas o ajustes. Nunc
 Mocks: `productos.mock.js` (productos y movimientos), `categorias.mock.js`, `proveedores.mock.js`, `compras.mock.js`.
 Services: `productos`, `categorias`, `proveedores`, `compras`, `inventario` (ajustes).
 
-### Pareja de ventas (Jacqueline y Chinchaiguara) · clientes, ventas y reportes
+### Pareja de ventas (Yakeli y Adriana) · clientes, ventas y reportes
 
 **Clientes** `/clientes`, `/clientes/[id]` · `GET/POST /clientes?buscar=`, `GET/PUT /clientes/:id`, `GET /clientes/:id/ventas`
 | Campo | Regla |

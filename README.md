@@ -20,9 +20,9 @@ Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 | Productos | ✅ | 🟡 Páginas base | Jerónimo · Gabriel |
 | Compras, ajustes y kardex | ✅ | ⬜ | Jerónimo · Gabriel |
 | Alerta de stock mínimo | ✅ Correo opcional | ⬜ | Jerónimo · Gabriel |
-| Clientes | ✅ | 🟡 Con datos de prueba | Jacqueline y Chinchaiguara |
-| Ventas | ✅ | 🟡 Historial y comprobante con datos de prueba | Jacqueline y Chinchaiguara |
-| Pagos y reportes | ✅ | ⬜ | Jacqueline y Chinchaiguara |
+| Clientes | ✅ | 🟡 Con datos de prueba | Yakeli y Adriana |
+| Ventas | ✅ | 🟡 Historial y comprobante con datos de prueba | Yakeli y Adriana |
+| Pagos y reportes | ✅ | ⬜ | Yakeli y Adriana |
 | Tienda pública | ⬜ Por conversar | 🟡 Con datos de prueba | Por definir · Oscar |
 | Pruebas automáticas en cada push (GitHub Actions) | ✅ | ✅ Lint y build | Rony |
 

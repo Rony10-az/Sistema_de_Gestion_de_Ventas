@@ -155,7 +155,7 @@ El backend de inventario **ya está terminado y documentado** en `docs/API.md`: 
 | 4 | `/categorias` y `/proveedores`: alta y edición en diálogo | Muestra el 409 si el nombre o RUC se repite |
 | 5 | `/compras`, `/compras/nueva`, `/compras/[id]` | El total se calcula en pantalla y el stock sube |
 
-### Pareja de ventas (Jacqueline y Chinchaiguara) · ventas y reportes
+### Pareja de ventas (Yakeli y Adriana) · ventas y reportes
 
 | # | Pantalla | Listo cuando |
 |---|---|---|

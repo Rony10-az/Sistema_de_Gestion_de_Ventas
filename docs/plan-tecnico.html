@@ -257,7 +257,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
       <div class="team" aria-label="Integrantes por equipo">
         <span class="t-back"><b>Backend</b> Rony · Jerónimo</span>
         <span class="t-front"><b>Frontend</b> Oscar · Gabriel</span>
-        <span class="t-pair"><b>Ventas, en las dos capas</b> Jacqueline · Chinchaiguara</span>
+        <span class="t-pair"><b>Ventas, en las dos capas</b> Yakeli · Adriana</span>
       </div>
     </div>
     <aside class="ticket" aria-label="Ejemplo de boleta de venta">
@@ -736,7 +736,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
         <ul class="members">
           <li><b>Rony</b><span>Líder del backend · base, usuarios y seguridad</span></li>
           <li><b>Jerónimo</b><span>Inventario: productos, categorías, proveedores, compras y kardex</span></li>
-          <li><b>Jacqueline y Chinchaiguara</b><span>Pareja de ventas, por turnos: rutas de clientes, ventas, pagos y reportes</span></li>
+          <li><b>Yakeli y Adriana</b><span>Pareja de ventas, por turnos: rutas de clientes, ventas, pagos y reportes</span></li>
         </ul>
         <p class="deploy">Publica en <b>Render</b> con la base en <b>Supabase</b>.</p>
       </article>
@@ -748,13 +748,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
         <ul class="members">
           <li><b>Oscar</b><span>Líder del frontend · base, diseño, login y usuarios</span></li>
           <li><b>Gabriel</b><span>Pantallas de inventario</span></li>
-          <li><b>Jacqueline y Chinchaiguara</b><span>Pareja de ventas, por turnos: clientes, caja, boleta, pagos y dashboard</span></li>
+          <li><b>Yakeli y Adriana</b><span>Pareja de ventas, por turnos: clientes, caja, boleta, pagos y dashboard</span></li>
         </ul>
         <p class="deploy">Publica en <b>Vercel</b>.</p>
       </article>
     </div>
     <div class="callout pair">
-      <h3>Pareja de ventas: Jacqueline y Chinchaiguara, por turnos</h3>
+      <h3>Pareja de ventas: Yakeli y Adriana, por turnos</h3>
       <p>El módulo de <b>clientes, ventas, pagos y reportes</b> es de las dos, en backend y en frontend. Un día una puede estar en backend y la otra en frontend, y al siguiente al revés. Para que eso no cause conflictos:</p>
       <ul>
         <li><b>El turno es por tarea.</b> Cada tarjeta del tablero dice si es <code>back</code> o <code>front</code> y tiene una sola responsable.</li>
@@ -767,7 +767,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     </div>
     <div class="callout">
       <h3>Parejas por módulo</h3>
-      <p>Cada persona de frontend consume las rutas de una persona de backend y acuerdan juntas los detalles: <b>Rony ↔ Oscar</b> (login y usuarios) y <b>Jerónimo ↔ Gabriel</b> (inventario). En ventas no hace falta pareja entre equipos: <b>Jacqueline y Chinchaiguara</b> llevan el módulo completo y acuerdan sus rutas entre ellas.</p>
+      <p>Cada persona de frontend consume las rutas de una persona de backend y acuerdan juntas los detalles: <b>Rony ↔ Oscar</b> (login y usuarios) y <b>Jerónimo ↔ Gabriel</b> (inventario). En ventas no hace falta pareja entre equipos: <b>Yakeli y Adriana</b> llevan el módulo completo y acuerdan sus rutas entre ellas.</p>
     </div>
   </section>
 
@@ -823,7 +823,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
             <td>4, 5, 12</td>
           </tr>
           <tr>
-            <td class="who">Jacqueline y Chinchaiguara<small>pareja de ventas · por turnos</small></td>
+            <td class="who">Yakeli y Adriana<small>pareja de ventas · por turnos</small></td>
             <td><ul class="tight">
               <li>Clientes con DNI o RUC, búsqueda e historial de compras</li>
               <li>Ventas: cálculo de IGV, numeración de boleta y factura, descuento de stock en una transacción</li>
@@ -886,7 +886,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
             <td>7, 9, 10, 11</td>
           </tr>
           <tr>
-            <td class="who">Jacqueline y Chinchaiguara<small>pareja de ventas · por turnos</small></td>
+            <td class="who">Yakeli y Adriana<small>pareja de ventas · por turnos</small></td>
             <td><ul class="tight">
               <li>Clientes: listado con búsqueda, formulario validado y ficha con su historial</li>
               <li>Caja de ventas: buscar productos, carrito, cliente, boleta o factura</li>
@@ -932,9 +932,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 │  │  ├─ proveedores.*        <span class="o">Jerónimo</span>
 │  │  ├─ compras.*            <span class="o">Jerónimo</span>
 │  │  ├─ inventario.*         <span class="o">Jerónimo</span>
-│  │  ├─ clientes.*           <span class="o">Jacqueline y Chinchaiguara</span>
-│  │  ├─ ventas.*  pagos.*    <span class="o">Jacqueline y Chinchaiguara</span>
-│  │  └─ reportes.*           <span class="o">Jacqueline y Chinchaiguara</span>
+│  │  ├─ clientes.*           <span class="o">Yakeli y Adriana</span>
+│  │  ├─ ventas.*  pagos.*    <span class="o">Yakeli y Adriana</span>
+│  │  └─ reportes.*           <span class="o">Yakeli y Adriana</span>
 └─ tests/                     <span class="o">cada uno, sus módulos</span></pre>
       </div>
       <div class="tree front-tree" aria-label="Carpetas del frontend y sus dueños">
@@ -952,22 +952,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 │  │     ├─ categorias/       <span class="o">Gabriel</span>
 │  │     ├─ proveedores/      <span class="o">Gabriel</span>
 │  │     ├─ compras/          <span class="o">Gabriel</span>
-│  │     ├─ clientes/ ventas/ <span class="o">Jacqueline y Chinchaiguara</span>
+│  │     ├─ clientes/ ventas/ <span class="o">Yakeli y Adriana</span>
 │  │     └─ dashboard/ reportes/
-│  │                          <span class="o">Jacqueline y Chinchaiguara</span>
+│  │                          <span class="o">Yakeli y Adriana</span>
 │  ├─ components/
 │  │  ├─ ui/ layout/          <span class="o">Oscar</span>
 │  │  ├─ inventario/          <span class="o">Gabriel</span>
-│  │  └─ clientes/ ventas/    <span class="o">Jacqueline y Chinchaiguara</span>
-│  │     dashboard/           <span class="o">Jacqueline y Chinchaiguara</span>
+│  │  └─ clientes/ ventas/    <span class="o">Yakeli y Adriana</span>
+│  │     dashboard/           <span class="o">Yakeli y Adriana</span>
 │  ├─ context/ hooks/ lib/    <span class="o">Oscar</span>
 │  ├─ mocks/                  <span class="o">cada uno, su modulo.mock.js</span>
 │  └─ services/
 │     ├─ auth usuarios        <span class="o">Oscar</span>
 │     ├─ productos categorias <span class="o">Gabriel</span>
 │     │  proveedores compras  <span class="o">Gabriel</span>
-│     └─ clientes ventas      <span class="o">Jacqueline y Chinchaiguara</span>
-│        pagos reportes       <span class="o">Jacqueline y Chinchaiguara</span></pre>
+│     └─ clientes ventas      <span class="o">Yakeli y Adriana</span>
+│        pagos reportes       <span class="o">Yakeli y Adriana</span></pre>
       </div>
     </div>
     <p class="cap">Fuera de las dos carpetas: <code>README.md</code> y <code>.github/</code> son de Rony, y <code>docs/API.md</code> (el contrato) lo escribe el equipo backend y lo aprueba Oscar.</p>
@@ -991,8 +991,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     <div class="code-block">
       <div class="code-head">.github/CODEOWNERS <span>lo crea Rony; cambien los usuarios por los reales de GitHub</span></div>
 <pre><code># Cada carpeta solo se aprueba por su equipo
-/tecnifix-backend/      @Rony10-az @usuario-jeronimo @usuario-jacqueline @usuario-chinchaiguara
-/tecnifix-frontend/     @oscarjscom @usuario-gabriel @usuario-jacqueline @usuario-chinchaiguara
+/tecnifix-backend/      @Rony10-az @usuario-jeronimo @usuario-yakeli @usuario-adriana
+/tecnifix-frontend/     @oscarjscom @usuario-gabriel @usuario-yakeli @usuario-adriana
 /docs/API.md   @Rony10-az @oscarjscom
 /.github/      @Rony10-az</code></pre>
     </div>
@@ -1218,13 +1218,13 @@ jobs:
           <tr><td>GET</td><td><code>/productos/:id/movimientos</code></td><td>Admin, almacenero</td><td>Jerónimo</td><td>Gabriel</td></tr>
           <tr><td>GET POST</td><td><code>/compras</code>, <code>/compras/:id</code></td><td>Admin, almacenero</td><td>Jerónimo</td><td>Gabriel</td></tr>
           <tr><td>POST</td><td><code>/inventario/ajustes</code></td><td>Admin</td><td>Jerónimo</td><td>Gabriel</td></tr>
-          <tr><td>GET POST</td><td><code>/clientes?buscar=</code></td><td>Admin, vendedor</td><td>Jacqueline y Chinchaiguara</td><td>Jacqueline y Chinchaiguara</td></tr>
-          <tr><td>GET PUT</td><td><code>/clientes/:id</code>, <code>/clientes/:id/ventas</code></td><td>Admin, vendedor</td><td>Jacqueline y Chinchaiguara</td><td>Jacqueline y Chinchaiguara</td></tr>
-          <tr><td>GET POST</td><td><code>/ventas</code>, <code>/ventas/:id</code></td><td>Admin, vendedor</td><td>Jacqueline y Chinchaiguara</td><td>Jacqueline y Chinchaiguara</td></tr>
-          <tr><td>PATCH</td><td><code>/ventas/:id/anular</code></td><td>Admin</td><td>Jacqueline y Chinchaiguara</td><td>Jacqueline y Chinchaiguara</td></tr>
-          <tr><td>POST</td><td><code>/pagos/simular</code></td><td>Admin, vendedor</td><td>Jacqueline y Chinchaiguara</td><td>Jacqueline y Chinchaiguara</td></tr>
-          <tr><td>GET</td><td><code>/reportes/resumen?desde=&amp;hasta=</code></td><td>Admin; vendedor solo el suyo</td><td>Jacqueline y Chinchaiguara</td><td>Jacqueline y Chinchaiguara</td></tr>
-          <tr><td>GET</td><td><code>/reportes/productos-mas-vendidos</code></td><td>Admin</td><td>Jacqueline y Chinchaiguara</td><td>Jacqueline y Chinchaiguara</td></tr>
+          <tr><td>GET POST</td><td><code>/clientes?buscar=</code></td><td>Admin, vendedor</td><td>Yakeli y Adriana</td><td>Yakeli y Adriana</td></tr>
+          <tr><td>GET PUT</td><td><code>/clientes/:id</code>, <code>/clientes/:id/ventas</code></td><td>Admin, vendedor</td><td>Yakeli y Adriana</td><td>Yakeli y Adriana</td></tr>
+          <tr><td>GET POST</td><td><code>/ventas</code>, <code>/ventas/:id</code></td><td>Admin, vendedor</td><td>Yakeli y Adriana</td><td>Yakeli y Adriana</td></tr>
+          <tr><td>PATCH</td><td><code>/ventas/:id/anular</code></td><td>Admin</td><td>Yakeli y Adriana</td><td>Yakeli y Adriana</td></tr>
+          <tr><td>POST</td><td><code>/pagos/simular</code></td><td>Admin, vendedor</td><td>Yakeli y Adriana</td><td>Yakeli y Adriana</td></tr>
+          <tr><td>GET</td><td><code>/reportes/resumen?desde=&amp;hasta=</code></td><td>Admin; vendedor solo el suyo</td><td>Yakeli y Adriana</td><td>Yakeli y Adriana</td></tr>
+          <tr><td>GET</td><td><code>/reportes/productos-mas-vendidos</code></td><td>Admin</td><td>Yakeli y Adriana</td><td>Yakeli y Adriana</td></tr>
         </tbody>
       </table>
     </div>
@@ -1270,7 +1270,7 @@ jobs:
     </div>
 
     <h3 class="sub">3. Prompt de inicio de cada integrante</h3>
-    <p class="cap">Cópialo al empezar cada conversación y reemplaza la línea de la tarea. Jacqueline y Chinchaiguara usan el de la capa en la que trabajen ese día y escriben su nombre.</p>
+    <p class="cap">Cópialo al empezar cada conversación y reemplaza la línea de la tarea. Yakeli y Adriana usan el de la capa en la que trabajen ese día y escriben su nombre.</p>
     <div class="prompts">
       <div class="prompt-card back-p"><div class="prompt-head"><span>Rony</span><span class="cap-tag backend">backend</span><button type="button" class="copy" data-copy="prompt-1">Copiar</button></div><pre id="prompt-1">Trabajo en el proyecto TecniFix (repositorio Sistema_de_Gestion_de_Ventas).
 Antes de nada, lee AGENTS.md y síguelo. Si no puedes ver el repositorio, te lo pego a continuación.
@@ -1292,10 +1292,10 @@ Respeta el contrato de docs/API.md y el formato de respuestas de AGENTS.md. No a
 
 Tarea de hoy: [describe aquí la tarea]
 
-Antes de escribir código, dame un plan corto con los archivos que vas a tocar y espera mi confirmación.</pre></div><div class="prompt-card back-p"><div class="prompt-head"><span>Jacqueline o Chinchaiguara</span><span class="cap-tag backend">backend</span><button type="button" class="copy" data-copy="prompt-3">Copiar</button></div><pre id="prompt-3">Trabajo en el proyecto TecniFix (repositorio Sistema_de_Gestion_de_Ventas).
+Antes de escribir código, dame un plan corto con los archivos que vas a tocar y espera mi confirmación.</pre></div><div class="prompt-card back-p"><div class="prompt-head"><span>Yakeli o Adriana</span><span class="cap-tag backend">backend</span><button type="button" class="copy" data-copy="prompt-3">Copiar</button></div><pre id="prompt-3">Trabajo en el proyecto TecniFix (repositorio Sistema_de_Gestion_de_Ventas).
 Antes de nada, lee AGENTS.md y síguelo. Si no puedes ver el repositorio, te lo pego a continuación.
 
-Soy [Jacqueline o Chinchaiguara], del equipo backend. Mi parte: pareja de ventas, por turnos: clientes, ventas, pagos y reportes. Hoy trabajo en backend; mi compañera puede estar en frontend o en otra tarea, así que no toco archivos que ella tenga en curso.
+Soy [Yakeli o Adriana], del equipo backend. Mi parte: pareja de ventas, por turnos: clientes, ventas, pagos y reportes. Hoy trabajo en backend; mi compañera puede estar en frontend o en otra tarea, así que no toco archivos que ella tenga en curso.
 Solo puedes crear o modificar estos archivos de tecnifix-backend/: todo lo de clientes, ventas, pagos y reportes (routes, controllers, services, repositories, validators y sus pruebas).
 No toques nada fuera de esa lista. Si la tarea lo necesita, detente y dime qué pedirle y a quién.
 Respeta el contrato de docs/API.md y el formato de respuestas de AGENTS.md. No agregues dependencias.
@@ -1322,10 +1322,10 @@ Respeta el contrato de docs/API.md y el formato de respuestas de AGENTS.md. No a
 
 Tarea de hoy: [describe aquí la tarea]
 
-Antes de escribir código, dame un plan corto con los archivos que vas a tocar y espera mi confirmación.</pre></div><div class="prompt-card front-p"><div class="prompt-head"><span>Jacqueline o Chinchaiguara</span><span class="cap-tag frontend">frontend</span><button type="button" class="copy" data-copy="prompt-6">Copiar</button></div><pre id="prompt-6">Trabajo en el proyecto TecniFix (repositorio Sistema_de_Gestion_de_Ventas).
+Antes de escribir código, dame un plan corto con los archivos que vas a tocar y espera mi confirmación.</pre></div><div class="prompt-card front-p"><div class="prompt-head"><span>Yakeli o Adriana</span><span class="cap-tag frontend">frontend</span><button type="button" class="copy" data-copy="prompt-6">Copiar</button></div><pre id="prompt-6">Trabajo en el proyecto TecniFix (repositorio Sistema_de_Gestion_de_Ventas).
 Antes de nada, lee AGENTS.md y síguelo. Si no puedes ver el repositorio, te lo pego a continuación.
 
-Soy [Jacqueline o Chinchaiguara], del equipo frontend. Mi parte: pareja de ventas, por turnos: clientes, caja, boleta, pagos y dashboard. Hoy trabajo en frontend; mi compañera puede estar en backend o en otra tarea, así que no toco archivos que ella tenga en curso.
+Soy [Yakeli o Adriana], del equipo frontend. Mi parte: pareja de ventas, por turnos: clientes, caja, boleta, pagos y dashboard. Hoy trabajo en frontend; mi compañera puede estar en backend o en otra tarea, así que no toco archivos que ella tenga en curso.
 Solo puedes crear o modificar estos archivos de tecnifix-frontend/: src/app/(panel)/clientes/, src/app/(panel)/ventas/, src/app/(panel)/dashboard/, src/app/(panel)/reportes/, src/components/clientes/, src/components/ventas/, src/components/dashboard/ y los services clientes, ventas, pagos y reportes.
 No toques nada fuera de esa lista. Si la tarea lo necesita, detente y dime qué pedirle y a quién.
 Respeta el contrato de docs/API.md y el formato de respuestas de AGENTS.md. No agregues dependencias.
@@ -1390,12 +1390,12 @@ Cada archivo tiene un solo dueño. **La IA solo debe crear o modificar archivos 
 |---|---|---|
 | Rony (líder backend) | backend | `src/app.js`, `src/server.js`, `src/routes/index.js`, `src/config/`, `src/middlewares/`, `src/utils/`, `src/database/`, todo lo de `auth` y `usuarios`, `tecnifix-backend/package.json`, `.github/`, `README.md` |
 | Jerónimo | backend | todo lo de `productos`, `categorias`, `proveedores`, `compras`, `inventario`; `src/services/correo.service.js` |
-| Jacqueline y Chinchaiguara (pareja de ventas, backend) | backend | todo lo de `clientes`, `ventas`, `pagos`, `reportes` |
+| Yakeli y Adriana (pareja de ventas, backend) | backend | todo lo de `clientes`, `ventas`, `pagos`, `reportes` |
 | Oscar (líder frontend) | frontend | `src/app/layout.js`, `src/app/page.js`, `src/app/robots.js`, `src/app/(publico)/login/`, `src/app/(panel)/layout.js`, `src/app/(panel)/usuarios/`; `src/components/ui/`, `layout/`; `src/context/`, `src/hooks/`, `src/lib/`; services `auth`, `usuarios`; `tecnifix-frontend/package.json`, configuración de Tailwind |
 | Gabriel | frontend | `src/app/(panel)/productos/`, `categorias/`, `proveedores/`, `compras/`; `src/components/inventario/`; services `productos`, `categorias`, `proveedores`, `compras` |
-| Jacqueline y Chinchaiguara (pareja de ventas, frontend) | frontend | `src/app/(panel)/clientes/`, `ventas/`, `dashboard/`, `reportes/`; `src/components/clientes/`, `ventas/`, `dashboard/`; services `clientes`, `ventas`, `pagos`, `reportes` |
+| Yakeli y Adriana (pareja de ventas, frontend) | frontend | `src/app/(panel)/clientes/`, `ventas/`, `dashboard/`, `reportes/`; `src/components/clientes/`, `ventas/`, `dashboard/`; services `clientes`, `ventas`, `pagos`, `reportes` |
 
-Jacqueline y Chinchaiguara son la **pareja de ventas**: el módulo es de las dos en las dos capas y se turnan.
+Yakeli y Adriana son la **pareja de ventas**: el módulo es de las dos en las dos capas y se turnan.
 Si te pide ayuda una de ellas, **pregúntale en qué capa trabaja hoy** y limita los cambios a esa capa.
 No toques un archivo que su compañera tenga en curso.
 
@@ -1552,13 +1552,13 @@ El detalle de cada una (cuerpo, respuesta y roles) está en `docs/API.md`.
           <tr><td>A.1</td><td>Aplicación desplegada en la nube</td><td>Next.js en Vercel, Express en Render, PostgreSQL en Supabase</td><td>Rony y Oscar</td></tr>
           <tr><td>A.2</td><td>Autenticación y seguridad: usuarios y roles</td><td>JWT, bcrypt, bloqueo por intentos, tres roles verificados en cada ruta, CORS</td><td>Rony</td></tr>
           <tr><td>A.3</td><td>Variables de entorno y buenas prácticas</td><td><code>.env</code> fuera del repositorio, capas, validación en cliente y servidor, carpetas por capa con un dueño por archivo y contexto común para la IA (<code>AGENTS.md</code>)</td><td>Rony y Oscar</td></tr>
-          <tr><td>B.1</td><td>Modelo E-R</td><td>Diagrama de las 11 tablas</td><td>Jerónimo, Jacqueline y Chinchaiguara</td></tr>
+          <tr><td>B.1</td><td>Modelo E-R</td><td>Diagrama de las 11 tablas</td><td>Jerónimo, Yakeli y Adriana</td></tr>
           <tr><td>B.2</td><td>Diagrama de arquitectura</td><td>Diagrama cliente-servidor</td><td>Oscar</td></tr>
           <tr><td>B.3</td><td>Justificación tecnológica</td><td>Por qué relacional (transacciones de venta y stock) y por qué Next.js + Express</td><td>Rony</td></tr>
-          <tr><td>C.1</td><td>Demostración en vivo</td><td>Compra al proveedor → sube el stock → venta en caja con boleta → baja el stock → dashboard; luego una anulación</td><td>Gabriel, Jacqueline y Chinchaiguara, con todos</td></tr>
+          <tr><td>C.1</td><td>Demostración en vivo</td><td>Compra al proveedor → sube el stock → venta en caja con boleta → baja el stock → dashboard; luego una anulación</td><td>Gabriel, Yakeli y Adriana, con todos</td></tr>
           <tr><td>C.2</td><td>Flujo cliente-servidor</td><td>Recorrido de la petición de una venta: el lado de Next.js y el lado de Express</td><td>Oscar (lado Next.js) y la pareja de ventas (lado Express)</td></tr>
           <tr><td>C.3</td><td>Desafíos y soluciones</td><td>Cada uno aporta uno real de su parte</td><td>Todos</td></tr>
-          <tr><td>Opcional</td><td>Pasarela de pagos y gráficos</td><td>Pago simulado en la caja y dashboard con gráficos</td><td>Jacqueline y Chinchaiguara</td></tr>
+          <tr><td>Opcional</td><td>Pasarela de pagos y gráficos</td><td>Pago simulado en la caja y dashboard con gráficos</td><td>Yakeli y Adriana</td></tr>
         </tbody>
       </table>
     </div>
