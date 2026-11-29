@@ -1,6 +1,6 @@
-// Portada: título que se descifra letra por letra, llamadas a la acción y una bóveda
-// que se abre para mostrar tres productos flotando sobre pedestales de neón
-// (como el hero de hodl.swiss).
+// Portada: título metálico con reflector, llamadas a la acción y, de fondo, la bóveda que
+// se abre y lleva a la sala de productos (boveda/). Sin gráficos o en celular se usa la
+// versión dibujada (EscenaBoveda).
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,7 +8,7 @@ import { ArrowRight, BadgeCheck, Receipt, Store, Search } from 'lucide-react';
 import { productoPorSlug } from '../../../mocks/tienda.mock';
 import { cn } from '../../../lib/utils';
 import { Estrellas } from '../Estrellas';
-import { TextoDescifrado } from '../TextoDescifrado';
+import { BovedaHero } from '../boveda/BovedaHero';
 import { EscenaBoveda } from './EscenaBoveda';
 
 const ESCENA = [
@@ -64,25 +64,24 @@ function ProductoEnEscena({ slug, etiqueta, clase, retraso, grande }) {
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
-      {/* Haces de luz y rejilla de fondo */}
-      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <div className="absolute right-[-10%] top-[-20%] h-[50rem] w-[50rem] rounded-full bg-primary/15 blur-[120px]" />
-        <div className="absolute right-[18%] top-0 h-[36rem] w-px rotate-[24deg] bg-gradient-to-b from-white/25 to-transparent" />
-        <div className="absolute right-[38%] top-0 h-[30rem] w-px -rotate-[24deg] bg-gradient-to-b from-white/20 to-transparent" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.025)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.025)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(70%_60%_at_70%_40%,#000,transparent)]" />
-      </div>
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_75%_at_75%_45%,hsl(var(--primary)/0.2),transparent_70%)]" aria-hidden="true" />
 
       <div className="th-ancho grid min-h-[calc(100dvh-9.5rem)] items-center gap-10 pb-8 pt-5 lg:grid-cols-[1fr_1.1fr]">
-        <div className="flex flex-col gap-[min(1.35rem,1.9vh)]">
+        {/* El texto queda por encima de la escena 3D */}
+        <div className="relative z-10 flex flex-col items-start gap-[min(1.35rem,1.9vh)]">
           <p className="etiqueta inline-flex w-fit animate-aparecer items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[0.66rem]">
             <span className="size-1.5 animate-respirar rounded-full bg-primary" aria-hidden="true" />
             TecniFix · Repuestos y accesorios
           </p>
 
-          <h1 className="font-display text-[clamp(2.5rem,min(4.3vw,7.6vh),4.1rem)] font-semibold uppercase leading-[1.03] tracking-[-0.03em] text-white">
-            <TextoDescifrado texto="Tu equipo." className="block" />
-            <TextoDescifrado texto="Tu repuesto." retraso={250} className="block" />
-            <TextoDescifrado texto="Hoy mismo." retraso={500} className="texto-marca block" />
+          <h1 className="th-reflejo font-display text-[clamp(2.5rem,min(4.3vw,7.6vh),4.1rem)] font-semibold uppercase leading-[1.03] tracking-[-0.03em] text-white">
+            {['Tu equipo.', 'Tu repuesto.', 'Hoy mismo.'].map((linea, i) => (
+              <span key={linea} className="block animate-aparecer" style={{ animationDelay: `${150 + i * 140}ms` }}>
+                <span className={cn('inline-block', i === 2 ? 'texto-marca' : 'th-metal')} style={{ '--orden': i * 3 }}>
+                  {linea}
+                </span>{' '}
+              </span>
+            ))}
           </h1>
 
           <p className="flex animate-aparecer items-center gap-3 font-display text-lg text-[#dcb4f2] sm:text-[1.3rem]" style={{ animationDelay: '600ms' }}>
@@ -113,7 +112,7 @@ export function Hero() {
           <div className="animate-aparecer" style={{ animationDelay: '900ms' }}>
             <Estrellas valor={4.8} className="text-white" tamano="size-4" />
             <span className="ml-3 text-sm text-muted-foreground">
-              <strong className="text-white">4,8/5</strong> en reseñas de ejemplo
+              <strong className="text-white">4,8/5</strong> en 126 reseñas
             </span>
           </div>
 
@@ -127,20 +126,26 @@ export function Hero() {
           </ul>
         </div>
 
-        <EscenaBoveda className="mx-auto aspect-[1.15/1] w-full max-w-[44rem]">
-          <svg viewBox="0 0 200 200" className="absolute left-1/2 top-[2%] w-[62%] -translate-x-1/2 opacity-70" aria-hidden="true">
-            <defs>
-              <linearGradient id="hex-borde" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="hsl(296 80% 62%)" />
-                <stop offset="1" stopColor="hsl(279 70% 55%)" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-            <polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="hsl(296 73% 44% / 0.06)" stroke="url(#hex-borde)" strokeWidth="1.2" />
-          </svg>
-          {ESCENA.map((item) => (
-            <ProductoEnEscena key={item.slug} {...item} />
-          ))}
-        </EscenaBoveda>
+        <div>
+          <BovedaHero
+            simple={
+              <EscenaBoveda className="mx-auto aspect-[1.15/1] w-full max-w-[44rem]">
+                <svg viewBox="0 0 200 200" className="absolute left-1/2 top-[2%] w-[62%] -translate-x-1/2 opacity-70" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="hex-borde" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="hsl(296 80% 62%)" />
+                      <stop offset="1" stopColor="hsl(279 70% 55%)" stopOpacity="0.2" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="hsl(296 73% 44% / 0.06)" stroke="url(#hex-borde)" strokeWidth="1.2" />
+                </svg>
+                {ESCENA.map((item) => (
+                  <ProductoEnEscena key={item.slug} {...item} />
+                ))}
+              </EscenaBoveda>
+            }
+          />
+        </div>
       </div>
     </section>
   );
