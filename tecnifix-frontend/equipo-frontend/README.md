@@ -61,7 +61,8 @@ página (app/) → componentes del módulo → services/ → lib/fetcher.js → 
 | `app/(tienda)/` | Portada, catálogo y ficha de producto de la tienda pública | Pedir sesión |
 | `app/(panel)/<modulo>/` | Arma la pantalla, maneja estados y permisos de botones | `fetch` directo, `<main>` propio, menú |
 | `components/<modulo>/` | Piezas de la pantalla: tablas, formularios, diálogos | Llamar a la API |
-| `components/tienda/` | Cabecera con mega menú, carrito, tarjetas, bóveda, chat y sello | Nada del panel |
+| `components/tienda/` | Cabecera con mega menú, buscador, carrito, tarjetas, bóveda, chat y sello | Nada del panel |
+| `components/tienda/movimiento/` | Scroll suave, transición entre páginas y escenarios que se quedan fijos al desplazar | Contenido de las secciones |
 | `components/ui/` | Componentes genéricos (shadcn/ui y comunes) | Lógica de negocio. Solo los toca Oscar |
 | `services/` | Llama a la API o al mock con la forma del contrato | JSX ni estados de React |
 | `mocks/` | Datos de prueba con los nombres de campos de la base | Lógica de pantallas |
@@ -87,9 +88,18 @@ No pongas colores sueltos (`bg-purple-500`): usa las clases de abajo o los color
 | `vidrio` | Superficie de vidrio oscuro para paneles y ventanas |
 | `animate-aparecer` | El bloque aparece subiendo (para la carga de la página) |
 | `<Revelar retraso={n}>` (`components/tienda/Revelar.jsx`) | Aparece al hacer scroll, escalonado de 90 ms en 90 ms |
+| `app/(tienda)/tienda.css` | Estilos solo de la tienda (clases `th-`): títulos, botones, cajas con esquinas, escenarios y sección clara |
 | `shadow-brillo` | Brillo magenta debajo de un elemento destacado |
 
 Toda animación nueva debe respetar `prefers-reduced-motion` (las clases de arriba ya lo hacen).
+
+**Escenarios de la tienda:** una sección con la clase `th-escenario` y el hook `useEscenario` se queda fija mientras se
+desplaza y entrega su avance en la variable CSS `--p` (0 a 1). Solo se activa en pantallas de 1024 × 620 o más; en
+celular se muestra en columna. El scroll suave usa la librería `lenis` (corre `npm install` después de bajar los cambios).
+
+**Datos de ejemplo:** la campaña de temporada, el beneficio por referido, el programa de reciclaje, las reseñas y el
+contacto de la portada son inventados para la demostración (`mocks/tienda.mock.js`). Hay que confirmarlos o cambiarlos
+antes de presentarlos como reales. Los videos de fondo de `public/video/` son animaciones propias.
 
 ## 4. Cómo agregar una pantalla
 
@@ -132,7 +142,7 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 | Parte | Estado | Quién |
 |---|---|---|
 | Base: Tailwind, shadcn/ui, tema estilo hodl.swiss, layout del panel, menú por rol, login, componentes comunes | **Listo** | Oscar |
-| Tienda pública: portada con bóveda animada, cintas, asistente de compra, carrusel, catálogo con filtros, ficha de producto, carrito, buscador, chat y sello | **Listo con datos de prueba** | Oscar |
+| Tienda pública: portada con bóveda, escenarios fijos al desplazar, campaña de temporada, asistente de compra, mosaico, boleta animada, reseñas en 3D, tramo claro con guías y preguntas, catálogo con filtros y orden, ficha, carrito, buscador `Ctrl+K`, chat, sello y barra inferior en celular | **Listo con datos de prueba** | Oscar |
 | Despliegue en Vercel | **Listo** (se actualiza a pedido) | Oscar |
 | Clientes: lista, formulario DNI/RUC y ficha con historial | **Listo con datos de prueba** | Pareja de ventas |
 | Ventas: historial y comprobante | **Listo con datos de prueba** | Pareja de ventas |

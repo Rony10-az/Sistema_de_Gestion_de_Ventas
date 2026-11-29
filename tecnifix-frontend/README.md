@@ -30,7 +30,7 @@ La guía para el equipo (estado, tareas de cada uno, qué falta diseñar y pendi
 | Carpeta | Qué va aquí |
 |---|---|
 | `src/app/(tienda)/` | Tienda pública: portada (`/`), catálogo (`/catalogo`) y ficha de producto (`/catalogo/[slug]`). |
-| `src/components/tienda/` | Piezas de la tienda: cabecera con mega menú, carrito, tarjetas, bóveda animada, chat, sello y `Revelar` (aparece al hacer scroll). |
+| `src/components/tienda/` | Piezas de la tienda: cabecera con mega menú, buscador, carrito, tarjetas, bóveda animada, chat, sello, `Revelar` y `movimiento/` (scroll suave, transición y escenarios fijos). |
 | `src/app/(publico)/` | Páginas sin sesión (login). El paréntesis no aparece en la URL. |
 | `src/app/(panel)/` | Páginas internas. Su `layout.js` pone el menú por rol y manda al login si no hay sesión. |
 | `src/components/ui/` | Componentes genéricos (shadcn/ui y los comunes de TecniFix). Sin lógica de negocio. |
