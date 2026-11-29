@@ -1,0 +1,22 @@
+meta {
+  name: Resumen con rango invalido
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/reportes/resumen?desde=2026-12-31&hasta=2026-01-01
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().error).to.equal("La fecha inicial no puede ser posterior a la final");
+  });
+}

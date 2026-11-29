@@ -1,0 +1,33 @@
+meta {
+  name: Productos más vendidos
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/reportes/productos-mas-vendidos?limite=5
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Solo el admin. Admite `desde`, `hasta` y `limite` (de 1 a 100, por defecto 5).
+  `subtotal` es el importe vendido sin IGV.
+}
+
+tests {
+  test("responde 200 con la lista ordenada por unidades", function () {
+    expect(res.getStatus()).to.equal(200);
+    const lista = res.getBody();
+    expect(lista).to.be.an("array");
+    expect(lista.length).to.be.at.most(5);
+    lista.forEach(function (producto, i) {
+      expect(producto).to.have.all.keys("producto_id", "sku", "nombre", "unidades", "subtotal");
+      if (i > 0) expect(producto.unidades).to.be.at.most(lista[i - 1].unidades);
+    });
+  });
+}

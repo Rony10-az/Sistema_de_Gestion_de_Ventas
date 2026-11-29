@@ -489,3 +489,73 @@ error de la API.
 `POST /ventas` aplica esta misma regla por su cuenta, así que simular antes es opcional.
 
 Errores: 400 (datos inválidos), 401, 403.
+
+---
+
+# Reportes
+
+| Método | Ruta | Admin | Vendedor | Almacenero |
+|---|---|:-:|:-:|:-:|
+| GET | `/reportes/resumen` | ✓ todas | ✓ solo las suyas | — |
+| GET | `/reportes/productos-mas-vendidos` | ✓ | — | — |
+
+Reglas comunes:
+
+- Solo cuentan las ventas `pagada`: las anuladas no suman.
+- `desde` y `hasta` son fechas `AAAA-MM-DD`, días de Lima, ambas incluidas. Sin ninguna, el
+  rango son los últimos 30 días hasta hoy. Con solo `desde`, llega hasta hoy; con solo
+  `hasta`, son los 30 días que terminan en esa fecha. Una fecha mal escrita se ignora.
+- Responde 400 si `desde` es posterior a `hasta` o si el rango pasa de 366 días.
+- Los montos de las ventas incluyen IGV, como el `total` de una venta.
+
+## Resumen
+
+`GET /reportes/resumen?desde=&hasta=`
+
+```json
+{
+  "desde": "2026-03-01",
+  "hasta": "2026-03-03",
+  "total_vendido": 649,
+  "numero_ventas": 4,
+  "ticket_promedio": 162.25,
+  "ventas_por_dia": [
+    { "periodo": "2026-03-01", "cantidad": 1, "total": 236 },
+    { "periodo": "2026-03-02", "cantidad": 0, "total": 0 },
+    { "periodo": "2026-03-03", "cantidad": 3, "total": 413 }
+  ],
+  "ventas_por_vendedor": [
+    { "vendedor_id": 2, "vendedor_nombre": "Luis Huamán", "cantidad": 3, "total": 472 },
+    { "vendedor_id": 1, "vendedor_nombre": "Rosa Quispe", "cantidad": 1, "total": 177 }
+  ]
+}
+```
+
+- `desde` y `hasta` son el rango que se usó, también cuando no se enviaron.
+- `ticket_promedio` es `total_vendido ÷ numero_ventas`, y vale 0 si no hubo ventas.
+- `ventas_por_dia` trae todos los días del rango, también los que no tuvieron ventas, del
+  más antiguo al más reciente.
+- `ventas_por_vendedor` va de mayor a menor `total`. Los vendedores sin ventas no aparecen.
+  Un vendedor solo se ve a sí mismo, y todos los demás datos del resumen son los suyos.
+- Para "vendido hoy" se pide el mismo día en `desde` y en `hasta`.
+
+Errores: 400 (rango inválido), 401, 403.
+
+## Productos más vendidos
+
+`GET /reportes/productos-mas-vendidos?desde=&hasta=&limite=5`, del que más unidades vendió
+al que menos (a igual cantidad, el de mayor `subtotal`):
+
+```json
+[
+  { "producto_id": 3, "sku": "MON-001", "nombre": "Monitor 24\"", "unidades": 4, "subtotal": 400 }
+]
+```
+
+| Parámetro | Regla |
+|---|---|
+| `limite` | De 1 a 100, por defecto 5. Un valor mal escrito toma el valor por defecto |
+
+`subtotal` es el importe vendido **sin IGV**: la suma de los `subtotal` de sus líneas de venta.
+
+Errores: 400 (rango inválido), 401, 403.

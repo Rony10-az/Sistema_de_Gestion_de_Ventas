@@ -1,0 +1,34 @@
+meta {
+  name: Resumen de ventas
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/reportes/resumen
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Sin fechas son los últimos 30 días hasta hoy. Se pueden enviar `desde` y `hasta`
+  (AAAA-MM-DD, días de Lima), por ejemplo `?desde=2026-11-01&hasta=2026-11-30`.
+  Solo cuentan las ventas pagadas. El vendedor solo ve sus propias ventas.
+}
+
+tests {
+  test("responde 200 con el resumen", function () {
+    expect(res.getStatus()).to.equal(200);
+    const resumen = res.getBody();
+    expect(resumen).to.include.keys(
+      "desde", "hasta", "total_vendido", "numero_ventas", "ticket_promedio",
+      "ventas_por_dia", "ventas_por_vendedor"
+    );
+    expect(resumen.ventas_por_dia.length).to.equal(30);
+    expect(resumen.ventas_por_dia[0]).to.have.all.keys("periodo", "cantidad", "total");
+  });
+}
