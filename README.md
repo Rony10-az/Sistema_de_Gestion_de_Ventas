@@ -16,10 +16,10 @@ Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 | Base de datos (11 tablas y datos de prueba) | ✅ | — | Rony |
 | Login y permisos por rol | 🟡 Login y `verificarRol` listos; faltan 401 y bloqueo | ✅ Login y menú por rol | Rony · Oscar |
 | Usuarios | ⬜ | ⬜ | Rony · Oscar |
-| Categorías y proveedores | ✅ | ⬜ | Jerónimo · Gabriel |
-| Productos | ✅ | 🟡 Páginas base | Jerónimo · Gabriel |
-| Compras, ajustes y kardex | ✅ | ⬜ | Jerónimo · Gabriel |
-| Alerta de stock mínimo | ✅ Correo opcional | ⬜ | Jerónimo · Gabriel |
+| Categorías y proveedores | ✅ | ✅ Listados, alta y edición | Jerónimo · Gabriel |
+| Productos | ✅ | ✅ Listado, alta, detalle, edición y estado | Jerónimo · Gabriel |
+| Compras, ajustes y kardex | ✅ | ✅ Registro y consulta de compras, ajustes y kardex | Jerónimo · Gabriel |
+| Alerta de stock mínimo | ✅ Correo opcional | ✅ Indicador y filtro de stock bajo en Productos | Jerónimo · Gabriel |
 | Clientes | ✅ | 🟡 Con datos de prueba | Yakeli y Adriana |
 | Ventas | ✅ | 🟡 Historial y comprobante con datos de prueba | Yakeli y Adriana |
 | Pagos y reportes | ✅ | ⬜ | Yakeli y Adriana |

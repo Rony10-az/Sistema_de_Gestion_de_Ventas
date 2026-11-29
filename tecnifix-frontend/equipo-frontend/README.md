@@ -3,7 +3,7 @@
 Cómo poner a funcionar el frontend, cómo está organizado, qué falta y quién lo hace.
 No escribas aquí contraseñas, tokens ni datos personales: todo el que tenga acceso al repositorio puede leerlo.
 
-**Última actualización:** 27 de noviembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con datos de prueba)
+**Última actualización:** 29 de noviembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con datos de prueba)
 
 ## 1. Ponerlo a funcionar
 
@@ -136,8 +136,9 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 | Despliegue en Vercel | **Listo** (se actualiza a pedido) | Oscar |
 | Clientes: lista, formulario DNI/RUC y ficha con historial | **Listo con datos de prueba** | Pareja de ventas |
 | Ventas: historial y comprobante | **Listo con datos de prueba** | Pareja de ventas |
-| Productos | Solo página de ejemplo | Gabriel |
-| Categorías, proveedores, compras | Sin página | Gabriel |
+| Productos: listado, alta, detalle, edición, activación y alerta de stock mínimo | **Listo** | Gabriel |
+| Categorías y proveedores: listado, alta y edición | **Listo** | Gabriel |
+| Compras: listado, registro y detalle. Ajustes de stock y kardex en el detalle de producto | **Listo** | Gabriel |
 | Caja (nueva venta), dashboard, reportes | Sin página (dashboard de ejemplo) | Pareja de ventas |
 | Usuarios | Página de ejemplo | Oscar |
 
@@ -145,15 +146,16 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 
 ### Gabriel · inventario
 
-El backend de inventario **ya está terminado y documentado** en `docs/API.md`: se puede conectar directo a la API real.
+Las pantallas de inventario están implementadas. En modo de prueba, los cambios se guardan en el navegador.
+Con `NEXT_PUBLIC_USE_MOCKS=false`, usan la API documentada en `docs/API.md`.
 
-| # | Pantalla | Listo cuando |
-|---|---|---|
-| 1 | `/productos`: tabla con buscador (nombre o SKU), filtro de categoría, "stock bajo" y paginación | Filtra y pagina con mock y con API |
-| 2 | `/productos/nuevo` y edición: formulario con las reglas de `docs/frontend-vistas.md` | Avisa si `precio_venta` < `precio_compra` |
-| 3 | `/productos/[id]`: detalle, kardex (`/productos/:id/movimientos`) y ajuste de stock con motivo (solo admin) | El almacenero no ve precios |
-| 4 | `/categorias` y `/proveedores`: alta y edición en diálogo | Muestra el 409 si el nombre o RUC se repite |
-| 5 | `/compras`, `/compras/nueva`, `/compras/[id]` | El total se calcula en pantalla y el stock sube |
+| Pantalla | Funcionalidad |
+|---|---|
+| `/productos` | Búsqueda por nombre o SKU, categoría, stock bajo y paginación |
+| `/productos/nuevo` y `/productos/[id]` | Alta, ficha, edición y estado. El formulario avisa si el precio de venta queda por debajo del costo |
+| Kardex en `/productos/[id]` | Movimientos paginados con stock resultante y referencia. Ajuste con motivo para administradores |
+| `/categorias` y `/proveedores` | Alta y edición en diálogo con aviso de nombre o RUC duplicado |
+| `/compras`, `/compras/nueva`, `/compras/[id]` | Búsqueda, registro con varias líneas, cálculo del total y entrada de stock en el kardex |
 
 ### Pareja de ventas (Yakeli y Adriana) · ventas y reportes
 
@@ -191,8 +193,6 @@ guía de estilo de la sección 3.
 | Caja (`/ventas/nueva`) | Dos columnas: productos a la izquierda y carrito fijo a la derecha; cómo se elige cliente rápido; teclado para buscar por SKU | Pareja de ventas |
 | Dashboard | Qué tarjetas ve cada rol (números grandes con `Contador`), un gráfico de ventas de la semana y la lista de stock bajo | Pareja de ventas |
 | Reportes | Filtro de fechas, gráfico de barras por día o mes, ranking de productos y botón para imprimir | Pareja de ventas |
-| Kardex | Línea de tiempo de entradas y salidas con el stock resultante y la referencia (compra o venta) | Gabriel |
-| Formularios de producto y compra | Orden de los campos, cómo se agregan líneas a una compra y cómo se ve el total | Gabriel |
 | Usuarios | Tabla con rol en badge, estado activo y bloqueo por intentos fallidos | Oscar |
 | Tienda: reserva y seguimiento | Formulario de reserva y una página "Mi reserva" con su estado | Oscar |
 | Tienda: contacto y ubicación | Dirección, horario y mapa (sin datos personales reales) | Oscar |
