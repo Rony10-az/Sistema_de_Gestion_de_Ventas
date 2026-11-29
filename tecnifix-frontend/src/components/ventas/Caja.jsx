@@ -7,9 +7,10 @@
 // tipo_comprobante, metodo_pago, referencia_pago e items { producto_id, cantidad }.
 // Nunca se mandan precios: el servidor los calcula. Si el pago se rechaza no se crea la venta.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { TriangleAlert } from 'lucide-react';
+import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -34,6 +35,8 @@ export function Caja() {
   const [errores, setErrores] = useState({});
   const [errorVenta, setErrorVenta] = useState('');
   const [cobrando, setCobrando] = useState(false);
+  const [ventaCreada, setVentaCreada] = useState(null); // { id, serie_numero } cuando la venta ya se registró
+  const enCurso = useRef(false); // evita dos cobros por doble clic antes de que React actualice `cobrando`
 
   const puedeFactura = cliente?.tipo_documento === 'RUC';
   const tipoFinal = tipo === 'factura' && puedeFactura ? 'factura' : 'boleta';
@@ -102,6 +105,7 @@ export function Caja() {
   }
 
   async function cobrar() {
+    if (enCurso.current || ventaCreada) return;
     const encontrados = validar();
     setErrores(encontrados);
     setErrorVenta('');
@@ -110,31 +114,49 @@ export function Caja() {
       return;
     }
 
+    enCurso.current = true;
     setCobrando(true);
+    let venta;
     try {
       const pago = await simularPago({ metodo_pago: metodo, referencia_pago: referencia });
       if (!pago.aprobado) {
         setErrores({ pago: pago.mensaje });
         toast.error(pago.mensaje);
-        setCobrando(false);
         return;
       }
 
-      const venta = await crearVenta({
+      venta = await crearVenta({
         cliente_id: cliente?.id,
         tipo_comprobante: tipoFinal,
         metodo_pago: metodo,
         referencia_pago: referencia,
         items,
       });
-      toast.success(`Venta ${venta.serie_numero} registrada`);
-      router.push(`/ventas/${venta.id}`);
     } catch (error) {
       const detalle = error.campos ? Object.values(error.campos).join(' · ') : '';
       if (error.campos?.referencia_pago) setErrores({ referencia: error.campos.referencia_pago });
-      setErrorVenta(detalle && detalle !== error.message ? `${error.message}: ${detalle}` : error.message);
+      const mensaje = detalle && detalle !== error.message ? `${error.message}: ${detalle}` : error.message;
+      // Sin conexión no sabemos si el servidor llegó a registrar la venta: no conviene reintentar a ciegas.
+      setErrorVenta(
+        error.status === 0 ? `${mensaje} Revisa el historial de ventas antes de volver a cobrar.` : mensaje,
+      );
       toast.error(error.message || 'No se pudo registrar la venta');
-      setCobrando(false);
+      return;
+    } finally {
+      // Con la venta creada, el cobro no se vuelve a habilitar: solo queda ir al comprobante.
+      if (!venta) {
+        enCurso.current = false;
+        setCobrando(false);
+      }
+    }
+
+    // Desde aquí la venta ya existe: nada de lo que siga puede tratarse como un cobro fallido.
+    setVentaCreada({ id: venta.id, serie_numero: venta.serie_numero });
+    try {
+      toast.success(`Venta ${venta.serie_numero} registrada`);
+      router.push(`/ventas/${venta.id}`);
+    } catch {
+      // Si la navegación falla, queda visible el botón "Ver comprobante".
     }
   }
 
@@ -198,6 +220,21 @@ export function Caja() {
           deshabilitado={cobrando}
         />
 
+        {ventaCreada && (
+          <div
+            role="status"
+            className="flex flex-col gap-3 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm"
+          >
+            <p className="flex items-center gap-2 font-medium">
+              <CircleCheck className="size-4 shrink-0 text-accent-foreground" aria-hidden="true" />
+              Venta {ventaCreada.serie_numero} registrada
+            </p>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/ventas/${ventaCreada.id}`}>Ver comprobante</Link>
+            </Button>
+          </div>
+        )}
+
         {(errores.pago || errorVenta) && (
           <div
             role="alert"
@@ -208,8 +245,8 @@ export function Caja() {
           </div>
         )}
 
-        <Button type="button" size="lg" onClick={cobrar} disabled={cobrando || items.length === 0}>
-          {cobrando ? 'Cobrando…' : `Cobrar ${formatearSoles(totales.total)}`}
+        <Button type="button" size="lg" onClick={cobrar} disabled={cobrando || Boolean(ventaCreada) || items.length === 0}>
+          {ventaCreada ? 'Venta registrada' : cobrando ? 'Cobrando…' : `Cobrar ${formatearSoles(totales.total)}`}
         </Button>
       </aside>
     </div>
