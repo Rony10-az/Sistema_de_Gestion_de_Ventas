@@ -1,17 +1,17 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import Link from 'next/link';
+import { Package, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { AjusteStock } from '@/components/inventario/AjusteStock';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { FormularioProducto } from '@/components/inventario/FormularioProducto';
 import { Kardex } from '@/components/inventario/Kardex';
+import { AlertaStock } from '@/components/inventario/StockProducto';
 import { useConsulta } from '@/components/inventario/useConsulta';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { ConfirmarDialogo } from '@/components/ui/confirmar-dialogo';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
 import { useAuth } from '@/hooks/useAuth';
 import { formatearNumero, formatearSoles } from '@/lib/formato';
@@ -52,51 +52,66 @@ export default function ProductoDetallePage({ params }) {
     }
   }
 
-  const datos = producto ? [
-    ['SKU', producto.sku], ['Categoría', producto.categoria_nombre],
-    ['Stock actual', formatearNumero(producto.stock)], ['Stock mínimo', formatearNumero(producto.stock_minimo)],
-  ] : [];
+  const datos = producto ? [['SKU', producto.sku], ['Categoría', producto.categoria_nombre]] : [];
   if (producto && esAdmin) datos.push(['Precio de compra', formatearSoles(producto.precio_compra)]);
   if (producto && usuario.rol !== 'almacenero') datos.push(['Precio de venta', formatearSoles(producto.precio_venta)]);
 
   return (
     <>
-      <EncabezadoPagina titulo={producto?.nombre ?? 'Detalle de producto'}>
-        <Button variant="outline" asChild><Link href="/productos">Volver a productos</Link></Button>
+      <EncabezadoInventario titulo={producto?.nombre ?? 'Detalle de producto'} icono={Package}
+        volver={{ href: '/productos', texto: 'Volver a productos' }}>
         {producto && !editando && puedeGestionar && (
-          <Button type="button" onClick={() => setEditando(true)} disabled={cambiandoEstado}>Editar producto</Button>
+          <Button type="button" variant="outline" className="rounded-lg" onClick={() => setEditando(true)} disabled={cambiandoEstado}>
+            <Pencil aria-hidden="true" /> Editar producto
+          </Button>
         )}
-      </EncabezadoPagina>
+      </EncabezadoInventario>
       {cargando && <TablaCargando filas={3} columnas={2} />}
       {error?.status === 404 && <EstadoVacio titulo="Producto no encontrado" />}
       {error && error.status !== 404 && <EstadoError mensaje={error.message} onReintentar={recargar} />}
       {producto && (editando
         ? <FormularioProducto producto={producto} editarPrecios={esAdmin} onGuardar={guardar} onCancelar={() => setEditando(false)} />
         : (
-          <Card>
-            <CardContent className="space-y-5 pt-6">
-              <div className="flex flex-wrap gap-2">
-                <Badge variant={producto.activo ? 'secondary' : 'outline'}>{producto.activo ? 'Activo' : 'Inactivo'}</Badge>
-                {producto.activo && producto.stock <= producto.stock_minimo && <Badge variant="destructive">Stock bajo</Badge>}
+          <div className="grid gap-4 xl:grid-cols-[1fr_1.1fr]">
+            <section className="rounded-2xl border border-white/10 bg-[#1c1528] p-5" aria-labelledby="titulo-existencias">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="titulo-existencias" className="font-display text-xl font-semibold">Existencias</h2>
+                <AlertaStock producto={producto} />
               </div>
-              <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <dl className="my-5 grid grid-cols-2 gap-2">
+                {[
+                  ['Stock actual', formatearNumero(producto.stock)], ['Stock mínimo', formatearNumero(producto.stock_minimo)],
+                ].map(([etiqueta, valor]) => (
+                  <div key={etiqueta} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                    <dt className="text-sm text-muted-foreground">{etiqueta}</dt>
+                    <dd className="break-words font-display text-2xl font-semibold tabular-nums sm:text-3xl">{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+              {esAdmin && <AjusteStock producto={producto} onAjustar={recargar} />}
+            </section>
+            <section className="space-y-5 rounded-2xl border border-white/10 bg-[#171320] p-5" aria-labelledby="titulo-ficha">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="titulo-ficha" className="font-display text-xl font-semibold">Ficha del producto</h2>
+                <Badge variant={producto.activo ? 'secondary' : 'outline'}>{producto.activo ? 'Activo' : 'Inactivo'}</Badge>
+              </div>
+              <dl className="grid grid-cols-2 gap-4">
                 {datos.map(([etiqueta, valor]) => (
-                  <div key={etiqueta}><dt className="text-sm text-muted-foreground">{etiqueta}</dt><dd className="font-semibold">{valor}</dd></div>
+                  <div key={etiqueta} className="min-w-0"><dt className="text-sm text-muted-foreground">{etiqueta}</dt><dd className="break-words font-semibold tabular-nums">{valor}</dd></div>
                 ))}
               </dl>
               {puedeGestionar && (
                 <div className="flex flex-wrap gap-2">
-                  {esAdmin && <AjusteStock producto={producto} onAjustar={recargar} />}
                   {producto.activo
                     ? <ConfirmarDialogo peligro titulo="¿Desactivar producto?"
                         descripcion="Se conservarán sus datos y los movimientos de inventario." textoConfirmar="Desactivar producto" onConfirmar={cambiarEstado}>
-                        <Button variant="destructive" disabled={cambiandoEstado}>Desactivar</Button>
+                        <Button variant="outline" className="rounded-lg text-rose-300" disabled={cambiandoEstado}>Desactivar</Button>
                       </ConfirmarDialogo>
-                    : <Button variant="outline" disabled={cambiandoEstado} onClick={cambiarEstado}>Reactivar</Button>}
+                    : <Button variant="outline" className="rounded-lg" disabled={cambiandoEstado} onClick={cambiarEstado}>Reactivar</Button>}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </section>
+          </div>
         ))}
       {producto && puedeGestionar && <Kardex productoId={producto.id} />}
     </>
