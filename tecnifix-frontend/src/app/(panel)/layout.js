@@ -6,14 +6,15 @@ import { EstadoPagina } from '@/components/errores/EstadoPagina';
 import { destinosError } from '@/components/errores/codigos';
 import Sidebar from '@/components/layout/Sidebar';
 import Topbar from '@/components/layout/Topbar';
+import estilos from '@/components/layout/Panel.module.css';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { puedeVer } from '@/lib/roles';
 
 function PanelCargando() {
   return (
-    <div className="flex min-h-screen bg-[#100d16]" role="status" aria-label="Cargando el panel">
-      <div className="hidden w-60 border-r border-border bg-black/20 lg:block" />
+    <div className={`${estilos.tema} flex min-h-screen bg-background`} role="status" aria-label="Cargando el panel">
+      <div className="hidden w-60 border-r border-border bg-card lg:block" />
       <div className="flex flex-1 flex-col gap-6 p-6 md:p-8">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-64 w-full" />
@@ -37,7 +38,7 @@ export default function PanelLayout({ children }) {
   if (cargando || !usuario) return <PanelCargando />;
 
   return (
-    <div className="flex min-h-screen bg-[#100d16]">
+    <div className={`${estilos.tema} flex min-h-screen bg-background`}>
       <a href="#contenido" className="sr-only z-50 rounded-lg bg-background p-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-3">
         Saltar al contenido
       </a>

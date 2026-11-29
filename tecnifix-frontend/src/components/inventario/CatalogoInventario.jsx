@@ -10,6 +10,7 @@ import { CampoInventario } from './CampoInventario';
 import { EncabezadoInventario } from './EncabezadoInventario';
 import { TablaInventario } from './TablaInventario';
 import { useConsulta } from './useConsulta';
+import estilos from '@/components/layout/Panel.module.css';
 
 function FormularioCatalogo({ formulario, registro, onCerrar, onGuardar, alRestaurarFoco }) {
   const [datos, setDatos] = useState(() => Object.fromEntries(
@@ -40,7 +41,7 @@ function FormularioCatalogo({ formulario, registro, onCerrar, onGuardar, alResta
 
   return (
     <Dialog open onOpenChange={(abierto) => { if (!abierto && !guardando) onCerrar(); }}>
-      <DialogContent onCloseAutoFocus={alRestaurarFoco} className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl border-white/10 bg-[#171320]">
+      <DialogContent onCloseAutoFocus={alRestaurarFoco} className={`${estilos.tema} max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl border-border bg-card`}>
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">{registro.id ? formulario.tituloEditar : formulario.tituloCrear}</DialogTitle>
           <DialogDescription>{formulario.instruccion}</DialogDescription>
@@ -100,7 +101,7 @@ export function CatalogoInventario({ titulo, descripcion, icono, buscarPor, vaci
           <Plus aria-hidden="true" /> {formulario.tituloCrear}
         </Button>
       </EncabezadoInventario>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#171320] p-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
         <Buscador placeholder={buscarPor} onBuscar={buscarRegistros} />
         <span aria-live="polite" className="text-sm text-muted-foreground">
           {consulta.datos && `${consulta.datos.total} en el listado`}

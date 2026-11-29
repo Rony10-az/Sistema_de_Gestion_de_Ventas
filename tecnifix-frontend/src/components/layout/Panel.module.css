@@ -1,0 +1,28 @@
+.tema {
+  --background: 240 8% 8%;
+  --card: 240 7% 13%;
+  --popover: 240 7% 13%;
+  --muted: 240 7% 16%;
+  --muted-foreground: 245 9% 76%;
+  --secondary: 240 7% 18%;
+  --border: 240 7% 21%;
+  --input: 244 9% 30%;
+  --primary: 266 36% 40%;
+  --accent: 265 22% 22%;
+  --accent-foreground: 265 62% 84%;
+  --ring: 265 62% 72%;
+}
+
+.tema :is(button, a):global(.degradado-marca) {
+  background: hsl(var(--primary));
+  box-shadow: none;
+}
+
+.tema :is(button, a):global(.degradado-marca):hover {
+  background: hsl(266 36% 47%);
+}
+
+.tema :is(button, a):global(.degradado-marca):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}

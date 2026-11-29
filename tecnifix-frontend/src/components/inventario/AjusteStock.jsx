@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ajustarStock } from '@/services/inventario.service';
+import estilos from '@/components/layout/Panel.module.css';
 import { CampoInventario } from './CampoInventario';
 import { enteroValido } from './validacion';
 
@@ -55,7 +56,7 @@ export function AjusteStock({ producto, onAjustar }) {
   return (
     <Dialog open={abierto} onOpenChange={cambiarAbierto}>
       <DialogTrigger asChild><Button variant="outline">Ajustar stock</Button></DialogTrigger>
-      <DialogContent>
+      <DialogContent className={`${estilos.tema} border-border bg-card`}>
         <DialogHeader>
           <DialogTitle>Ajustar stock</DialogTitle>
           <DialogDescription>{producto.nombre} · Stock actual: {producto.stock}</DialogDescription>

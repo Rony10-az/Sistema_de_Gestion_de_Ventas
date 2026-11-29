@@ -23,9 +23,9 @@ export function TablaInventario({ columnas, consulta, onCambiarPagina, vacio = '
 
   return (
     <>
-      <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#171320] md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block">
         <Table>
-          <TableHeader className="bg-white/[0.04]">
+          <TableHeader className="bg-muted">
             <TableRow>
               {columnas.map(({ titulo, clase }) => <TableHead className={cn('px-4', clase)} key={titulo}>{titulo}</TableHead>)}
             </TableRow>
@@ -43,10 +43,10 @@ export function TablaInventario({ columnas, consulta, onCambiarPagina, vacio = '
       </div>
       <ul className="grid gap-3 md:hidden" aria-label="Resultados">
         {datos.data.map((fila) => (
-          <li key={fila.id} className="min-w-0 rounded-xl border border-white/10 bg-[#171320] p-4">
+          <li key={fila.id} className="min-w-0 rounded-xl border border-border bg-card p-4">
             <div className="break-words font-display text-lg font-semibold">{principal.mostrar(fila)}</div>
             {columnas.length > 1 && (
-              <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-white/10 pt-3">
+              <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3">
                 {columnas.filter((columna) => columna !== principal).map(({ titulo, mostrar, anchoMovil }) => (
                   <div key={titulo} className={cn('min-w-0 break-words', anchoMovil && 'col-span-2')}>
                     <dt className="mb-1 text-xs font-semibold text-muted-foreground">{titulo}</dt>

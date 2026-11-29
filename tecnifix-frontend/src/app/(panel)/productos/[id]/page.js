@@ -7,7 +7,7 @@ import { AjusteStock } from '@/components/inventario/AjusteStock';
 import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { FormularioProducto } from '@/components/inventario/FormularioProducto';
 import { Kardex } from '@/components/inventario/Kardex';
-import { AlertaStock } from '@/components/inventario/StockProducto';
+import { EstadoStock } from '@/components/inventario/StockProducto';
 import { useConsulta } from '@/components/inventario/useConsulta';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -73,16 +73,16 @@ export default function ProductoDetallePage({ params }) {
         ? <FormularioProducto producto={producto} editarPrecios={esAdmin} onGuardar={guardar} onCancelar={() => setEditando(false)} />
         : (
           <div className="grid gap-4 xl:grid-cols-[1fr_1.1fr]">
-            <section className="rounded-2xl border border-white/10 bg-[#1c1528] p-5" aria-labelledby="titulo-existencias">
+            <section className="rounded-2xl border border-border bg-muted p-5" aria-labelledby="titulo-existencias">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="titulo-existencias" className="font-display text-xl font-semibold">Existencias</h2>
-                <AlertaStock producto={producto} />
+                <EstadoStock producto={producto} />
               </div>
               <dl className="my-5 grid grid-cols-2 gap-2">
                 {[
                   ['Stock actual', formatearNumero(producto.stock)], ['Stock mínimo', formatearNumero(producto.stock_minimo)],
                 ].map(([etiqueta, valor]) => (
-                  <div key={etiqueta} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                  <div key={etiqueta} className="rounded-lg border border-border bg-background p-3">
                     <dt className="text-sm text-muted-foreground">{etiqueta}</dt>
                     <dd className="break-words font-display text-2xl font-semibold tabular-nums sm:text-3xl">{valor}</dd>
                   </div>
@@ -90,7 +90,7 @@ export default function ProductoDetallePage({ params }) {
               </dl>
               {esAdmin && <AjusteStock producto={producto} onAjustar={recargar} />}
             </section>
-            <section className="space-y-5 rounded-2xl border border-white/10 bg-[#171320] p-5" aria-labelledby="titulo-ficha">
+            <section className="space-y-5 rounded-2xl border border-border bg-card p-5" aria-labelledby="titulo-ficha">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="titulo-ficha" className="font-display text-xl font-semibold">Ficha del producto</h2>
                 <Badge variant={producto.activo ? 'secondary' : 'outline'}>{producto.activo ? 'Activo' : 'Inactivo'}</Badge>

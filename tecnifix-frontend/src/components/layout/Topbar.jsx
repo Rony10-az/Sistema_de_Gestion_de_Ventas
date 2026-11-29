@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { menuParaRol, ROLES } from '@/lib/roles';
 import { USAR_MOCKS } from '@/lib/mock';
 import { Marca, NavegacionPanel } from './Sidebar';
+import estilos from './Panel.module.css';
 
 function iniciales(nombre = '') {
   return nombre.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
@@ -33,7 +34,7 @@ export default function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-white/10 bg-[#100d16]/95 px-3 backdrop-blur-xl md:px-8">
+    <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-xl md:px-8">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <Sheet open={menuAbierto} onOpenChange={setMenuAbierto}>
           <SheetTrigger asChild>
@@ -41,7 +42,7 @@ export default function Topbar() {
               <Menu className="size-5" aria-hidden="true" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[min(19rem,90vw)] overflow-y-auto border-white/10 bg-[#15111e] p-5">
+          <SheetContent side="left" className={`${estilos.tema} w-[min(19rem,90vw)] overflow-y-auto border-border bg-card p-5`}>
             <SheetTitle className="sr-only">Menú del panel</SheetTitle>
             <SheetDescription className="sr-only">Secciones disponibles para tu rol</SheetDescription>
             <div className="grid gap-7">
@@ -65,7 +66,7 @@ export default function Topbar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="h-auto gap-2 rounded-xl p-1.5" aria-label={`Cuenta de ${usuario.nombre}, ${rol}`}>
-              <span className="grid size-8 place-items-center rounded-lg bg-primary/20 font-display text-xs text-accent-foreground">
+              <span className="grid size-8 place-items-center rounded-lg bg-secondary font-display text-xs text-foreground">
                 {iniciales(usuario.nombre)}
               </span>
               <span className="hidden max-w-36 text-left leading-tight sm:block">
@@ -75,7 +76,7 @@ export default function Topbar() {
               <ChevronDown className="hidden size-4 text-muted-foreground sm:block" aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuContent align="end" className={`${estilos.tema} w-60`}>
             <DropdownMenuLabel>
               <span className="block truncate">{usuario.nombre}</span>
               <span className="block truncate text-xs font-normal text-muted-foreground">{usuario.email} · {rol}</span>

@@ -102,7 +102,7 @@ export default function NuevaCompraPage() {
         : (
               <form onSubmit={enviar} noValidate className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]">
                 <fieldset disabled={guardando} className="space-y-5">
-                  <div className="rounded-2xl border border-white/10 bg-[#171320] p-5">
+                  <div className="rounded-2xl border border-border bg-card p-5">
                     <CampoInventario id="compra-proveedor" etiqueta="Proveedor" value={proveedorId} error={errores.proveedor_id} required
                       onChange={(e) => setProveedorId(e.target.value)}>
                       <option value="">Selecciona un proveedor</option>
@@ -110,7 +110,7 @@ export default function NuevaCompraPage() {
                     </CampoInventario>
                   </div>
                   {lineas.map((linea, indice) => (
-                    <fieldset key={linea.clave} className="grid min-w-0 gap-4 rounded-xl border border-white/10 bg-[#171320] p-4 sm:grid-cols-2">
+                    <fieldset key={linea.clave} className="grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
                       <legend className="px-2 text-sm font-semibold">Producto {indice + 1}</legend>
                       <div className="min-w-0 sm:col-span-2">
                       <CampoInventario id={`producto-${linea.clave}`} etiqueta="Producto" value={linea.producto_id} required
@@ -144,7 +144,7 @@ export default function NuevaCompraPage() {
                     disabled={lineas.length >= Math.min(100, opciones.datos.productos.length)}><Plus aria-hidden="true" /> Agregar producto</Button>
                   {errores.items && <p className="text-sm text-destructive" role="alert">{errores.items}</p>}
                 </fieldset>
-                <aside className="rounded-2xl border border-white/10 bg-[#1c1528] p-5 xl:sticky xl:top-20">
+                <aside className="rounded-2xl border border-border bg-muted p-5 xl:sticky xl:top-20">
                   <h2 className="font-display text-lg font-semibold">Resumen de compra</h2>
                   <p className="my-4 text-sm text-muted-foreground">Productos seleccionados <strong className="float-right text-foreground">{lineas.filter((linea) => linea.producto_id).length}</strong></p>
                   <p aria-live="polite" className="grid gap-1 border-t border-border py-4 text-sm text-muted-foreground">

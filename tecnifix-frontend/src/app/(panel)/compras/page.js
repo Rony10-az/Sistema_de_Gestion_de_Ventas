@@ -36,7 +36,7 @@ export default function ComprasPage() {
       <EncabezadoInventario titulo="Compras" icono={ShoppingBag} descripcion="Consulta las entradas de inventario por proveedor.">
         <Button asChild className="rounded-lg normal-case tracking-normal"><Link href="/compras/nueva"><Plus aria-hidden="true" /> Nueva compra</Link></Button>
       </EncabezadoInventario>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#171320] p-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
         <Buscador placeholder="Buscar por proveedor" onBuscar={buscarCompras} />
         <span aria-live="polite" className="text-sm text-muted-foreground">
           {consulta.datos && `${consulta.datos.total} en el historial`}

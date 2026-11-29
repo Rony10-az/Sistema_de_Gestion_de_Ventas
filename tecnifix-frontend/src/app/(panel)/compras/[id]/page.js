@@ -32,7 +32,7 @@ export default function DetalleCompraPage({ params }) {
       {datos && (
         <>
           <section className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,.4fr)]" aria-labelledby="titulo-compra">
-            <div className="rounded-2xl border border-white/10 bg-[#171320] p-5">
+            <div className="rounded-2xl border border-border bg-card p-5">
               <h2 id="titulo-compra" className="mb-4 font-display text-xl font-semibold">Datos de la compra</h2>
               <dl className="grid gap-4 lg:grid-cols-3">
                 {[
@@ -43,7 +43,7 @@ export default function DetalleCompraPage({ params }) {
                 ))}
               </dl>
             </div>
-            <dl className="grid content-center gap-1 rounded-2xl border border-primary/20 bg-[#1c1528] p-5">
+            <dl className="grid content-center gap-1 rounded-2xl border border-border bg-muted p-5">
               <dt className="text-sm text-muted-foreground">Total registrado</dt>
               <dd className="break-words font-display text-3xl font-semibold tabular-nums">{formatearSoles(datos.total)}</dd>
             </dl>

@@ -72,7 +72,7 @@ export function FormularioProducto({ producto, editarPrecios, onGuardar, onCance
   return (
     <form onSubmit={enviar} noValidate className="grid items-start gap-4 xl:grid-cols-[1fr_18rem]">
       <div className="grid min-w-0 gap-4">
-        <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-white/10 bg-[#171320] p-5 sm:grid-cols-2">
+        <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2">
           <legend className="px-2 font-display text-lg font-semibold">Identificación</legend>
           <CampoInventario etiqueta="Nombre" maxLength={150} required {...campo('nombre')} />
           <CampoInventario etiqueta="SKU" maxLength={30} ayuda="Usa letras, números y guiones." required {...campo('sku')} />
@@ -81,7 +81,7 @@ export function FormularioProducto({ producto, editarPrecios, onGuardar, onCance
             {categorias.datos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </CampoInventario>
         </fieldset>
-        <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-white/10 bg-[#171320] p-5 sm:grid-cols-2">
+        <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2">
           <legend className="px-2 font-display text-lg font-semibold">{editarPrecios ? 'Stock y precios' : 'Control de stock'}</legend>
           <div className="sm:col-span-2">
             <CampoInventario etiqueta="Stock mínimo" ayuda="La alerta aparece al llegar a este mínimo." type="number" min="0" step="1" required {...campo('stock_minimo')} />
@@ -97,7 +97,7 @@ export function FormularioProducto({ producto, editarPrecios, onGuardar, onCance
           </p>}
         </fieldset>
       </div>
-      <aside className="rounded-2xl border border-white/10 bg-[#1c1528] p-5 xl:sticky xl:top-20">
+      <aside className="rounded-2xl border border-border bg-muted p-5 xl:sticky xl:top-20">
         <p className="flex items-center gap-2 font-semibold"><Info className="size-4 text-accent-foreground" aria-hidden="true" /> Existencias</p>
         <p className="mt-2 text-sm text-muted-foreground">
           {producto ? 'El stock se actualiza con compras, ventas y ajustes.' : 'El producto empieza con cero unidades. Registra una compra o un ajuste para sumar stock.'}

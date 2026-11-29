@@ -8,7 +8,7 @@ import { Buscador } from '@/components/ui/buscador';
 import { Button } from '@/components/ui/button';
 import { CampoInventario } from '@/components/inventario/CampoInventario';
 import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
-import { AlertaStock } from '@/components/inventario/StockProducto';
+import { EstadoStock } from '@/components/inventario/StockProducto';
 import { TablaInventario } from '@/components/inventario/TablaInventario';
 import { cargarOpciones, useConsulta } from '@/components/inventario/useConsulta';
 import { useAuth } from '@/hooks/useAuth';
@@ -46,7 +46,7 @@ export default function ProductosPage() {
     { titulo: 'Stock', clase: 'md:text-right', mostrar: (p) => (
       <div className="flex flex-wrap items-center gap-2 md:justify-end">
         <span className="tabular-nums">{formatearNumero(p.stock)}</span>
-        <AlertaStock producto={p} />
+        <EstadoStock producto={p} />
       </div>
     ) },
     { titulo: 'Estado', mostrar: (p) => <Badge variant={p.activo ? 'secondary' : 'outline'}>{p.activo ? 'Activo' : 'Inactivo'}</Badge> },
@@ -63,7 +63,7 @@ export default function ProductosPage() {
         </Button>}
       </EncabezadoInventario>
 
-      <section aria-label="Filtros de productos" className="mb-4 grid gap-4 rounded-xl border border-white/10 bg-[#171320] p-4">
+      <section aria-label="Filtros de productos" className="mb-4 grid gap-4 rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-end gap-4">
           <div className="w-full sm:max-w-xs">
             <label htmlFor="buscar-producto" className="mb-2 block text-sm font-medium">Buscar</label>
