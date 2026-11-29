@@ -12,6 +12,7 @@ const categoriasRoutes = require('./categorias.routes');
 const proveedoresRoutes = require('./proveedores.routes');
 const comprasRoutes = require('./compras.routes');
 const inventarioRoutes = require('./inventario.routes');
+const pagosRoutes = require('./pagos.routes');
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.use('/categorias', categoriasRoutes);
 router.use('/proveedores', proveedoresRoutes);
 router.use('/compras', comprasRoutes);
 router.use('/inventario', inventarioRoutes);
+router.use('/pagos', pagosRoutes);
 
 module.exports = router;
