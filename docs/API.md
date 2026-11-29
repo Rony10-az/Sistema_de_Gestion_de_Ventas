@@ -309,7 +309,7 @@ registró. Cada elemento:
 ```json
 {
   "id": 12,
-  "serie_numero": "B001-00000012",
+  "serie_numero": "B001-000012",
   "tipo_comprobante": "boleta",
   "total": 118,
   "estado": "pagada",
@@ -321,3 +321,171 @@ registró. Cada elemento:
 
 Errores: 400 (datos o `id` inválidos), 401, 403 (el almacenero, o un vendedor al borrar),
 404 (cliente inexistente), 409 (documento repetido; al borrar, el cliente tiene ventas).
+
+---
+
+# Ventas
+
+| Método | Ruta | Admin | Vendedor | Almacenero |
+|---|---|:-:|:-:|:-:|
+| GET | `/ventas`, `/ventas/:id` | ✓ todas | ✓ solo las suyas | — |
+| POST | `/ventas` | ✓ | ✓ | — |
+| PATCH | `/ventas/:id/anular` | ✓ | — | — |
+
+Cada venta tiene esta forma (el listado no incluye `items`):
+
+```json
+{
+  "id": 12,
+  "serie_numero": "B001-000142",
+  "tipo_comprobante": "boleta",
+  "cliente_id": 1,
+  "cliente_nombre": "Ana Pérez",
+  "vendedor_id": 2,
+  "vendedor_nombre": "Luis Huamán",
+  "subtotal": 100.85,
+  "igv": 18.15,
+  "total": 119,
+  "estado": "pagada",
+  "metodo_pago": "efectivo",
+  "fecha": "2026-11-28T15:30:00.000Z",
+  "motivo_anulacion": null,
+  "anulada_por": null,
+  "anulada_en": null,
+  "items": [
+    {
+      "producto_id": 3,
+      "sku": "MON-001",
+      "nombre": "Monitor 24\"",
+      "cantidad": 1,
+      "precio_unitario": 33.81,
+      "subtotal": 33.81
+    }
+  ]
+}
+```
+
+- `tipo_comprobante`: `boleta` o `factura`. `estado`: `pagada` o `anulada`.
+  `metodo_pago`: `efectivo`, `tarjeta` o `yape`.
+- `serie_numero` es la serie y el correlativo de 6 dígitos: `B001-000142` para las
+  boletas y `F001-000001` para las facturas. Cada serie lleva su propia cuenta, sin
+  saltos.
+- `cliente_id` y `cliente_nombre` valen `null` en una boleta sin cliente.
+- `motivo_anulacion`, `anulada_por` (id del usuario) y `anulada_en` valen `null` mientras
+  la venta no esté anulada.
+
+**Cómo se calculan los montos.** El `precio_venta` del producto ya incluye IGV.
+`precio_unitario` y el `subtotal` de cada línea van **sin IGV**:
+`precio_unitario = precio_venta ÷ 1.18` (dos decimales) y
+`subtotal = cantidad × precio_unitario`. En la venta, `subtotal` es la suma de los
+subtotales de las líneas (operación gravada), `total = Σ cantidad × precio_venta` es lo
+que paga el cliente e `igv = total − subtotal`. Así `subtotal + igv = total` siempre. El
+servidor calcula todo con los precios de la base: el cliente no los envía.
+
+## Registrar una venta
+
+`POST /ventas` (201, devuelve la venta completa con sus `items`):
+
+```json
+{
+  "cliente_id": 1,
+  "tipo_comprobante": "boleta",
+  "metodo_pago": "tarjeta",
+  "referencia_pago": "4111111111111111",
+  "items": [{ "producto_id": 3, "cantidad": 2 }]
+}
+```
+
+| Campo | Regla |
+|---|---|
+| `cliente_id` | Opcional en una boleta (`null` o ausente). Obligatorio en una factura, y el cliente debe tener RUC. Si se envía, el cliente debe existir |
+| `tipo_comprobante` | Obligatorio: `boleta` o `factura` |
+| `metodo_pago` | Obligatorio: `efectivo`, `tarjeta` o `yape` |
+| `referencia_pago` | Obligatorio con `tarjeta` (solo dígitos, de 13 a 19). Con los otros métodos se ignora |
+| `items` | De 1 a 100 líneas, sin repetir producto |
+| `items[].producto_id` | Producto existente y activo |
+| `items[].cantidad` | Entero de 1 a 1 000 000 |
+
+- El pago se evalúa con la misma regla de `POST /pagos/simular`: si la tarjeta es
+  rechazada, no se guarda nada y la respuesta es 409.
+- De la tarjeta solo se guardan los últimos 4 dígitos; la API nunca devuelve el número.
+- La venta, sus líneas, el pago, el descuento de stock y el kardex (una salida por línea,
+  con referencia `venta:<serie_numero>`) se guardan en una sola transacción: si algo
+  falla, no queda nada.
+- Si una venta deja un producto en su stock mínimo, se avisa por correo al
+  administrador.
+
+Errores: 400 (datos inválidos; una factura sin cliente o con un cliente sin RUC), 401,
+403, 404 (cliente o producto inexistente), 409 (producto desactivado, stock insuficiente
+o pago rechazado). Los errores de validación llegan con `campos`; el resto, solo con
+`error`:
+
+```json
+{ "error": "Stock insuficiente para Monitor 24\"" }
+```
+
+## Historial y comprobante
+
+`GET /ventas?desde=&hasta=&estado=&buscar=&pagina=&limite=` responde
+`{ data, total, pagina, limite }`, de la venta más reciente a la más antigua.
+
+| Parámetro | Efecto |
+|---|---|
+| `desde`, `hasta` | Fechas `AAAA-MM-DD`, ambas incluidas, en hora de Lima |
+| `estado` | `pagada` o `anulada` |
+| `buscar` | Serie y número, o nombre o documento del cliente (hasta 60 caracteres) |
+
+Un valor mal escrito se ignora, como en los demás listados. El vendedor solo recibe sus
+ventas.
+
+`GET /ventas/:id` responde 200 con la venta y sus `items`. Errores: 400 (`id` inválido),
+401, 403, 404 (no existe, o es de otro vendedor).
+
+## Anular una venta
+
+`PATCH /ventas/:id/anular` (solo admin). El cuerpo es opcional:
+
+```json
+{ "motivo": "El cliente devolvió el producto" }
+```
+
+| Campo | Regla |
+|---|---|
+| `motivo` | Opcional, de 5 a 200 caracteres. Se guarda en `motivo_anulacion` |
+
+Responde 200 con la venta ya anulada. En una sola transacción:
+
+- La venta pasa a `anulada` y guarda `anulada_por` y `anulada_en`.
+- El pago pasa a `anulado`.
+- El stock de cada línea vuelve a subir, aunque el producto se haya desactivado, y el
+  kardex anota una `entrada` con referencia `venta:<serie_numero>` y motivo
+  `Anulación de venta`.
+
+Errores: 400 (datos o `id` inválidos), 401, 403, 404, 409 (la venta ya está anulada).
+
+---
+
+# Pagos
+
+`POST /pagos/simular` (admin y vendedor) dice si el pago se aprobaría. **No guarda nada**
+ni toca el stock:
+
+```json
+{ "metodo_pago": "tarjeta", "referencia_pago": "4000000000000002" }
+```
+
+| Campo | Regla |
+|---|---|
+| `metodo_pago` | Obligatorio: `efectivo`, `tarjeta` o `yape` |
+| `referencia_pago` | Obligatorio con `tarjeta` (solo dígitos, de 13 a 19). Con los otros métodos se ignora |
+
+Responde 200 con `{ "aprobado": true, "mensaje": "Pago aprobado" }` o con
+`{ "aprobado": false, "mensaje": "Tarjeta rechazada" }`. Un pago rechazado no es un
+error de la API.
+
+- Efectivo y Yape siempre se aprueban.
+- La tarjeta se rechaza solo con la referencia de prueba `4000000000000002`.
+
+`POST /ventas` aplica esta misma regla por su cuenta, así que simular antes es opcional.
+
+Errores: 400 (datos inválidos), 401, 403.
