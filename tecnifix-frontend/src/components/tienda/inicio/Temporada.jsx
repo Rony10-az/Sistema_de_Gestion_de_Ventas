@@ -34,7 +34,7 @@ export function Temporada() {
       ref={ref}
       id="temporada"
       data-seccion="Temporada"
-      className="relative isolate flex min-h-[34rem] items-center justify-center overflow-hidden bg-[radial-gradient(60%_70%_at_50%_40%,#4a2c0c,#14210f_55%,#050805)] px-4 py-24 text-center"
+      style={{ '--estimado': '470px' }} className="th-cerca relative isolate flex min-h-[34rem] items-center justify-center overflow-hidden bg-[radial-gradient(60%_70%_at_50%_40%,#4a2c0c,#14210f_55%,#050805)] px-4 py-24 text-center"
     >
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         {/* Ramas superiores */}
@@ -62,18 +62,26 @@ export function Temporada() {
 
       <Revelar className="flex max-w-3xl flex-col items-center gap-6">
         <h2 className="th-titulo th-titulo-xl">
-          24 días de ofertas
+          Cuenta regresiva
           <br />
-          hasta Navidad
+          para {cuenta?.nombre ?? 'Navidad'}
         </h2>
         <p className="max-w-[46ch] text-lg leading-relaxed text-white/85">
-          Cada día un producto del catálogo con precio especial, más consejos para cuidar los equipos que regales.
+          Ofertas de temporada en el catálogo y consejos para cuidar los equipos que regales.
         </p>
-        <div aria-live="off">
-          <p className="min-h-[1.2em] font-display text-[clamp(2.4rem,5vw,3.8rem)] font-light tabular-nums leading-none text-[#ffe9ae]">
-            {cuenta ? `${cuenta.dias} ${cuenta.dias === 1 ? 'día' : 'días'} · ${dos(cuenta.horas)}:${dos(cuenta.minutos)}:${dos(cuenta.segundos)}` : ' '}
-          </p>
-          <p className="mt-2 text-sm text-white/70">{cuenta ? cuenta.texto.replace(' en', '') : ''} (campaña de ejemplo)</p>
+        <div role="timer" aria-live="off" className="flex min-h-[6rem] justify-center gap-3 sm:gap-5">
+          {cuenta &&
+            [
+              ['dias', cuenta.dias, cuenta.dias === 1 ? 'día' : 'días'],
+              ['horas', cuenta.horas, 'horas'],
+              ['minutos', cuenta.minutos, 'minutos'],
+              ['segundos', cuenta.segundos, 'segundos'],
+            ].map(([clave, valor, unidad]) => (
+              <p key={clave} className="th-caja w-[4.8rem] !rounded-2xl py-3 sm:w-28">
+                <span className="block font-display text-[clamp(2rem,4.4vw,3.4rem)] font-light tabular-nums leading-none text-[#ffe9ae]">{dos(valor)}</span>
+                <span className="mt-1.5 block font-mono text-[0.58rem] uppercase tracking-[0.18em] text-white/70">{unidad}</span>
+              </p>
+            ))}
         </div>
         <Link href="/catalogo" className="th-boton">
           Ver las ofertas <ArrowRight className="th-flecha size-4" aria-hidden="true" />

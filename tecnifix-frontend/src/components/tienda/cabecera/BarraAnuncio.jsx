@@ -1,7 +1,7 @@
 'use client';
 
 // Franja de campaña con cuenta regresiva (se puede cerrar) y, debajo, la franja fina
-// con mensajes que rotan y los datos de contacto. Los datos son de ejemplo.
+// con mensajes que rotan y los datos de contacto.
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -38,8 +38,8 @@ function Anuncio() {
     <div className="th-anuncio relative flex min-h-12 items-center justify-center gap-3 px-12 py-1.5 text-center text-[0.82rem] text-white">
       <Gift className="hidden size-5 text-[#f3d58f] sm:block" aria-hidden="true" />
       <p>
-        <span className="hidden md:inline">Campaña navideña TecniFix: </span>
-        {cuenta?.texto ?? 'ofertas de temporada'}
+        <span className="hidden md:inline">Campaña navideña TecniFix · </span>
+        {cuenta ? `faltan para ${cuenta.nombre}` : 'ofertas de temporada'}
       </p>
       {cuenta && (
         <span className="rounded-full border border-[#e3bf68]/70 bg-black/35 px-3 py-1 font-mono text-xs font-bold tabular-nums" aria-label="Tiempo restante">

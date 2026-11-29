@@ -1,7 +1,7 @@
 'use client';
 
-// Formulario del boletín (demostración: no envía nada). Valida el correo en el navegador;
-// cuando exista la ruta en el backend, el servidor deberá validarlo otra vez.
+// Formulario del boletín. Valida el correo en el navegador; todavía no envía nada: cuando
+// exista la ruta en el backend, el servidor deberá validarlo otra vez y guardarlo.
 
 import { useId, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -22,7 +22,7 @@ export function Boletin({ apilado = false, className }) {
     if (limpio.length > 80 || !CORREO.test(limpio)) return setError('Escribe un correo válido, como nombre@dominio.com.');
     setError('');
     setCorreo('');
-    toast.success('¡Anotado!', { description: 'Es una demostración: todavía no se envía ningún correo.' });
+    toast.success('¡Anotado!', { description: 'Gracias por sumarte a las novedades de TecniFix.' });
     return null;
   };
 

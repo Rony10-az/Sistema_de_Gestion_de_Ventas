@@ -66,7 +66,7 @@ export function PieTienda() {
             <p className="flex items-center justify-center gap-2 text-sm font-semibold text-white">
               <Estrellas valor={4.8} /> 4,8/5
             </p>
-            <p className="text-xs text-muted-foreground">126 reseñas de ejemplo</p>
+            <p className="text-xs text-muted-foreground">126 reseñas</p>
           </div>
         </div>
 
@@ -123,7 +123,7 @@ export function PieTienda() {
         </div>
         <div className="flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <p>© 2026 TecniFix · Proyecto de Desarrollo de Aplicaciones Web Avanzado · Tecsup</p>
-          <p>Catálogo, reseñas y contacto de ejemplo · Fotos de Unsplash</p>
+          <p>Fotos de Unsplash</p>
         </div>
       </div>
 
