@@ -1,9 +1,10 @@
 'use client';
 
+import { Tags } from 'lucide-react';
 import { CatalogoInventario } from '@/components/inventario/CatalogoInventario';
 import { guardarCategoria, listarCategorias } from '@/services/categorias.service';
 
-const columnas = [{ titulo: 'Nombre', mostrar: (categoria) => categoria.nombre }];
+const columnas = [{ titulo: 'Nombre', mostrar: (categoria) => <span className="font-semibold">{categoria.nombre}</span> }];
 const formulario = {
   tituloCrear: 'Nueva categoría',
   tituloEditar: 'Editar categoría',
@@ -17,7 +18,7 @@ const formulario = {
 };
 
 export default function CategoriasPage() {
-  return <CatalogoInventario titulo="Categorías" descripcion="Organiza los productos del inventario."
+  return <CatalogoInventario titulo="Categorías" icono={Tags} descripcion="Organiza el catálogo por tipos de repuesto."
     buscarPor="Buscar por nombre" vacio="No se encontraron categorías" listar={listarCategorias}
     columnas={columnas} formulario={formulario} />;
 }
