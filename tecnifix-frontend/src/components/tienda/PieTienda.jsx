@@ -1,81 +1,151 @@
-// Pie de la tienda: lema grande, columnas de enlaces, medios de pago y acceso del personal.
+// Pie de la tienda: franja de garantías con la valoración, columnas de enlaces, boletín,
+// medios de pago y una cinta con los precios del catálogo.
 
 import Link from 'next/link';
-import { CATEGORIAS } from '../../mocks/tienda.mock';
+import { Camera, MessageCircle, Music2, Play } from 'lucide-react';
+import { formatearSoles } from '../../lib/formato';
+import { CATEGORIAS, CONTACTO, PRODUCTOS } from '../../mocks/tienda.mock';
+import { Boletin } from './Boletin';
 import { Logo } from './Cabecera';
-import { Revelar } from './Revelar';
+import { Estrellas } from './Estrellas';
+
+const GARANTIAS = [
+  ['Stock real', 'El mismo inventario que la caja'],
+  ['Garantía por escrito', 'Seis meses por defecto de fábrica'],
+  ['Recojo el mismo día', 'Sin costo en tienda'],
+  ['Atención en persona', 'Te ayudamos a elegir'],
+];
 
 const COLUMNAS = [
-  {
-    titulo: 'Categorías',
-    enlaces: CATEGORIAS.map((c) => ({ texto: c.nombre, href: `/catalogo?categoria=${c.slug}` })),
-  },
+  { titulo: 'Tienda', enlaces: CATEGORIAS.map((c) => ({ texto: c.nombre, href: `/catalogo?categoria=${c.slug}` })) },
   {
     titulo: 'Ayuda',
     enlaces: [
       { texto: 'Asistente de compra', href: '/#asistente' },
       { texto: 'Compra con respaldo', href: '/#respaldo' },
+      { texto: 'Guías', href: '/#guias' },
       { texto: 'Preguntas frecuentes', href: '/#preguntas' },
-      { texto: 'Todo el catálogo', href: '/catalogo' },
+      { texto: 'Opiniones', href: '/#opiniones' },
     ],
   },
   {
-    titulo: 'Personal',
+    titulo: 'TecniFix',
     enlaces: [
+      { texto: 'Quién te atiende', href: '/#responsable' },
+      { texto: 'Marca propia', href: '/#propios' },
+      { texto: 'Reciclaje', href: '/#apoyo' },
       { texto: 'Acceso del personal', href: '/login' },
-      { texto: 'Panel de ventas', href: '/dashboard' },
     ],
   },
 ];
 
-const PAGOS = ['Efectivo', 'Yape', 'Tarjeta'];
+const PAGOS = ['Efectivo', 'Yape', 'Tarjeta', 'Boleta', 'Factura'];
+const REDES = [
+  ['Instagram', Camera],
+  ['TikTok', Music2],
+  ['YouTube', Play],
+  ['WhatsApp', MessageCircle],
+];
 
 export function PieTienda() {
+  const precios = PRODUCTOS.slice(0, 12);
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-white/[0.06] bg-[rgb(4_3_6)]">
-      <div className="pointer-events-none absolute -top-40 left-1/2 size-[44rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
-      <div className="relative mx-auto max-w-[1400px] px-4 pb-10 pt-20 md:px-8">
-        <Revelar>
-          <p className="font-display text-[clamp(2.4rem,7vw,6rem)] font-bold uppercase leading-[0.95] tracking-tight text-white">
-            Tu equipo.
-            <br />
-            <span className="texto-marca">En buenas manos.</span>
-          </p>
-        </Revelar>
+    <footer className="th-rejilla relative overflow-hidden border-t border-white/[0.06] bg-[#050409] pt-10">
+      <div className="th-ancho">
+        <div className="grid gap-5 border-b border-white/[0.08] pb-8 sm:grid-cols-2 lg:grid-cols-[repeat(4,1fr)_auto]">
+          {GARANTIAS.map(([titulo, detalle]) => (
+            <p key={titulo} className="flex gap-3">
+              <span className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-[#d9b46a]" aria-hidden="true" />
+              <span>
+                <span className="block text-sm font-semibold text-white">{titulo}</span>
+                <span className="block text-xs text-muted-foreground">{detalle}</span>
+              </span>
+            </p>
+          ))}
+          <div className="th-caja !rounded-xl px-4 py-3 text-center">
+            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-white">
+              <Estrellas valor={4.8} /> 4,8/5
+            </p>
+            <p className="text-xs text-muted-foreground">126 reseñas de ejemplo</p>
+          </div>
+        </div>
 
-        <div className="mt-16 grid gap-12 border-t border-white/[0.06] pt-12 md:grid-cols-[1.3fr_repeat(3,1fr)]">
-          <Revelar className="flex flex-col gap-4">
+        <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.5fr]">
+          <div className="flex flex-col gap-4">
             <Logo />
+            <p className="max-w-[30ch] font-display text-lg leading-snug text-white">Tu equipo. Tu repuesto. Hoy mismo.</p>
             <p className="max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
               Repuestos y accesorios tecnológicos con stock real, comprobante electrónico y asesoría para elegir bien.
             </p>
-            <ul className="flex flex-wrap gap-2" aria-label="Medios de pago">
-              {PAGOS.map((p) => (
-                <li key={p} className="rounded-full border border-white/10 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-white/70">
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </Revelar>
-          {COLUMNAS.map((col, i) => (
-            <Revelar key={col.titulo} retraso={i + 1}>
-              <p className="etiqueta text-[0.64rem]">{col.titulo}</p>
+            <p className="text-sm text-white/85">
+              {CONTACTO.telefono}
+              <br />
+              {CONTACTO.correo}
+            </p>
+          </div>
+          {COLUMNAS.map((col) => (
+            <nav key={col.titulo} aria-label={col.titulo}>
+              <p className="font-mono text-[0.62rem] uppercase tracking-[0.22em] text-[#d9b46a]">{col.titulo}</p>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {col.enlaces.map((e) => (
                   <li key={e.href}>
-                    <Link href={e.href} className="text-sm text-white/75 transition-colors hover:text-white">
+                    <Link href={e.href} className="inline-block text-sm text-white/75 transition-all hover:translate-x-1 hover:text-white">
                       {e.texto}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </Revelar>
+            </nav>
           ))}
+          <div className="th-caja th-esquinas flex flex-col gap-3 self-start p-6">
+            <p className="font-display text-xl font-semibold uppercase leading-tight text-white">Saber cuida. Tu equipo lo nota.</p>
+            <p className="text-sm text-muted-foreground">Consejos y novedades en tu correo.</p>
+            <Boletin apilado />
+            <ul className="mt-1 flex gap-2" aria-label="Redes (próximamente)">
+              {REDES.map(([nombre, Icono]) => (
+                <li key={nombre} title={`${nombre}: próximamente`} className="grid size-9 place-items-center rounded-full border border-[#d9b46a]/45 text-[#d9b46a]">
+                  <Icono className="size-4" aria-hidden="true" />
+                  <span className="sr-only">{nombre}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-white/[0.06] pt-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/[0.08] py-5 text-sm text-white/75">
+          <span className="font-mono text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">Aceptamos</span>
+          {PAGOS.map((p) => (
+            <span key={p}>{p}</span>
+          ))}
+        </div>
+        <div className="relative h-px bg-gradient-to-r from-[#d9b46a]/60 via-primary/40 to-[#d9b46a]/60" aria-hidden="true">
+          <span className="absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-[#d9b46a] bg-[#050409]" />
+        </div>
+        <div className="flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <p>© 2026 TecniFix · Proyecto de Desarrollo de Aplicaciones Web Avanzado · Tecsup</p>
-          <p>Catálogo con datos de prueba · Fotos de Unsplash</p>
+          <p>Catálogo, reseñas y contacto de ejemplo · Fotos de Unsplash</p>
+        </div>
+      </div>
+
+      <div className="flex items-stretch border-t border-white/[0.08] bg-black/60 pb-20 lg:pb-16">
+        <p className="hidden shrink-0 items-center border-r border-white/[0.08] px-5 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground sm:flex">
+          Precios de hoy
+        </p>
+        <div className="carril flex flex-1 overflow-hidden">
+          <div className="cinta" style={{ animationDuration: '60s' }}>
+            {[0, 1].map((copia) => (
+              <ul key={copia} className="flex shrink-0 gap-10 px-5" aria-hidden={copia === 1 || undefined}>
+                {precios.map((p) => (
+                  <li key={p.id} className="flex h-12 items-center gap-2.5 whitespace-nowrap text-xs">
+                    <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                    <span className="text-white/85">{p.nombre}</span>
+                    <span className="font-mono text-white">{formatearSoles(p.precio_venta)}</span>
+                    {p.precio_anterior && <span className="font-mono text-success">▼ {Math.round((1 - p.precio_venta / p.precio_anterior) * 100)} %</span>}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

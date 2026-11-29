@@ -82,12 +82,9 @@ export function CarritoLateral() {
               <ShoppingBag className="size-7 text-accent-foreground" aria-hidden="true" />
             </span>
             <p className="font-display text-xl text-white">Tu carrito está vacío</p>
-            <Link
-              href="/catalogo"
-              onClick={() => setAbierto(false)}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-6 font-display text-xs font-semibold uppercase tracking-[0.12em] text-white hover:border-primary/60"
-            >
-              Ir al catálogo <ArrowRight className="size-4" aria-hidden="true" />
+            <p className="max-w-[28ch] text-sm text-muted-foreground">Mira lo que hay en tienda y arma tu pedido.</p>
+            <Link href="/catalogo" onClick={() => setAbierto(false)} className="th-boton th-boton-chico">
+              Volver a la tienda <ArrowRight className="th-flecha size-4" aria-hidden="true" />
             </Link>
           </div>
         ) : (
@@ -143,16 +140,14 @@ export function CarritoLateral() {
                   <dd>{formatearSoles(total)}</dd>
                 </div>
               </dl>
-              <button
-                type="button"
-                onClick={reservar}
-                disabled={enviando}
-                className="degradado-marca mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full font-display text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-brillo transition-all hover:-translate-y-px hover:shadow-brillo-fuerte disabled:opacity-70"
-              >
+              <button type="button" onClick={reservar} disabled={enviando} className="th-boton mt-5 !h-12 w-full">
                 {enviando && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
                 {enviando ? 'Reservando…' : 'Reservar pedido'}
               </button>
               <p className="mt-3 text-center text-xs text-muted-foreground">Pagas en tienda con efectivo, Yape o tarjeta.</p>
+              <Link href="/catalogo" onClick={() => setAbierto(false)} className="mt-3 block text-center text-sm font-semibold text-white underline-offset-4 hover:underline">
+                Seguir comprando
+              </Link>
             </div>
           </>
         )}

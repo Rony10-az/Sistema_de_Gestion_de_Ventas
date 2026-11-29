@@ -1,105 +1,150 @@
 'use client';
 
-// Buscador de la tienda (se abre con la lupa de la cabecera). Filtra mientras se escribe
-// por nombre, marca o categoría y lleva a la ficha del producto.
+// Buscador en forma de paleta (Ctrl+K): accesos rápidos y, al escribir, resultados por
+// grupo. Se maneja con el teclado: flechas para moverse, Enter para abrir y Esc para salir.
 
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, BookOpen, Compass, Grid2x2, MessageSquare, Search, ShieldCheck, Wrench } from 'lucide-react';
 import { formatearSoles } from '../../lib/formato';
+import { cn } from '../../lib/utils';
 import { CATEGORIAS, PRODUCTOS, categoriaPorId } from '../../mocks/tienda.mock';
 
-const normalizar = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const RAPIDOS = [
+  { icono: Compass, texto: 'Encontrar mi repuesto', detalle: 'Tres preguntas y una recomendación', href: '/#asistente' },
+  { icono: Grid2x2, texto: 'Todo el catálogo', detalle: 'Con filtros por categoría y precio', href: '/catalogo' },
+  { icono: Wrench, texto: 'Marca propia', detalle: 'Kits armados en el taller', href: '/#propios' },
+  { icono: ShieldCheck, texto: 'Compra con respaldo', detalle: 'Garantía y comprobante', href: '/#respaldo' },
+  { icono: BookOpen, texto: 'Guías', detalle: 'Aprende antes de comprar', href: '/#guias' },
+  { icono: MessageSquare, texto: 'Preguntas frecuentes', detalle: 'Lo que más consultan', href: '/#preguntas' },
+];
+
+function buscar(texto) {
+  const q = normalizar(texto.trim());
+  if (!q) return [{ grupo: 'Acceso rápido', items: RAPIDOS }];
+  const productos = PRODUCTOS.filter((x) => normalizar(`${x.nombre} ${x.marca} ${categoriaPorId(x.categoria_id)?.nombre}`).includes(q))
+    .slice(0, 6)
+    .map((x) => ({ producto: x, texto: x.nombre, detalle: `${x.marca} · ${formatearSoles(x.precio_venta)}`, href: `/catalogo/${x.slug}` }));
+  const categorias = CATEGORIAS.filter((c) => normalizar(`${c.nombre} ${c.resumen}`).includes(q)).map((c) => ({
+    icono: Grid2x2, texto: c.nombre, detalle: 'Categoría', href: `/catalogo?categoria=${c.slug}`,
+  }));
+  const paginas = RAPIDOS.filter((r) => normalizar(`${r.texto} ${r.detalle}`).includes(q));
+  return [
+    { grupo: 'Productos', items: productos },
+    { grupo: 'Categorías', items: categorias },
+    { grupo: 'Páginas y ayuda', items: paginas },
+  ].filter((g) => g.items.length);
+}
 
 export function BuscadorTienda({ abierto, alCambiar }) {
   const [texto, setTexto] = useState('');
+  const [elegido, setElegido] = useState(0);
+  const grupos = useMemo(() => buscar(texto), [texto]);
+  const total = grupos.reduce((n, g) => n + g.items.length, 0);
 
-  const resultados = useMemo(() => {
-    const q = normalizar(texto.trim());
-    if (!q) return PRODUCTOS.filter((x) => x.etiqueta).slice(0, 5);
-    return PRODUCTOS.filter((x) =>
-      normalizar(`${x.nombre} ${x.marca} ${categoriaPorId(x.categoria_id)?.nombre}`).includes(q),
-    ).slice(0, 7);
-  }, [texto]);
+  useEffect(() => setElegido(0), [texto]);
+  useEffect(() => {
+    document.getElementById(`resultado-${elegido}`)?.scrollIntoView({ block: 'nearest' });
+  }, [elegido]);
 
   const cerrar = () => {
     alCambiar(false);
     setTexto('');
   };
 
-  return (
-    <Dialog open={abierto} onOpenChange={(v) => (v ? alCambiar(true) : cerrar())}>
-      <DialogContent className="top-[12%] max-w-2xl translate-y-0 gap-0 overflow-hidden rounded-3xl border-white/10 bg-[hsl(270_20%_5%/0.97)] p-0 data-[state=open]:slide-in-from-top-4">
-        <DialogTitle className="sr-only">Buscar productos</DialogTitle>
-        <DialogDescription className="sr-only">Escribe el nombre, la marca o la categoría del producto.</DialogDescription>
-        <div className="flex items-center gap-3 border-b border-white/[0.08] px-5">
-          <Search className="size-5 text-accent-foreground" aria-hidden="true" />
-          <input
-            autoFocus
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Busca un cargador, un SSD, una pantalla…"
-            aria-label="Buscar productos"
-            maxLength={60}
-            className="h-16 flex-1 bg-transparent text-base text-white outline-none placeholder:text-muted-foreground"
-          />
-        </div>
+  const alTeclear = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (total) setElegido((i) => (i + (e.key === 'ArrowDown' ? 1 : total - 1)) % total);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById(`resultado-${elegido}`)?.click();
+    }
+  };
 
-        <div className="max-h-[60vh] overflow-y-auto p-3">
-          <p className="etiqueta px-3 pb-2 pt-2 text-[0.62rem]">{texto.trim() ? `${resultados.length} resultados` : 'Destacados'}</p>
-          {resultados.length === 0 ? (
-            <div className="px-3 py-8 text-center">
-              <p className="font-display text-lg text-white">No encontramos &quot;{texto.trim()}&quot;</p>
-              <p className="mt-1 text-sm text-muted-foreground">Prueba con una categoría:</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {CATEGORIAS.map((c) => (
-                  <Link
-                    key={c.id}
-                    href={`/catalogo?categoria=${c.slug}`}
-                    onClick={cerrar}
-                    className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-white/85 hover:border-primary/50 hover:text-white"
-                  >
-                    {c.nombre}
-                  </Link>
-                ))}
+  let indice = -1;
+
+  return (
+    <DialogPrimitive.Root open={abierto} onOpenChange={(v) => (v ? alCambiar(true) : cerrar())}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-md data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Content className="th-panel fixed inset-x-3 top-[11vh] z-[71] mx-auto flex max-h-[76vh] max-w-[40rem] flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#08070d] shadow-[0_40px_100px_-30px_rgb(0_0_0/0.95),0_0_60px_-30px_hsl(var(--brillo))]">
+          <DialogPrimitive.Title className="sr-only">Buscar en la tienda</DialogPrimitive.Title>
+          <DialogPrimitive.Description className="sr-only">Escribe un producto, una categoría o una pregunta.</DialogPrimitive.Description>
+
+          <div className="flex items-center gap-3 border-b border-white/[0.08] px-5">
+            <Search className="size-5 text-accent-foreground" aria-hidden="true" />
+            <input
+              autoFocus
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={alTeclear}
+              placeholder="Producto, tema o pregunta…"
+              aria-label="Buscar en la tienda"
+              aria-controls="resultados-buscador"
+              maxLength={60}
+              className="h-16 min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-muted-foreground"
+            />
+            <DialogPrimitive.Close className="th-tecla" aria-label="Cerrar buscador">
+              Esc
+            </DialogPrimitive.Close>
+          </div>
+
+          <div id="resultados-buscador" className="flex-1 overflow-y-auto p-3">
+            {texto.trim() && <p className="px-3 pb-1 text-xs text-muted-foreground">{total} {total === 1 ? 'resultado' : 'resultados'}</p>}
+            {total === 0 && (
+              <p className="px-3 py-10 text-center text-white">
+                No encontramos &quot;{texto.trim()}&quot;.
+                <span className="mt-1 block text-sm text-muted-foreground">Prueba con &quot;cargador&quot;, &quot;SSD&quot; o &quot;pantalla&quot;.</span>
+              </p>
+            )}
+            {grupos.map((g) => (
+              <div key={g.grupo}>
+                <p className="px-3 pb-1.5 pt-3 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-[#d9b46a]">{g.grupo}</p>
+                <ul>
+                  {g.items.map(({ icono: Icono, producto, texto: nombre, detalle, href }) => {
+                    indice += 1;
+                    const i = indice;
+                    return (
+                      <li key={`${g.grupo}-${href}-${nombre}`} className="th-cascada" style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}>
+                        <Link
+                          id={`resultado-${i}`}
+                          href={href}
+                          onClick={cerrar}
+                          onPointerMove={() => setElegido(i)}
+                          className={cn(
+                            'flex items-center gap-3.5 rounded-2xl border px-3 py-2.5 transition-colors',
+                            i === elegido ? 'border-primary/50 bg-primary/10' : 'border-transparent',
+                          )}
+                        >
+                          <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/[0.08] bg-black">
+                            {producto ? <Image src={producto.imagenes[0]} alt="" fill sizes="44px" className="object-cover" /> : <Icono className="size-4 text-accent-foreground" aria-hidden="true" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-white">{nombre}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{detalle}</span>
+                          </span>
+                          <ArrowRight className={cn('size-4 text-accent-foreground transition-opacity', i === elegido ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            </div>
-          ) : (
-            <ul className="flex flex-col">
-              {resultados.map((x) => (
-                <li key={x.id}>
-                  <Link
-                    href={`/catalogo/${x.slug}`}
-                    onClick={cerrar}
-                    className="group flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/[0.05] focus-visible:bg-white/[0.05] focus-visible:outline-none"
-                  >
-                    <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-black">
-                      <Image src={x.imagenes[0]} alt="" fill sizes="56px" className="object-cover" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-white">{x.nombre}</span>
-                      <span className="block font-mono text-[0.66rem] uppercase tracking-[0.12em] text-muted-foreground">
-                        {x.marca} · {categoriaPorId(x.categoria_id)?.nombre}
-                      </span>
-                    </span>
-                    <span className="font-display font-semibold text-white">{formatearSoles(x.precio_venta)}</span>
-                    <ArrowRight className="size-4 text-accent-foreground opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <Link
-          href={`/catalogo${texto.trim() ? `?q=${encodeURIComponent(texto.trim())}` : ''}`}
-          onClick={cerrar}
-          className="flex items-center justify-between border-t border-white/[0.08] px-6 py-4 text-sm font-semibold text-white hover:bg-white/[0.03]"
-        >
-          Ver todo el catálogo <ArrowRight className="size-4 text-accent-foreground" aria-hidden="true" />
-        </Link>
-      </DialogContent>
-    </Dialog>
+            ))}
+          </div>
+
+          <p className="hidden items-center gap-4 border-t border-white/[0.08] px-5 py-3 text-xs text-muted-foreground sm:flex">
+            <span><kbd className="th-tecla">↑</kbd> <kbd className="th-tecla">↓</kbd> elegir</span>
+            <span><kbd className="th-tecla">Enter</kbd> abrir</span>
+            <span><kbd className="th-tecla">Esc</kbd> cerrar</span>
+          </p>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
