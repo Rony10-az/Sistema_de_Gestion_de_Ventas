@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Boxes, Eye, EyeOff, FlaskConical, LoaderCircle, Wrench } from 'lucide-react';
-import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { CampoFormulario } from '@/components/ui/campo-formulario';
@@ -70,8 +69,7 @@ function FormularioLogin() {
 
     setEnviando(true);
     try {
-      const u = await login(valores.email.trim(), valores.password);
-      toast.success(`Bienvenido, ${u.nombre}`);
+      await login(valores.email.trim(), valores.password);
       router.replace(destino);
     } catch (error) {
       if (error.campos) setErrores(error.campos);
@@ -146,7 +144,7 @@ export default function LoginPage() {
   return (
     <main className={estilos.pagina}>
       <aside className={estilos.imagen}>
-        <Image src="/imagenes/haro/mesa-reparacion.jpg" alt="" fill priority unoptimized sizes="(min-width: 851px) 50vw, 0px" />
+        <Image src="/imagenes/haro/mesa-reparacion.jpg" alt="" fill unoptimized sizes="(min-width: 851px) 50vw, 0px" />
         <div className={estilos.imagenTexto}>
           <Boxes className="mb-4 size-7 text-accent-foreground" aria-hidden="true" />
           <p className="font-display text-4xl font-semibold leading-tight tracking-tight text-white xl:text-5xl">Ventas e inventario en un solo panel.</p>
