@@ -1,15 +1,14 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { CampoInventario } from '@/components/inventario/CampoInventario';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { cargarOpciones, useConsulta } from '@/components/inventario/useConsulta';
 import { enteroValido, importeValido } from '@/components/inventario/validacion';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
 import { formatearSoles } from '@/lib/formato';
 import { crearCompra } from '@/services/compras.service';
@@ -57,6 +56,7 @@ export default function NuevaCompraPage() {
 
   async function enviar(e) {
     e.preventDefault();
+    if (guardando) return;
     const locales = {};
     const vistos = new Set();
     if (!proveedorId) locales.proveedor_id = 'Selecciona un proveedor.';
@@ -92,20 +92,17 @@ export default function NuevaCompraPage() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Nueva compra" descripcion="Registra los productos recibidos para actualizar el stock.">
-        <Button asChild variant="outline"><Link href="/compras">Volver a compras</Link></Button>
-      </EncabezadoPagina>
+      <EncabezadoInventario titulo="Nueva compra" icono={ShoppingBag} volver={{ href: '/compras', texto: 'Volver a compras' }}
+        descripcion="Registra los productos recibidos para actualizar el stock." />
       {opciones.cargando && <TablaCargando filas={3} columnas={3} />}
       {opciones.error && <EstadoError mensaje={opciones.error.message} onReintentar={opciones.recargar} />}
       {opciones.datos && (!opciones.datos.proveedores.length || !opciones.datos.productos.length
         ? <EstadoVacio titulo="Faltan datos para registrar una compra"
             descripcion="Registra al menos un proveedor y un producto activo." />
         : (
-          <Card>
-            <CardContent className="pt-6">
-              <form onSubmit={enviar} noValidate className="space-y-6">
+              <form onSubmit={enviar} noValidate className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]">
                 <fieldset disabled={guardando} className="space-y-5">
-                  <div className="max-w-md">
+                  <div className="rounded-2xl border border-white/10 bg-[#171320] p-5">
                     <CampoInventario id="compra-proveedor" etiqueta="Proveedor" value={proveedorId} error={errores.proveedor_id} required
                       onChange={(e) => setProveedorId(e.target.value)}>
                       <option value="">Selecciona un proveedor</option>
@@ -113,8 +110,9 @@ export default function NuevaCompraPage() {
                     </CampoInventario>
                   </div>
                   {lineas.map((linea, indice) => (
-                    <fieldset key={linea.clave} className="grid gap-4 rounded-lg border border-border p-4 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_auto]">
-                      <legend className="px-1 text-sm font-semibold">Producto {indice + 1}</legend>
+                    <fieldset key={linea.clave} className="grid min-w-0 gap-4 rounded-xl border border-white/10 bg-[#171320] p-4 sm:grid-cols-2">
+                      <legend className="px-2 text-sm font-semibold">Producto {indice + 1}</legend>
+                      <div className="min-w-0 sm:col-span-2">
                       <CampoInventario id={`producto-${linea.clave}`} etiqueta="Producto" value={linea.producto_id} required
                         error={errores[`items.${indice}.producto_id`]} onChange={(e) => cambiarLinea(linea.clave, 'producto_id', e.target.value)}>
                         <option value="">Selecciona un producto</option>
@@ -125,29 +123,38 @@ export default function NuevaCompraPage() {
                           </option>
                         ))}
                       </CampoInventario>
+                      </div>
                       <CampoInventario id={`cantidad-${linea.clave}`} etiqueta="Cantidad" type="number" min="1" step="1" required
                         value={linea.cantidad} error={errores[`items.${indice}.cantidad`]} onChange={(e) => cambiarLinea(linea.clave, 'cantidad', e.target.value)} />
                       <CampoInventario id={`costo-${linea.clave}`} etiqueta="Costo unitario (S/)" type="number" min="0.01" step="0.01" required
                         value={linea.costo_unitario} error={errores[`items.${indice}.costo_unitario`]}
                         onChange={(e) => cambiarLinea(linea.clave, 'costo_unitario', e.target.value)} />
-                      <div className="flex flex-wrap items-center gap-2 self-end">
-                        <span className="text-sm tabular-nums">Subtotal {formatearSoles(subtotalCentimos(linea) / 100)}</span>
-                        {lineas.length > 1 && <Button type="button" size="sm" variant="outline"
-                          aria-label={`Quitar producto ${indice + 1}`} onClick={() => quitarLinea(linea.clave)}>Quitar</Button>}
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 sm:col-span-2">
+                        <span className="text-sm text-muted-foreground">
+                          Subtotal <strong className="ml-1 tabular-nums text-foreground">{formatearSoles(subtotalCentimos(linea) / 100)}</strong>
+                        </span>
+                        {lineas.length > 1 && <Button type="button" size="sm" variant="ghost" className="rounded-lg text-rose-200"
+                          aria-label={`Quitar producto ${indice + 1}`} onClick={() => quitarLinea(linea.clave)}>
+                          <Trash2 aria-hidden="true" /> Quitar
+                        </Button>}
                       </div>
                     </fieldset>
                   ))}
-                  <Button type="button" variant="outline" onClick={agregarLinea}
-                    disabled={lineas.length >= Math.min(100, opciones.datos.productos.length)}>Agregar producto</Button>
+                  <Button type="button" variant="outline" className="rounded-lg" onClick={agregarLinea}
+                    disabled={lineas.length >= Math.min(100, opciones.datos.productos.length)}><Plus aria-hidden="true" /> Agregar producto</Button>
                   {errores.items && <p className="text-sm text-destructive" role="alert">{errores.items}</p>}
                 </fieldset>
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
-                  <p aria-live="polite" className="font-display text-lg font-semibold">Total {formatearSoles(total)}</p>
-                  <Button type="submit" disabled={guardando}>{guardando ? 'Registrando…' : 'Registrar compra'}</Button>
-                </div>
+                <aside className="rounded-2xl border border-white/10 bg-[#1c1528] p-5 xl:sticky xl:top-20">
+                  <h2 className="font-display text-lg font-semibold">Resumen de compra</h2>
+                  <p className="my-4 text-sm text-muted-foreground">Productos seleccionados <strong className="float-right text-foreground">{lineas.filter((linea) => linea.producto_id).length}</strong></p>
+                  <p aria-live="polite" className="grid gap-1 border-t border-border py-4 text-sm text-muted-foreground">
+                    Total <strong className="break-words font-display text-2xl text-foreground">{formatearSoles(total)}</strong>
+                  </p>
+                  <Button type="submit" className="w-full rounded-lg normal-case tracking-normal" disabled={guardando}>
+                    {guardando ? 'Registrando…' : 'Registrar compra'}
+                  </Button>
+                </aside>
               </form>
-            </CardContent>
-          </Card>
         ))}
     </>
   );
