@@ -1,12 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { PackagePlus } from 'lucide-react';
 import { toast } from 'sonner';
+import { EstadoPagina } from '@/components/errores/EstadoPagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { FormularioProducto } from '@/components/inventario/FormularioProducto';
-import { Button } from '@/components/ui/button';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
-import { EstadoError } from '@/components/ui/estados';
 import { useAuth } from '@/hooks/useAuth';
 import { crearProducto } from '@/services/productos.service';
 
@@ -20,14 +19,16 @@ export default function NuevoProductoPage() {
     router.replace(`/productos/${producto.id}`);
   }
 
+  const volver = { href: '/productos', texto: 'Volver a productos' };
+  if (usuario.rol === 'vendedor') {
+    return <EstadoPagina codigo={403} integrada acciones={[volver]} detalle="Tu rol puede consultar los productos del catálogo." />;
+  }
+
   return (
     <>
-      <EncabezadoPagina titulo="Nuevo producto" descripcion="El producto se crea con stock inicial de cero.">
-        <Button asChild variant="outline"><Link href="/productos">Volver a productos</Link></Button>
-      </EncabezadoPagina>
-      {usuario.rol === 'vendedor'
-        ? <EstadoError titulo="No tienes permiso para crear productos" />
-        : <FormularioProducto editarPrecios onGuardar={guardar} onCancelar={() => router.push('/productos')} />}
+      <EncabezadoInventario titulo="Nuevo producto" icono={PackagePlus} volver={volver}
+        descripcion="Registra el repuesto, su categoría y el mínimo para alertas de stock." />
+      <FormularioProducto editarPrecios onGuardar={guardar} onCancelar={() => router.push('/productos')} />
     </>
   );
 }

@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { Info, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { EstadoError, TablaCargando } from '@/components/ui/estados';
+import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
+import Link from 'next/link';
 import { listarCategorias } from '@/services/categorias.service';
 import { CampoInventario } from './CampoInventario';
 import { cargarOpciones, useConsulta } from './useConsulta';
@@ -64,33 +65,48 @@ export function FormularioProducto({ producto, editarPrecios, onGuardar, onCance
 
   if (categorias.cargando) return <TablaCargando filas={3} columnas={2} />;
   if (categorias.error) return <EstadoError mensaje={categorias.error.message} onReintentar={categorias.recargar} />;
+  if (!categorias.datos.length) return <EstadoVacio titulo="Registra una categoría primero"
+    descripcion="Cada producto debe estar asociado a una categoría."
+    accion={<Button asChild variant="outline"><Link href="/categorias">Ir a categorías</Link></Button>} />;
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={enviar} noValidate>
-          <fieldset disabled={guardando} className="grid gap-5 sm:grid-cols-2">
-            <CampoInventario etiqueta="SKU" maxLength={30} required {...campo('sku')} />
-            <CampoInventario etiqueta="Nombre" maxLength={150} required {...campo('nombre')} />
-            <CampoInventario etiqueta="Categoría" required {...campo('categoria_id')}>
-              <option value="">Selecciona una categoría</option>
-              {categorias.datos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-            </CampoInventario>
-            <CampoInventario etiqueta="Stock mínimo" type="number" min="0" step="1" required {...campo('stock_minimo')} />
-            {editarPrecios && (
-              <>
-                <CampoInventario etiqueta="Precio de compra (S/)" type="number" min="0" step="0.01" required {...campo('precio_compra')} />
-                <CampoInventario etiqueta="Precio de venta (S/)" type="number" min="0.01" step="0.01" required {...campo('precio_venta')} />
-              </>
-            )}
-          </fieldset>
-          {bajoCosto && <p role="status" className="mt-4 text-sm text-warning">El precio de venta está por debajo del precio de compra.</p>}
-          <div className="mt-6 flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCancelar} disabled={guardando}>Cancelar</Button>
-            <Button type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar producto'}</Button>
+    <form onSubmit={enviar} noValidate className="grid items-start gap-4 xl:grid-cols-[1fr_18rem]">
+      <div className="grid min-w-0 gap-4">
+        <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-white/10 bg-[#171320] p-5 sm:grid-cols-2">
+          <legend className="px-2 font-display text-lg font-semibold">Identificación</legend>
+          <CampoInventario etiqueta="Nombre" maxLength={150} required {...campo('nombre')} />
+          <CampoInventario etiqueta="SKU" maxLength={30} ayuda="Usa letras, números y guiones." required {...campo('sku')} />
+          <CampoInventario etiqueta="Categoría" required {...campo('categoria_id')}>
+            <option value="">Selecciona una categoría</option>
+            {categorias.datos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </CampoInventario>
+        </fieldset>
+        <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-white/10 bg-[#171320] p-5 sm:grid-cols-2">
+          <legend className="px-2 font-display text-lg font-semibold">{editarPrecios ? 'Stock y precios' : 'Control de stock'}</legend>
+          <div className="sm:col-span-2">
+            <CampoInventario etiqueta="Stock mínimo" ayuda="La alerta aparece al llegar a este mínimo." type="number" min="0" step="1" required {...campo('stock_minimo')} />
           </div>
-        </form>
-      </CardContent>
-    </Card>
+          {editarPrecios && (
+            <>
+              <CampoInventario etiqueta="Precio de compra (S/)" type="number" min="0" step="0.01" required {...campo('precio_compra')} />
+              <CampoInventario etiqueta="Precio de venta (S/)" type="number" min="0.01" step="0.01" required {...campo('precio_venta')} />
+            </>
+          )}
+          {bajoCosto && <p role="status" className="flex gap-2 rounded-lg bg-warning/10 p-3 text-sm text-warning sm:col-span-2">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden="true" /> El precio de venta está por debajo del precio de compra.
+          </p>}
+        </fieldset>
+      </div>
+      <aside className="rounded-2xl border border-white/10 bg-[#1c1528] p-5 xl:sticky xl:top-20">
+        <p className="flex items-center gap-2 font-semibold"><Info className="size-4 text-accent-foreground" aria-hidden="true" /> Existencias</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {producto ? 'El stock se actualiza con compras, ventas y ajustes.' : 'El producto empieza con cero unidades. Registra una compra o un ajuste para sumar stock.'}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
+          <Button type="submit" className="rounded-lg normal-case tracking-normal" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar producto'}</Button>
+          <Button type="button" className="rounded-lg" variant="outline" onClick={onCancelar} disabled={guardando}>Cancelar</Button>
+        </div>
+      </aside>
+    </form>
   );
 }
