@@ -1,0 +1,38 @@
+meta {
+  name: Anular venta
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/ventas/{{ventaId}}/anular
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "motivo": "El cliente devolvió el producto"
+  }
+}
+
+docs {
+  Solo el admin puede anular. El motivo es opcional (de 5 a 200 caracteres).
+  Necesita haber ejecutado antes `Crear venta` (variable ventaId).
+  Devuelve el stock, anula el pago y deja una entrada en el kardex.
+}
+
+tests {
+  test("responde 200 con la venta anulada", function () {
+    expect(res.getStatus()).to.equal(200);
+    const venta = res.getBody();
+    expect(venta.estado).to.equal("anulada");
+    expect(venta.motivo_anulacion).to.equal("El cliente devolvió el producto");
+    expect(venta.anulada_por).to.be.a("number");
+    expect(venta.anulada_en).to.be.a("string");
+  });
+}

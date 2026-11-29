@@ -29,4 +29,13 @@ async function crear(req, res, next) {
   }
 }
 
-module.exports = { listar, obtenerPorId, crear };
+async function anular(req, res, next) {
+  try {
+    const { id } = res.locals.params;
+    res.json(await ventasService.anular(id, res.locals.body.motivo ?? null, req.usuario));
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listar, obtenerPorId, crear, anular };

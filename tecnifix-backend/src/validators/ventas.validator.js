@@ -86,6 +86,19 @@ const consulta = z.object({
   estado: z.enum(['pagada', 'anulada']).catch(''),
 });
 
+// El motivo es opcional: sin cuerpo, vacío ('' o null) o ausente cuenta como "sin motivo".
+const anulacion = z.object({
+  motivo: z.preprocess(
+    (valor) => (valor === '' || valor === null ? undefined : valor),
+    z
+      .string({ error: 'El motivo debe ser un texto' })
+      .trim()
+      .min(5, 'El motivo debe tener al menos 5 caracteres')
+      .max(200, 'El motivo no puede pasar de 200 caracteres')
+      .optional()
+  ),
+});
+
 // Valida req[origen] y deja el resultado ya limpio en res.locals[origen].
 function validarCon(esquema, origen) {
   return (req, res, next) => {
@@ -107,4 +120,5 @@ module.exports = {
   validarVenta: validarCon(venta, 'body'),
   validarId: validarCon(parametros, 'params'),
   validarConsulta: validarCon(consulta, 'query'),
+  validarAnulacion: validarCon(anulacion, 'body'),
 };

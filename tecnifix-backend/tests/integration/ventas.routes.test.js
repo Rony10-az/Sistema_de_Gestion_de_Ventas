@@ -537,3 +537,179 @@ describe('historial y detalle de ventas contra la base', () => {
     expect(res.body.campos).toHaveProperty('id');
   });
 });
+
+describe('anulación de ventas contra la base', () => {
+  const marca = Date.now();
+  let adminId;
+  let vendedorId;
+  let admin;
+  let vendedor;
+  let producto;
+  let alerta;
+
+  const stockDe = async () => (await productos.obtenerPorId(producto.id)).stock;
+  const vender = async (cantidad = 3, extra = {}) => {
+    const res = await request(app)
+      .post('/ventas')
+      .set('Authorization', vendedor)
+      .send({
+        tipo_comprobante: 'boleta',
+        metodo_pago: 'efectivo',
+        items: [{ producto_id: producto.id, cantidad }],
+        ...extra,
+      });
+    expect(res.status).toBe(201);
+    return res.body;
+  };
+  const anular = (id, cuerpo, cabecera = admin) => {
+    const peticion = request(app).patch(`/ventas/${id}/anular`).set('Authorization', cabecera);
+    return cuerpo === undefined ? peticion : peticion.send(cuerpo);
+  };
+
+  beforeAll(async () => {
+    alerta = jest.spyOn(inventarioService, 'avisarStockBajo').mockResolvedValue();
+
+    const { rows } = await pool.query(
+      `INSERT INTO usuarios (nombre, email, password_hash, rol)
+       VALUES ('Admin de anulación', $1, 'sin-clave', 'admin'),
+              ('Vendedor de anulación', $2, 'sin-clave', 'vendedor')
+       RETURNING id`,
+      [`anula-admin${marca}@example.com`, `anula-vende${marca}@example.com`]
+    );
+    [adminId, vendedorId] = rows.map((fila) => fila.id);
+    admin = autorizacion({ id: adminId, rol: 'admin' });
+    vendedor = autorizacion({ id: vendedorId, rol: 'vendedor' });
+
+    const categoria = await categorias.crear({ nombre: `Anulación ${marca}` });
+    producto = await productos.crear({
+      sku: `ANU-${marca}`,
+      nombre: 'Producto de anulación',
+      categoria_id: categoria.id,
+      precio_compra: 10,
+      precio_venta: 118,
+      stock_minimo: 0,
+    });
+    await pool.query('UPDATE productos SET stock = 50 WHERE id = $1', [producto.id]);
+  });
+
+  afterAll(async () => {
+    alerta.mockRestore();
+    await pool.query('DELETE FROM ventas WHERE vendedor_id = $1', [vendedorId]);
+  });
+
+  test('sin sesión responde 401 y solo el admin puede anular', async () => {
+    const venta = await vender(1);
+    expect((await request(app).patch(`/ventas/${venta.id}/anular`)).status).toBe(401);
+    expect((await anular(venta.id, {}, vendedor)).status).toBe(403);
+    expect((await anular(venta.id, {}, autorizacion({ rol: 'almacenero' }))).status).toBe(403);
+
+    const intacta = await request(app).get(`/ventas/${venta.id}`).set('Authorization', admin);
+    expect(intacta.body.estado).toBe('pagada');
+  });
+
+  test('anula la venta: devuelve el stock, anota el kardex y anula el pago', async () => {
+    const antes = await stockDe();
+    const venta = await vender(3, { metodo_pago: 'yape' });
+    expect(await stockDe()).toBe(antes - 3);
+
+    const res = await anular(venta.id, { motivo: 'El cliente devolvió el producto' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      id: venta.id,
+      serie_numero: venta.serie_numero,
+      estado: 'anulada',
+      motivo_anulacion: 'El cliente devolvió el producto',
+      anulada_por: adminId,
+      total: 354,
+      metodo_pago: 'yape',
+    });
+    expect(Date.parse(res.body.anulada_en)).not.toBeNaN();
+    expect(res.body.items).toHaveLength(1);
+
+    expect(await stockDe()).toBe(antes);
+
+    const { rows: kardex } = await pool.query(
+      `SELECT tipo, cantidad, stock_resultante, motivo, usuario_id
+       FROM movimientos_inventario WHERE referencia = $1 ORDER BY id`,
+      [`venta:${venta.serie_numero}`]
+    );
+    expect(kardex).toEqual([
+      { tipo: 'salida', cantidad: -3, stock_resultante: antes - 3, motivo: null, usuario_id: vendedorId },
+      {
+        tipo: 'entrada',
+        cantidad: 3,
+        stock_resultante: antes,
+        motivo: 'Anulación de venta',
+        usuario_id: adminId,
+      },
+    ]);
+
+    const { rows: pagos } = await pool.query('SELECT estado FROM pagos WHERE venta_id = $1', [venta.id]);
+    expect(pagos).toEqual([{ estado: 'anulado' }]);
+  });
+
+  test('el motivo es opcional y la venta anulada aparece en el historial', async () => {
+    const venta = await vender(1);
+    const res = await anular(venta.id);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ estado: 'anulada', motivo_anulacion: null, anulada_por: adminId });
+
+    const lista = await request(app)
+      .get(`/ventas?estado=anulada&buscar=${venta.serie_numero}`)
+      .set('Authorization', vendedor);
+    expect(lista.body.data.map((v) => v.id)).toEqual([venta.id]);
+  });
+
+  test('una venta ya anulada responde 409 y no devuelve el stock dos veces', async () => {
+    const venta = await vender(2);
+    expect((await anular(venta.id, {})).status).toBe(200);
+    const stock = await stockDe();
+
+    const otra = await anular(venta.id, { motivo: 'Segundo intento' });
+    expect(otra.status).toBe(409);
+    expect(otra.body).toEqual({ error: 'La venta ya está anulada' });
+    expect(await stockDe()).toBe(stock);
+
+    const detalle = await request(app).get(`/ventas/${venta.id}`).set('Authorization', admin);
+    expect(detalle.body.motivo_anulacion).toBeNull();
+  });
+
+  test('dos anulaciones simultáneas devuelven el stock una sola vez', async () => {
+    const venta = await vender(4);
+    const antes = await stockDe();
+
+    const [a, b] = await Promise.all([anular(venta.id, {}), anular(venta.id, {})]);
+
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect(await stockDe()).toBe(antes + 4);
+  });
+
+  test('devuelve el stock aunque el producto se haya desactivado después', async () => {
+    const venta = await vender(5);
+    const antes = await stockDe();
+    await pool.query('UPDATE productos SET activo = FALSE WHERE id = $1', [producto.id]);
+
+    try {
+      expect((await anular(venta.id, {})).status).toBe(200);
+      expect(await stockDe()).toBe(antes + 5);
+    } finally {
+      await pool.query('UPDATE productos SET activo = TRUE WHERE id = $1', [producto.id]);
+    }
+  });
+
+  test('una venta inexistente responde 404 y un id o motivo inválido, 400', async () => {
+    const inexistente = await anular(2147483647, {});
+    expect(inexistente.status).toBe(404);
+    expect(inexistente.body).toEqual({ error: 'Venta no encontrada' });
+
+    const venta = await vender(1);
+    const corto = await anular(venta.id, { motivo: 'no' });
+    expect(corto.status).toBe(400);
+    expect(corto.body.campos).toHaveProperty('motivo');
+    expect((await anular('abc', {})).status).toBe(400);
+
+    const intacta = await request(app).get(`/ventas/${venta.id}`).set('Authorization', admin);
+    expect(intacta.body.estado).toBe('pagada');
+  });
+});

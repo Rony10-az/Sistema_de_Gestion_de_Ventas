@@ -1,0 +1,26 @@
+meta {
+  name: Anular una venta ya anulada
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/ventas/{{ventaId}}/anular
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Se ejecuta después de `Anular venta`: la misma venta ya no se puede anular otra vez.
+}
+
+tests {
+  test("responde 409", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().error).to.equal("La venta ya está anulada");
+  });
+}

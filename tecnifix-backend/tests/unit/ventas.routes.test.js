@@ -206,3 +206,75 @@ describe('GET /ventas/:id', () => {
     expect(res.body).toEqual({ error: 'Venta no encontrada' });
   });
 });
+
+describe('PATCH /ventas/:id/anular', () => {
+  const anular = (id = 12, cuerpo, rol = 'admin') => {
+    const peticion = request(app).patch(`/ventas/${id}/anular`).set('Authorization', como(rol, 1));
+    return cuerpo === undefined ? peticion : peticion.send(cuerpo);
+  };
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    service.anular.mockResolvedValue({ id: 12, estado: 'anulada', items: [] });
+  });
+
+  test('sin sesión responde 401', async () => {
+    expect((await request(app).patch('/ventas/12/anular')).status).toBe(401);
+  });
+
+  test.each(['vendedor', 'almacenero'])('el rol %s recibe 403', async (rol) => {
+    const res = await anular(12, { motivo: 'Devolución del cliente' }, rol);
+    expect(res.status).toBe(403);
+    expect(service.anular).not.toHaveBeenCalled();
+  });
+
+  test('el admin anula con motivo y recibe la venta anulada', async () => {
+    const res = await anular(12, { motivo: '  Devolución del cliente  ' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ id: 12, estado: 'anulada', items: [] });
+    expect(service.anular).toHaveBeenCalledWith(
+      12,
+      'Devolución del cliente',
+      expect.objectContaining({ id: 1, rol: 'admin' })
+    );
+  });
+
+  test.each([
+    ['sin cuerpo', undefined],
+    ['con cuerpo vacío', {}],
+    ['con motivo vacío', { motivo: '' }],
+    ['con motivo null', { motivo: null }],
+  ])('el motivo es opcional: %s', async (_caso, cuerpo) => {
+    const res = await anular(12, cuerpo);
+    expect(res.status).toBe(200);
+    expect(service.anular.mock.calls[0][1]).toBeNull();
+  });
+
+  test.each([
+    ['muy corto', { motivo: 'no' }],
+    ['de solo espacios con letras sueltas', { motivo: '  a  ' }],
+    ['muy largo', { motivo: 'x'.repeat(201) }],
+    ['que no es texto', { motivo: 12345 }],
+  ])('un motivo %s responde 400 con campos', async (_caso, cuerpo) => {
+    const res = await anular(12, cuerpo);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Datos inválidos');
+    expect(res.body.campos).toHaveProperty('motivo');
+    expect(service.anular).not.toHaveBeenCalled();
+  });
+
+  test.each(['abc', '0', '2147483648'])('el id %s responde 400', async (id) => {
+    const res = await anular(id, {});
+    expect(res.status).toBe(400);
+    expect(res.body.campos).toHaveProperty('id');
+  });
+
+  test('los errores del service llegan con su código', async () => {
+    service.anular.mockRejectedValue(
+      Object.assign(new Error('La venta ya está anulada'), { status: 409 })
+    );
+    const res = await anular(12, {});
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: 'La venta ya está anulada' });
+  });
+});

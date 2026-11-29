@@ -158,4 +158,31 @@ async function crear(datos, usuario) {
   return ventasRepository.obtenerDetalle(ventaId);
 }
 
-module.exports = { listar, obtenerPorId, crear, calcularMontos };
+// Anula una venta (solo admin, ver ventas.routes.js): devuelve el stock de cada línea,
+// marca la venta como anulada y su pago como anulado, todo en una transacción.
+// El motivo es opcional. Recibe los datos ya validados.
+async function anular(id, motivo, usuario) {
+  await inventarioRepository.enTransaccion(async (client) => {
+    const venta = await ventasRepository.bloquearPorId(client, id);
+    if (!venta) throw errorHttp(404, 'Venta no encontrada');
+    if (venta.estado === 'anulada') throw errorHttp(409, 'La venta ya está anulada');
+
+    // Las líneas vienen ordenadas por producto: el mismo orden que usan las ventas.
+    const referencia = `venta:${venta.serie_numero ?? venta.id}`;
+    for (const { producto_id, cantidad } of await ventasRepository.lineasParaDevolver(client, id)) {
+      await inventarioService.registrarDevolucion(client, {
+        producto_id,
+        cantidad,
+        referencia,
+        usuario_id: usuario.id,
+      });
+    }
+
+    await ventasRepository.marcarAnulada(client, id, { motivo: motivo ?? null, usuario_id: usuario.id });
+    await pagosRepository.anularPorVenta(client, id);
+  });
+
+  return ventasRepository.obtenerDetalle(id);
+}
+
+module.exports = { listar, obtenerPorId, crear, anular, calcularMontos };

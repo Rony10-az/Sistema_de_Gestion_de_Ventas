@@ -126,10 +126,43 @@ async function insertarDetalle(client, ventaId, { producto_id, cantidad, precio_
   );
 }
 
+// ---- Anulación. Todas usan la transacción de quien llama (client). ----
+
+// Bloquea la fila hasta el COMMIT: dos anulaciones a la vez no devuelven el stock dos veces.
+async function bloquearPorId(client, id) {
+  const { rows } = await client.query(
+    'SELECT id, serie_numero, estado FROM ventas WHERE id = $1 FOR UPDATE',
+    [id]
+  );
+  return rows[0];
+}
+
+// Las líneas a devolver, ordenadas por producto para que dos anulaciones simultáneas
+// no se queden esperando una a la otra.
+async function lineasParaDevolver(client, ventaId) {
+  const { rows } = await client.query(
+    'SELECT producto_id, cantidad FROM venta_detalle WHERE venta_id = $1 ORDER BY producto_id',
+    [ventaId]
+  );
+  return rows;
+}
+
+async function marcarAnulada(client, id, { motivo, usuario_id }) {
+  await client.query(
+    `UPDATE ventas
+     SET estado = 'anulada', motivo_anulacion = $2, anulada_por = $3, anulada_en = NOW()
+     WHERE id = $1`,
+    [id, motivo, usuario_id]
+  );
+}
+
 module.exports = {
   listar,
   obtenerDetalle,
   siguienteNumero,
   insertar,
   insertarDetalle,
+  bloquearPorId,
+  lineasParaDevolver,
+  marcarAnulada,
 };

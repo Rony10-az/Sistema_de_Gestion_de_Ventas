@@ -268,3 +268,74 @@ describe('ventas.service', () => {
     });
   });
 });
+
+describe('ventas.service.anular', () => {
+  const admin = { id: 1, rol: 'admin' };
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    inventarioRepository.enTransaccion.mockImplementation((operacion) => operacion(client));
+    repository.bloquearPorId.mockResolvedValue({ id: 50, serie_numero: 'B001-000142', estado: 'pagada' });
+    repository.lineasParaDevolver.mockResolvedValue([
+      { producto_id: 3, cantidad: 1 },
+      { producto_id: 5, cantidad: 2 },
+    ]);
+    repository.obtenerDetalle.mockResolvedValue({ id: 50, estado: 'anulada' });
+  });
+
+  test('devuelve el stock de cada línea, anula la venta y su pago en una transacción', async () => {
+    const venta = await service.anular(50, 'El cliente devolvió el producto', admin);
+
+    expect(venta).toEqual({ id: 50, estado: 'anulada' });
+    expect(repository.bloquearPorId).toHaveBeenCalledWith(client, 50);
+    expect(inventarioService.registrarDevolucion.mock.calls).toEqual([
+      [client, { producto_id: 3, cantidad: 1, referencia: 'venta:B001-000142', usuario_id: 1 }],
+      [client, { producto_id: 5, cantidad: 2, referencia: 'venta:B001-000142', usuario_id: 1 }],
+    ]);
+    expect(repository.marcarAnulada).toHaveBeenCalledWith(client, 50, {
+      motivo: 'El cliente devolvió el producto',
+      usuario_id: 1,
+    });
+    expect(pagosRepository.anularPorVenta).toHaveBeenCalledWith(client, 50);
+  });
+
+  test('el motivo es opcional y se guarda como null', async () => {
+    await service.anular(50, undefined, admin);
+    expect(repository.marcarAnulada).toHaveBeenCalledWith(client, 50, { motivo: null, usuario_id: 1 });
+  });
+
+  test('una venta sin serie usa su id como referencia del kardex', async () => {
+    repository.bloquearPorId.mockResolvedValue({ id: 50, serie_numero: null, estado: 'pagada' });
+    await service.anular(50, null, admin);
+    expect(inventarioService.registrarDevolucion.mock.calls[0][1].referencia).toBe('venta:50');
+  });
+
+  test('una venta inexistente responde 404 y no toca el stock', async () => {
+    repository.bloquearPorId.mockResolvedValue(undefined);
+    await expect(service.anular(99, null, admin)).rejects.toMatchObject({
+      status: 404,
+      message: 'Venta no encontrada',
+    });
+    expect(inventarioService.registrarDevolucion).not.toHaveBeenCalled();
+    expect(repository.marcarAnulada).not.toHaveBeenCalled();
+  });
+
+  test('una venta ya anulada responde 409 y no devuelve el stock otra vez', async () => {
+    repository.bloquearPorId.mockResolvedValue({ id: 50, serie_numero: 'B001-000142', estado: 'anulada' });
+    await expect(service.anular(50, null, admin)).rejects.toMatchObject({
+      status: 409,
+      message: 'La venta ya está anulada',
+    });
+    expect(inventarioService.registrarDevolucion).not.toHaveBeenCalled();
+    expect(pagosRepository.anularPorVenta).not.toHaveBeenCalled();
+  });
+
+  test('si falla una devolución se propaga el error y la venta no queda anulada', async () => {
+    inventarioService.registrarDevolucion.mockRejectedValue(
+      Object.assign(new Error('Producto no encontrado'), { status: 404 })
+    );
+    await expect(service.anular(50, null, admin)).rejects.toMatchObject({ status: 404 });
+    expect(repository.marcarAnulada).not.toHaveBeenCalled();
+    expect(repository.obtenerDetalle).not.toHaveBeenCalled();
+  });
+});

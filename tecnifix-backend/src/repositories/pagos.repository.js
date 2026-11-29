@@ -10,4 +10,9 @@ async function insertar(client, { venta_id, monto, metodo, referencia = null }) 
   );
 }
 
-module.exports = { insertar };
+// Al anular la venta, su pago pasa a 'anulado'. Dentro de la transacción de la anulación.
+async function anularPorVenta(client, ventaId) {
+  await client.query("UPDATE pagos SET estado = 'anulado' WHERE venta_id = $1", [ventaId]);
+}
+
+module.exports = { insertar, anularPorVenta };
