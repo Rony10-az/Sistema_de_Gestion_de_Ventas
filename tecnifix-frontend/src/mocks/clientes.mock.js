@@ -1,6 +1,8 @@
 // Datos de prueba del módulo Clientes (NEXT_PUBLIC_USE_MOCKS=true).
 // Mismos nombres de campos que la tabla `clientes` y `ventas` del backend.
 
+import { hoyLima, isoLima } from '../services/fechas-lima';
+
 export const clientesMock = [
   { id: 1, tipo_documento: 'DNI', documento: '45123678', nombre: 'Carlos Ramírez Soto', telefono: '987654321', email: 'carlos.ramirez@correo.pe', direccion: 'Av. Los Olivos 123, Lima' },
   { id: 2, tipo_documento: 'DNI', documento: '70234561', nombre: 'María Fernández Quispe', telefono: '912345678', email: 'maria.fernandez@correo.pe', direccion: 'Jr. Cusco 456, Breña' },
@@ -29,9 +31,9 @@ export const ventasClientesMock = {
   ],
   5: [{ serie_numero: 'F001-000004', fecha: '2026-11-15T16:10:00Z', total: 980.0, estado: 'pagada' }],
   6: [
-    { serie_numero: 'B001-000014', fecha: '2026-11-25T17:00:00Z', total: 64.0, estado: 'pagada' },
+    { serie_numero: 'B001-000014', fecha: isoLima(hoyLima(), '08:40'), total: 64.0, estado: 'pagada' },
     { serie_numero: 'B001-000009', fecha: '2026-11-12T13:25:00Z', total: 150.0, estado: 'anulada' },
   ],
   8: [{ serie_numero: 'F001-000002', fecha: '2026-11-02T10:00:00Z', total: 5200.0, estado: 'pagada' }],
-  10: [{ serie_numero: 'B001-000013', fecha: '2026-11-22T19:15:00Z', total: 38.5, estado: 'pagada' }],
+  10: [{ serie_numero: 'B001-000013', fecha: isoLima(hoyLima(), '08:05'), total: 38.5, estado: 'pagada' }],
 };

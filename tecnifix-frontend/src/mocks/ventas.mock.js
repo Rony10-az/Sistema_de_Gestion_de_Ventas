@@ -7,6 +7,7 @@
 // Los precios de los items son sin IGV (precio de lista con IGV ÷ 1.18).
 
 import { clientesMock } from './clientes.mock';
+import { hoyLima, isoLima } from '../services/fechas-lima';
 
 const VENDEDORES = {
   1: 'Rosa Quispe',
@@ -15,8 +16,16 @@ const VENDEDORES = {
 
 const nombreCliente = (id) => clientesMock.find((c) => c.id === id)?.nombre ?? '';
 
+const SKUS = {
+  101: 'CAR-065', 102: 'MIC-013', 103: 'FUN-A54', 104: 'CAB-HDMI2', 105: 'TEC-USB', 106: 'USB-064',
+  107: 'MOU-INA', 109: 'RAM-D4-8', 110: 'SSD-480', 112: 'AUD-BT', 113: 'HDD-1TB', 114: 'MON-24',
+  115: 'LIM-PAN', 116: 'IMP-MFP', 117: 'CAB-LIGHT', 118: 'HUB-7EN1', 119: 'SOP-AUTO', 120: 'PRO-LENTE',
+  121: 'IMP-TERM', 122: 'ADA-HDMI',
+};
+
 const item = (producto_id, nombre, cantidad, precio_unitario) => ({
   producto_id,
+  sku: SKUS[producto_id],
   nombre,
   cantidad,
   precio_unitario,
@@ -37,8 +46,15 @@ const venta = (id, serie_numero, fecha, cliente_id, vendedor_id, metodo_pago, es
   estado,
   metodo_pago,
   fecha,
+  motivo_anulacion: null,
+  anulada_por: null,
+  anulada_en: null,
   items,
 });
+
+// Dos ventas pagadas de HOY (hora de Lima), de vendedores distintos, para que el dashboard
+// y los reportes siempre tengan datos de "vendido hoy". El resto de las fechas es fija.
+const HOY = hoyLima();
 
 export const ventasMock = [
   venta(1, 'B001-000003', '2026-10-18T18:45:00Z', 1, 2, 'efectivo', 'anulada', 195.68, 35.22, 230.9, [
@@ -84,7 +100,7 @@ export const ventasMock = [
     item(102, 'Mica templada iPhone 13', 1, 25.34),
     item(119, 'Soporte de celular para auto', 1, 41.7),
   ]),
-  venta(10, 'B001-000013', '2026-11-22T19:15:00Z', 10, 2, 'yape', 'pagada', 32.63, 5.87, 38.5, [
+  venta(10, 'B001-000013', isoLima(HOY, '08:05'), 10, 2, 'yape', 'pagada', 32.63, 5.87, 38.5, [
     item(102, 'Mica templada iPhone 13', 1, 25.34),
     item(120, 'Protector de lente de cámara', 1, 7.29),
   ]),
@@ -94,8 +110,16 @@ export const ventasMock = [
     item(107, 'Mouse inalámbrico', 5, 38.14),
     item(121, 'Impresora térmica de tickets', 1, 521.93),
   ]),
-  venta(12, 'B001-000014', '2026-11-25T17:00:00Z', 6, 1, 'efectivo', 'pagada', 54.24, 9.76, 64.0, [
+  venta(12, 'B001-000014', isoLima(HOY, '08:40'), 6, 1, 'efectivo', 'pagada', 54.24, 9.76, 64.0, [
     item(104, 'Cable HDMI 2 m', 1, 21.1),
     item(122, 'Adaptador USB-C a HDMI', 1, 33.14),
   ]),
 ];
+
+// Las dos ventas anuladas del mock, con los datos de anulación del contrato.
+Object.assign(ventasMock.find((v) => v.id === 1), {
+  motivo_anulacion: 'El cliente devolvió el producto', anulada_por: 1, anulada_en: '2026-10-19T14:00:00Z',
+});
+Object.assign(ventasMock.find((v) => v.id === 6), {
+  anulada_por: 1, anulada_en: '2026-11-13T09:30:00Z',
+});

@@ -4,6 +4,119 @@
 import { apiFetch } from '../lib/fetcher';
 import { USAR_MOCKS, simular, simularError, paginar } from '../lib/mock';
 import { ventasMock } from '../mocks/ventas.mock';
+import { clientesMock } from '../mocks/clientes.mock';
+import { usuarioMock } from '../mocks/reportes.mock';
+import { obtenerProducto } from './productos.service';
+import { evaluarPago } from './pagos.service';
+
+const IGV = 1.18;
+const redondear = (valor) => Math.round(valor * 100) / 100;
+
+// Siguiente serie y correlativo, cada serie con su propia cuenta: B001-000015, F001-000006...
+function siguienteSerie(tipo) {
+  const prefijo = tipo === 'factura' ? 'F001' : 'B001';
+  const ultimo = ventasMock
+    .filter((v) => v.serie_numero.startsWith(prefijo))
+    .reduce((maximo, v) => Math.max(maximo, Number(v.serie_numero.split('-')[1])), 0);
+  return `${prefijo}-${String(ultimo + 1).padStart(6, '0')}`;
+}
+
+// Valida el cuerpo como el backend. Devuelve { campos } si hay errores de validación.
+function validarVenta({ tipo_comprobante, metodo_pago, referencia_pago, items }) {
+  const campos = {};
+  if (!['boleta', 'factura'].includes(tipo_comprobante)) campos.tipo_comprobante = 'El comprobante debe ser boleta o factura';
+  if (!Array.isArray(items) || items.length < 1 || items.length > 100) {
+    campos.items = 'La venta debe tener de 1 a 100 productos';
+  } else {
+    items.forEach((it, i) => {
+      if (!Number.isInteger(it.cantidad) || it.cantidad < 1 || it.cantidad > 1000000) {
+        campos[`items.${i}.cantidad`] = 'La cantidad debe ser un entero de 1 a 1 000 000';
+      }
+    });
+    if (new Set(items.map((it) => it.producto_id)).size !== items.length) campos.items = 'No se puede repetir un producto';
+  }
+  const pago = evaluarPago({ metodo_pago, referencia_pago });
+  if (pago.campos) Object.assign(campos, pago.campos);
+  return { campos, pago };
+}
+
+// POST /ventas. El mock calcula como el servidor: el cliente NO manda precios.
+async function crearVentaMock({ cliente_id, tipo_comprobante, metodo_pago, referencia_pago, items }) {
+  const usuario = usuarioMock(['admin', 'vendedor']);
+  const { campos, pago } = validarVenta({ tipo_comprobante, metodo_pago, referencia_pago, items });
+  if (Object.keys(campos).length) return simularError(400, 'Datos inválidos', campos);
+
+  const cliente = cliente_id ? clientesMock.find((c) => c.id === Number(cliente_id)) : null;
+  if (cliente_id && !cliente) return simularError(404, 'Cliente no encontrado');
+  if (tipo_comprobante === 'factura') {
+    if (!cliente) return simularError(400, 'Datos inválidos', { cliente_id: 'La factura requiere un cliente' });
+    if (cliente.tipo_documento !== 'RUC') {
+      return simularError(400, 'Datos inválidos', { cliente_id: 'La factura requiere un cliente con RUC' });
+    }
+  }
+
+  let productos;
+  try {
+    productos = await Promise.all(items.map((it) => obtenerProducto(it.producto_id)));
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  for (const [i, producto] of productos.entries()) {
+    if (!producto.activo) return simularError(409, `Producto desactivado: ${producto.nombre}`);
+    if (producto.stock < items[i].cantidad) return simularError(409, `Stock insuficiente para ${producto.nombre}`);
+  }
+  if (!pago.aprobado) return simularError(409, pago.mensaje);
+
+  const lineas = items.map((it, i) => {
+    const precio_unitario = redondear(productos[i].precio_venta / IGV);
+    return {
+      producto_id: productos[i].id,
+      sku: productos[i].sku,
+      nombre: productos[i].nombre,
+      cantidad: it.cantidad,
+      precio_unitario,
+      subtotal: redondear(it.cantidad * precio_unitario),
+      bruto: it.cantidad * productos[i].precio_venta,
+    };
+  });
+  const total = redondear(lineas.reduce((suma, l) => suma + l.bruto, 0));
+  const subtotal = redondear(lineas.reduce((suma, l) => suma + l.subtotal, 0));
+  const venta = {
+    id: Math.max(0, ...ventasMock.map((v) => v.id)) + 1,
+    serie_numero: siguienteSerie(tipo_comprobante),
+    tipo_comprobante,
+    cliente_id: cliente?.id ?? null,
+    cliente_nombre: cliente?.nombre ?? null,
+    vendedor_id: usuario.id,
+    vendedor_nombre: usuario.nombre,
+    subtotal,
+    igv: redondear(total - subtotal),
+    total,
+    estado: 'pagada',
+    metodo_pago,
+    fecha: new Date().toISOString(),
+    motivo_anulacion: null,
+    anulada_por: null,
+    anulada_en: null,
+    items: lineas.map(({ bruto, ...linea }) => linea),
+  };
+  ventasMock.unshift(venta);
+  return simular(venta);
+}
+
+// Registra la venta: { cliente_id, tipo_comprobante, metodo_pago, referencia_pago, items: [{ producto_id, cantidad }] }.
+// Solo se envían esos campos (sin precios: el servidor los calcula). Responde la venta completa.
+export function crearVenta({ cliente_id, tipo_comprobante, metodo_pago, referencia_pago, items }) {
+  const body = {
+    ...(cliente_id ? { cliente_id } : {}),
+    tipo_comprobante,
+    metodo_pago,
+    ...(metodo_pago === 'tarjeta' ? { referencia_pago } : {}),
+    items: items.map(({ producto_id, cantidad }) => ({ producto_id, cantidad })),
+  };
+  if (USAR_MOCKS) return crearVentaMock(body);
+  return apiFetch('/ventas', { method: 'POST', body });
+}
 
 // vendedor_id solo lo usa el mock para simular "el vendedor ve solo las suyas".
 // Con la API real el backend filtra por el usuario del token.
