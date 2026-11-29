@@ -6,11 +6,9 @@ No escribas aquí contraseñas, tokens ni datos personales: todo el que tenga ac
 **Última actualización:** 29 de noviembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con datos de prueba)
 
 > [!IMPORTANT]
-> **Lean esto antes de seguir: cada uno tiene su lista de páginas para diseñar.**
-> - **Gabriel (Haro):** [sus páginas](guia-diseno-gabriel.md)
-> - **Adriana y Yakeli:** [sus páginas](guia-diseno-ventas.md)
->
-> El diseño es libre. Cada quien modifica solo sus archivos. Antes de empezar: `git pull --rebase origin main` y `npm install`.
+> **Pendiente del frontend: [lo que le toca a Gabriel (Haro)](guia-diseno-gabriel.md).**
+> Conectar y comprobar el frontend con el backend, rediseñar ocho pantallas, aplicar UX/UI a todo el frontend y
+> hacer pruebas. Adriana y Yakeli [ya terminaron sus páginas](guia-diseno-ventas.md).
 
 ## 1. Ponerlo a funcionar
 
@@ -70,10 +68,10 @@ página (app/) → componentes del módulo → services/ → lib/fetcher.js → 
 | `components/<modulo>/` | Piezas de la pantalla: tablas, formularios, diálogos | Llamar a la API |
 | `components/tienda/` | Cabecera con mega menú, buscador, carrito, tarjetas, bóveda, chat y sello | Nada del panel |
 | `components/tienda/movimiento/` | Scroll suave, transición entre páginas y escenarios que se quedan fijos al desplazar | Contenido de las secciones |
-| `components/ui/` | Componentes genéricos (shadcn/ui y comunes) | Lógica de negocio. Solo los toca Oscar |
+| `components/ui/` | Componentes genéricos (shadcn/ui y comunes) | Lógica de negocio. Antes de cambiarlos, avisar a Oscar |
 | `services/` | Llama a la API o al mock con la forma del contrato | JSX ni estados de React |
 | `mocks/` | Datos de prueba con los nombres de campos de la base | Lógica de pantallas |
-| `lib/` | `fetcher`, `mock`, `formato`, `roles`, `cargador-imagenes` | Nada de un módulo. Solo los toca Oscar |
+| `lib/` | `fetcher`, `mock`, `formato`, `roles`, `cargador-imagenes` | Nada de un módulo. Antes de cambiarlos, avisar a Oscar |
 
 Nombres: páginas `page.js`, componentes en PascalCase (`TablaProductos.jsx`), services `modulo.service.js`,
 mocks `modulo.mock.js`. Textos de la interfaz en español.
@@ -160,65 +158,41 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 
 | Parte | Estado | Quién |
 |---|---|---|
-| Base: Tailwind, shadcn/ui, tema estilo hodl.swiss, layout del panel, menú por rol, login, componentes comunes | **Listo** | Oscar |
-| Tienda pública: portada con bóveda, escenarios fijos al desplazar, campaña de temporada, asistente de compra, mosaico, boleta animada, reseñas en 3D, tramo claro con guías y preguntas, catálogo con filtros y orden, ficha, carrito, buscador `Ctrl+K`, chat, sello y barra inferior en celular | **Listo con datos de prueba** | Oscar |
+| Base: Tailwind, shadcn/ui, tema estilo hodl.swiss, layout del panel, menú por rol y componentes comunes | **Listo** | Oscar |
+| Tienda pública: portada con bóveda, catálogo, ficha, carrito, buscador `Ctrl+K`, chat y sello | **Listo con datos de prueba**; falta conectarla | Oscar · conexión: Gabriel |
+| Login, páginas de error, menú lateral y barra superior | **Rediseñados** | Gabriel |
+| Productos, categorías, proveedores, compras, ajustes y kardex | **Rediseñados** | Gabriel |
+| Dashboard, reportes y usuarios | **Hechos**; por rediseñar y comprobar con la API real | Adriana y Yakeli · sigue Gabriel |
+| Caja, historial, comprobante, anulación, clientes y ficha | **Hechos**; por rediseñar y comprobar con la API real | Adriana y Yakeli · sigue Gabriel |
 | Despliegue en Vercel | **Listo** (se actualiza a pedido) | Oscar |
-| Clientes: lista, formulario DNI/RUC y ficha con historial | **Listo con datos de prueba** | Pareja de ventas |
-| Ventas: historial y comprobante | **Listo con datos de prueba** | Pareja de ventas |
-| Productos: listado, alta, detalle, edición, activación y alerta de stock mínimo | **Listo** | Gabriel |
-| Categorías y proveedores: listado, alta y edición | **Listo** | Gabriel |
-| Compras: listado, registro y detalle. Ajustes de stock y kardex en el detalle de producto | **Listo** | Gabriel |
-| Dashboard (hoy solo muestra el título) y reportes (sin página). Los servicios y datos de prueba de reportes ya están | **Pendiente** | Adriana y Yakeli |
-| Caja (nueva venta). El backend y los servicios `crearVenta` y `simularPago` ya están | **Pendiente** la pantalla | Adriana y Yakeli |
-| Usuarios | **Pendiente** ("Sección en construcción") | Adriana y Yakeli |
 
-## 7. Lo que falta hacer, por persona
+## 7. Lo que falta hacer
 
-El detalle de cada tarea de diseño está en las guías. Este reparto reemplaza al de `docs/frontend-vistas.md`.
-
-### Gabriel (Haro) · [sus páginas](guia-diseno-gabriel.md)
-
-Login, páginas de error (404, 500, 403, 405, 406 y otras), menú lateral y barra superior, productos, categorías,
-proveedores y compras.
-
-### Adriana y Yakeli · [sus páginas](guia-diseno-ventas.md)
-
-Completan todo lo que falte en sus páginas (diseño, imágenes, textos y datos). Una toma cada bloque:
-
-- **Bloque A:** dashboard de los tres roles, reportes y usuarios.
-- **Bloque B:** caja, historial de ventas, comprobante y anulación, clientes y ficha del cliente.
-
-### Oscar · base, tienda y revisión
+> [!IMPORTANT]
+> Lo pendiente del frontend está a cargo de **Gabriel (Haro)**. El detalle está en [su guía](guia-diseno-gabriel.md).
+> Este reparto reemplaza al de `docs/frontend-vistas.md`.
 
 | # | Tarea | Listo cuando |
 |---|---|---|
-| 1 | Instalar las librerías que pidan (por ejemplo la de gráficos para dashboard y reportes) | Se pueden usar |
-| 2 | Formulario de reserva de la tienda (nombre, DNI y teléfono) | Valida en el navegador y en el servidor |
-| 3 | Conectar la tienda a la API pública cuando backend la tenga (sección 9) | El catálogo muestra el stock de la base |
-| 4 | Mantener esta guía, revisar los push y desplegar en Vercel | La demo siempre muestra lo último de `main` |
-| 5 | Quitar `register()` de `services/auth.service.js` (el backend eliminó `/auth/register`) | No queda ninguna llamada a esa ruta |
+| 1 | **Importante:** comprobar y completar la conexión con el backend, incluida la tienda, y al final quitar los datos de prueba | Todo funciona con `NEXT_PUBLIC_USE_MOCKS=false` |
+| 2 | Rediseñar dashboard, reportes, usuarios, caja, historial, comprobante, clientes y ficha | Las ocho pantallas tienen su diseño y siguen funcionando |
+| 3 | Aplicar UX/UI a todo el frontend y probarlo | La lista de comprobación se cumple en PC y celular |
+| 4 | Pruebas de funcionamiento y rendimiento | Resultados anotados por pantalla |
 
-### Todos
+**Apoyo:** Oscar revisa los push, actualiza esta guía y despliega en Vercel. Adriana y Yakeli responden dudas sobre sus
+pantallas. Lo que falle en el backend se le avisa a Rony.
 
-- Apagar los mocks módulo por módulo cuando backend termine cada ruta.
-- Probar cada pantalla con los tres roles y en el celular antes de subirla.
-- Guardar capturas en `notas/` para la presentación.
+## 8. Estado del diseño
 
-## 8. Estado del diseño y qué falta diseñar
-
-| Página | Cómo está hoy | Quién |
+| Página | Diseño | Quién |
 |---|---|---|
-| `/`, `/catalogo`, `/catalogo/[slug]` | **Rediseñadas** | Oscar |
-| `/login` | Primer diseño | Gabriel |
-| Errores (404, 500, 403, 405, 406 y otros) | 404 y 403 sencillos; el resto no existe | Gabriel |
-| Menú lateral y barra superior | Estilo base | Gabriel |
-| `/productos` (lista, alta y ficha), `/categorias`, `/proveedores`, `/compras` | Estilo base | Gabriel |
-| `/dashboard` | **Sin diseñar** | Adriana y Yakeli (bloque A) |
-| `/reportes` | **No existe** | Adriana y Yakeli (bloque A) |
-| `/usuarios` | **Sin diseñar** | Adriana y Yakeli (bloque A) |
-| `/ventas/nueva` | **No existe** | Adriana y Yakeli (bloque B) |
-| `/ventas`, `/ventas/[id]`, `/clientes`, `/clientes/[id]` | Estilo base | Adriana y Yakeli (bloque B) |
-| Tienda: "Mi reserva", contacto y ubicación | **No existen** | Oscar |
+| `/`, `/catalogo`, `/catalogo/[slug]` | **Propio** | Oscar |
+| `/login`, errores, menú lateral y barra superior | **Propio** | Gabriel |
+| `/productos`, `/categorias`, `/proveedores`, `/compras` | **Propio** | Gabriel |
+| `/dashboard`, `/reportes`, `/usuarios` | Base, **por rediseñar** | Gabriel |
+| `/ventas/nueva`, `/ventas`, `/ventas/[id]` | Base, **por rediseñar** | Gabriel |
+| `/clientes`, `/clientes/[id]` | Base, **por rediseñar** | Gabriel |
+| Tienda: "Mi reserva", contacto y ubicación | **No existen**; dependen de lo que se decida con backend | Por definir |
 
 ## 9. Lo que se le pidió al backend
 
@@ -234,24 +208,19 @@ El detalle, con el estado de cada punto, está en **`docs/pendientes-backend.md`
 | Contrato de auth y usuarios en `docs/API.md` | **Hecho** |
 | Rutas de usuarios (listar, crear, editar y desbloquear; solo admin) | **Hecho** |
 | Rutas de dashboard y reportes (`/reportes/resumen` y `/reportes/productos-mas-vendidos`) | **Hecho** |
-| Rutas públicas para la tienda (catálogo sin sesión) | **Nuevo**, por conversar |
+| Rutas públicas para la tienda (catálogo sin sesión) | **Hecho** (`/tienda`); falta conectarlas en el frontend |
 | Reservas de la tienda | **Nuevo**, por decidir |
 | CORS con la URL de Vercel | Pendiente |
 
 ## 10. Quién toca qué
 
-| Persona | Archivos en `src/` |
-|---|---|
-| Oscar | `app/layout.js`, `app/globals.css`, `app/robots.js`, `app/(tienda)/`, `components/ui/`, `components/tienda/`, `context/`, `hooks/`, `lib/`, mocks y services de `auth` y `tienda`, `tailwind.config.js`, `package.json`, `next.config.js` |
-| Gabriel | `app/(publico)/`, `app/not-found.js`, `app/error.js`, `app/global-error.js`, `app/errores/`, `app/(panel)/layout.js`, `app/(panel)/error.js`, `productos/`, `categorias/`, `proveedores/`, `compras/`, `components/layout/`, `components/inventario/`, `components/errores/`, mocks y services de inventario |
-| Adriana y Yakeli · bloque A | `app/(panel)/dashboard/`, `reportes/`, `usuarios/`, `components/dashboard/`, `components/reportes/`, `components/usuarios/`, mocks y services de `reportes` y `usuarios` |
-| Adriana y Yakeli · bloque B | `app/(panel)/ventas/`, `clientes/`, `components/ventas/`, `components/clientes/`, mocks y services de `ventas`, `pagos` y `clientes` |
+En esta etapa **Gabriel (Haro) puede modificar todo `tecnifix-frontend/`**. Los demás avisan antes de editar una
+pantalla, para no pisarse.
 
-`services/fechas-lima.js` lo usan los dos bloques: avisarse antes de cambiarlo.
-
+- Antes de tocar la tienda o archivos compartidos (`app/globals.css`, `tailwind.config.js`, `components/ui/`,
+  `context/`, `lib/`, `package.json`), Gabriel avisa a Oscar.
 - El equipo frontend trabaja directo en `main`: `git pull --rebase origin main` antes de cada commit y de cada push.
-- Si necesitas una función de otro, la **importas**; si le falta algo, se lo pides a su dueño.
-- Solo Oscar instala paquetes (`package.json` y `package-lock.json`).
+- Si se instala un paquete, se avisa al equipo para que corra `npm install`.
 - Nadie del equipo frontend toca `tecnifix-backend/`: lo que se necesita se anota en `docs/pendientes-backend.md`.
 - Las notas de trabajo van en `notas/` de la raíz (no se sube).
 

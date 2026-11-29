@@ -4,9 +4,8 @@ Interfaz web que consume la API del backend (`Sistema_de_Gestion_de_Ventas/tecni
 **App Router** de Next.js 14, **Tailwind CSS 3** y componentes **shadcn/ui** (en JavaScript).
 
 > [!IMPORTANT]
-> **Equipo frontend: lean sus páginas antes de empezar.**
-> [Gabriel (Haro)](equipo-frontend/guia-diseno-gabriel.md) · [Adriana y Yakeli](equipo-frontend/guia-diseno-ventas.md) ·
-> [guía del equipo](equipo-frontend/README.md)
+> **Pendiente del frontend: [lo que le toca a Gabriel (Haro)](equipo-frontend/guia-diseno-gabriel.md).**
+> Léelo antes de empezar. Estado del equipo: [guía del equipo](equipo-frontend/README.md).
 
 ## Cómo correr
 
