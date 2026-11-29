@@ -11,25 +11,29 @@ seguir escalando (rate limiting, roles más finos, etc. se añaden sobre esta mi
 
 Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
 
+**Demo en línea:** https://tecnifix-frontend.vercel.app (frontend con datos de prueba)
+
 | Módulo | Backend | Frontend | Responsables (backend · frontend) |
 |---|---|---|---|
 | Base de datos (11 tablas y datos de prueba) | ✅ | — | Rony |
-| Login y permisos por rol | ✅ Login, bloqueo, límite de intentos y roles | ✅ Login y menú por rol | Rony · Oscar (diseño: Gabriel) |
+| Login y permisos por rol | ✅ Login, bloqueo, límite de intentos y roles | ✅ Login rediseñado y menú por rol | Rony · Oscar y Gabriel |
+| Páginas de error | ✅ Errores en JSON, sin detalles internos | ✅ 404 y 500 ilustradas, 403 en el panel y vistas de 405, 406 y otros | Rony · Gabriel |
 | Usuarios | ✅ | ⬜ En construcción | Rony · Yakeli y Adriana |
-| Categorías y proveedores | ✅ | ✅ Listados, alta y edición | Jerónimo · Gabriel |
-| Productos | ✅ | ✅ Listado, alta, detalle, edición y estado | Jerónimo · Gabriel |
-| Compras, ajustes y kardex | ✅ | ✅ Registro y consulta de compras, ajustes y kardex | Jerónimo · Gabriel |
+| Categorías y proveedores | ✅ | ✅ Listados, alta y edición, rediseñados | Jerónimo · Gabriel |
+| Productos | ✅ | ✅ Listado, alta, detalle, edición y estado, rediseñados | Jerónimo · Gabriel |
+| Compras, ajustes y kardex | ✅ | ✅ Registro y consulta de compras, ajustes y kardex, rediseñados | Jerónimo · Gabriel |
 | Alerta de stock mínimo | ✅ Correo opcional | ✅ Indicador y filtro de stock bajo en Productos | Jerónimo · Gabriel |
 | Clientes | ✅ | 🟡 Lista, alta, edición y ficha | Yakeli y Adriana |
-| Ventas | ✅ | 🟡 Historial y comprobante; **falta la caja** | Yakeli y Adriana |
-| Pagos y reportes | ✅ | 🟡 Funciones listas; **faltan las pantallas** | Yakeli y Adriana |
-| Dashboard | ✅ Usa los reportes | ⬜ Sin diseñar | Yakeli y Adriana |
+| Ventas | ✅ | 🟡 Caja, historial y comprobante; falta corregir la boleta sin cliente | Yakeli y Adriana |
+| Pagos y reportes | ✅ | 🟡 Pago simulado en la caja; **falta la pantalla de reportes** | Yakeli y Adriana |
+| Dashboard | ✅ Usa los reportes | ⬜ Pendiente | Yakeli y Adriana |
 | Despliegue | ⬜ Backend y base | 🟡 Demo en Vercel con datos de prueba | Rony · Oscar |
 | Tienda pública | 🟡 Catálogo listo; faltan reservas | 🟡 Con datos de prueba | Jerónimo · Oscar |
 | Pruebas automáticas en cada push (GitHub Actions) | ✅ | ✅ Lint y build | Rony |
 
 Con la API real se probaron en el navegador (29/11): compra, historial y comprobante de
-venta, alta de cliente y anulación.
+venta, alta de cliente y anulación. La caja y las pantallas rediseñadas se revisaron con
+datos de prueba en los tres roles; falta repetirlo con la API real.
 
 ## Lo que falta (importante)
 
@@ -37,18 +41,21 @@ En orden de urgencia:
 
 | # | Pendiente | Quién | Listo cuando |
 |---|---|---|---|
-| 1 | Caja `/ventas/nueva` | Yakeli y Adriana (bloque B) | Se registra una venta desde la pantalla y baja el stock |
-| 2 | Dashboard y reportes | Yakeli y Adriana (bloque A) | Muestran las ventas hechas |
-| 3 | Pantalla de usuarios | Yakeli y Adriana (bloque A) | El admin crea un usuario y este inicia sesión |
-| 4 | Probar todo con la API real y los tres roles | Todos | `NEXT_PUBLIC_USE_MOCKS=false` sin errores |
-| 5 | Decidir y preparar el despliegue del backend y la base | Rony, con el docente | La demo funciona en la nube, o el docente acepta la local |
-| 6 | Presentación: guion, diapositivas y diagramas al día | Todos | Ensayo completo |
-| 7 | Probar las **pantallas** de inventario con la API real en los tres roles (la API ya está probada) | Jerónimo | Sin errores, con el stock correcto |
-| 8 | Probar el correo de stock mínimo con un servidor SMTP real | Jerónimo | Llega el aviso al administrador |
-| 9 | Conectar la tienda al catálogo público, ya disponible en `/tienda` (opcional) | Oscar | La tienda muestra el stock de la base |
+| 1 | Dashboard y reportes | Yakeli y Adriana (bloque A) | Muestran las ventas hechas |
+| 2 | Pantalla de usuarios | Yakeli y Adriana (bloque A) | El admin crea un usuario y este inicia sesión |
+| 3 | Probar la caja con la API real | Yakeli y Adriana (bloque B) | Se registra una venta desde la pantalla y baja el stock |
+| 4 | Boleta sin cliente: hoy el comprobante deja el nombre vacío con un enlace roto | Yakeli y Adriana (bloque B) | El comprobante indica que no hay cliente y no enlaza |
+| 5 | Probar todo con la API real y los tres roles | Todos | `NEXT_PUBLIC_USE_MOCKS=false` sin errores |
+| 6 | Decidir y preparar el despliegue del backend y la base | Rony, con el docente | La demo funciona en la nube, o el docente acepta la local |
+| 7 | Presentación: guion, diapositivas y diagramas al día | Todos | Ensayo completo |
+| 8 | Probar las **pantallas** de inventario con la API real en los tres roles (la API ya está probada) | Jerónimo | Sin errores, con el stock correcto |
+| 9 | Probar el correo de stock mínimo con un servidor SMTP real | Jerónimo | Llega el aviso al administrador |
+| 10 | Conectar la tienda al catálogo público, ya disponible en `/tienda` (opcional) | Oscar | La tienda muestra el stock de la base |
 
-Después, si queda tiempo: diseño de las demás pantallas (Gabriel), catálogo público y
-reservas de la tienda (Oscar y backend). El reparto de pantallas está en la
+Ya están diseñados la tienda (Oscar) y el login, las páginas de error, el menú del panel y
+el inventario (Gabriel). Faltan el dashboard, reportes y usuarios, y el rediseño de ventas
+y clientes (Yakeli y Adriana). Después, si queda tiempo: reservas de la tienda (Oscar y
+backend). El reparto de pantallas está en la
 [guía del frontend](tecnifix-frontend/equipo-frontend/README.md).
 
 Detalle y pendientes: [backend](tecnifix-backend/equipo-backend/README.md) ·
