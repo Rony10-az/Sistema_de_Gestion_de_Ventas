@@ -14,8 +14,8 @@ Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 | Módulo | Backend | Frontend | Responsables (backend · frontend) |
 |---|---|---|---|
 | Base de datos (11 tablas y datos de prueba) | ✅ | — | Rony |
-| Login y permisos por rol | 🟡 Login y `verificarRol` listos; faltan 401 y bloqueo | ✅ Login y menú por rol | Rony · Oscar |
-| Usuarios | ⬜ | ⬜ | Rony · Oscar |
+| Login y permisos por rol | 🟡 Login, 401 y `verificarRol` listos; falta el bloqueo | ✅ Login y menú por rol | Rony · Oscar |
+| Usuarios | ✅ | ⬜ | Rony · Oscar |
 | Categorías y proveedores | ✅ | ✅ Listados, alta y edición | Jerónimo · Gabriel |
 | Productos | ✅ | ✅ Listado, alta, detalle, edición y estado | Jerónimo · Gabriel |
 | Compras, ajustes y kardex | ✅ | ✅ Registro y consulta de compras, ajustes y kardex | Jerónimo · Gabriel |
@@ -101,7 +101,8 @@ dominio, con parámetros dinámicos donde corresponde:
 
 | Dominio | Rutas |
 |---|---|
-| Auth | `POST /auth/register` · `POST /auth/login` |
+| Auth | `POST /auth/login` |
+| Usuarios | `GET` `POST /usuarios` · `PUT /usuarios/:id` · `PATCH /usuarios/:id/desbloquear` |
 | Categorías | `GET` `POST /categorias` · `PUT /categorias/:id` |
 | Proveedores | `GET` `POST /proveedores` · `PUT /proveedores/:id` |
 | Productos | `GET` `POST /productos` · `GET` `PUT` `DELETE /productos/:id` |

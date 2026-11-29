@@ -55,7 +55,7 @@ Usuarios de prueba (contraseña `tecnifix123`, solo local): `admin@tecnifix.pe`,
 Las carpetas de capas van en inglés, los módulos en español y los archivos siguen la
 forma `modulo.capa.js` (ej. `productos.service.js`). Módulos previstos: `auth`,
 `usuarios`, `productos`, `categorias`, `proveedores`, `compras`, `inventario`,
-`clientes`, `ventas`, `pagos` y `reportes`. Todavía no existe `usuarios`.
+`clientes`, `ventas`, `pagos` y `reportes`.
 
 ## Dominios (módulos del negocio)
 
@@ -65,7 +65,8 @@ intencional: si un dominio crece mucho, se puede mover tal cual a su propio
 microservicio (ver el README raíz del proyecto, sección "Fase actual vs. arquitectura
 objetivo").
 
-- **auth** — registro, login y emisión/verificación de JWT.
+- **auth** — inicio de sesión y emisión/verificación de JWT.
+- **usuarios** — el admin crea, edita, desactiva y desbloquea cuentas.
 - **categorias** y **proveedores** — alta, edición y búsqueda.
 - **productos** — catálogo: alta, edición, desactivación, búsqueda y filtros.
 - **compras** — entrada de mercadería: sube el stock y anota el kardex.
@@ -79,8 +80,12 @@ objetivo").
 ## Rutas (sin prefijo `/api/`)
 
 ```
-POST   /auth/register
 POST   /auth/login
+
+GET    /usuarios
+POST   /usuarios
+PUT    /usuarios/:id
+PATCH  /usuarios/:id/desbloquear
 
 GET    /categorias
 POST   /categorias

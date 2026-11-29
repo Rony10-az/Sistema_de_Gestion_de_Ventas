@@ -24,11 +24,12 @@ Cambios de roles sobre inventario:
 
 ### Base, usuarios y seguridad (Rony)
 
-- [ ] Login: 401 con clave incorrecta (hoy 400)
+- [x] Login: 401 con clave incorrecta y cuentas desactivadas
 - [ ] Bloqueo tras 5 intentos fallidos (423) y límite de peticiones
-- [ ] Rutas de usuarios (solo admin) y quitar `/auth/register`
+- [x] Rutas de usuarios (solo admin) y se quitó `/auth/register`
+- [ ] Cortar las sesiones abiertas de un usuario desactivado
 - [ ] Errores inesperados con 500 (hoy 400)
-- [ ] Contrato de auth en `docs/API.md`
+- [x] Contrato de auth y usuarios en `docs/API.md`
 - [ ] Despliegue y `CORS_ORIGIN` con la URL del frontend en Vercel
 
 ### Clientes, ventas, pagos y reportes (Yakeli y Adriana)
@@ -50,9 +51,11 @@ Los pedidos completos están en
 
 ### Respuestas a los pedidos de frontend
 
-- **Pedido 1, login con 401:** sigue pendiente, a cargo de Rony (ver "Base, usuarios y seguridad").
+- **Pedido 1, login con 401:** hecho. El 423 por bloqueo sigue pendiente.
+- **Pedido 3, usuarios:** hecho, como se propuso (ver [`docs/API.md`](../../docs/API.md)).
+  `/auth/register` ya no existe: se puede quitar `register` de `services/auth.service.js`.
 - **Pedido 2, contrato:** ya están en [`docs/API.md`](../../docs/API.md) clientes, ventas,
-  pagos y reportes. El contrato de auth sigue pendiente (Rony).
+  pagos y reportes. El de auth y usuarios también.
   - `POST /ventas` recibe `cliente_id` (opcional en una boleta; obligatorio y con RUC en una
     factura), `tipo_comprobante`, `metodo_pago` (`efectivo`, `tarjeta` o `yape`),
     `referencia_pago` (solo con tarjeta) e `items`. Guarda venta y pago juntos y responde la

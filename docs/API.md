@@ -37,7 +37,7 @@ Hoy un fallo inesperado del servidor también responde 400.
 
 ## Permisos por rol
 
-Todas las rutas, salvo `/auth/login` y `/auth/register`, exigen sesión. Sin sesión
+Todas las rutas, salvo `/auth/login`, exigen sesión. Sin sesión
 responden 401 y con un rol no permitido, 403.
 
 | Rutas | Admin | Vendedor | Almacenero |
@@ -50,6 +50,67 @@ El vendedor recibe 404 al pedir una venta de otro usuario. Los permisos de inven
 están en la sección siguiente.
 
 En el backend se aplica con `verificarRol`, después de `authMiddleware`.
+
+---
+
+# Inicio de sesión
+
+`POST /auth/login` (sin sesión):
+
+```json
+{ "email": "admin@tecnifix.pe", "password": "..." }
+```
+
+Responde 200:
+
+```json
+{ "token": "...", "usuario": { "id": 1, "nombre": "Rosa Quispe", "email": "admin@tecnifix.pe", "rol": "admin" } }
+```
+
+Errores: 400 (falta el correo o la contraseña, con `campos`) y 401 (correo o contraseña
+incorrectos, o cuenta desactivada). No hay registro público: las cuentas las crea el admin.
+
+---
+
+# Usuarios
+
+Solo `admin`. Cada usuario:
+
+```json
+{
+  "id": 4,
+  "nombre": "Ana Pérez",
+  "email": "ana@example.com",
+  "rol": "vendedor",
+  "activo": true,
+  "intentos_fallidos": 0,
+  "bloqueado_hasta": null,
+  "creado_en": "2026-11-29T15:00:00.000Z"
+}
+```
+
+La contraseña nunca se devuelve.
+
+| Método | Ruta | Hace |
+|---|---|---|
+| GET | `/usuarios?buscar=&pagina=&limite=` | Lista paginada; `buscar` usa nombre o correo |
+| POST | `/usuarios` | Crea (201) con `nombre`, `email`, `password` y `rol` |
+| PUT | `/usuarios/:id` | Edita `nombre` y `rol`; `activo` y `password` solo si se envían |
+| PATCH | `/usuarios/:id/desbloquear` | Pone los intentos en 0 y quita el bloqueo |
+
+| Campo | Regla |
+|---|---|
+| `nombre` | De 3 a 120 caracteres |
+| `email` | Formato de correo, único sin distinguir mayúsculas. No se puede editar |
+| `password` | Mínimo 8 caracteres |
+| `rol` | `admin`, `vendedor` o `almacenero` |
+| `activo` | `true` o `false` |
+
+No hay `DELETE`: un usuario se desactiva. Un usuario desactivado no puede iniciar sesión,
+pero un token que ya tenía sigue valiendo hasta que venza.
+
+Errores: 400, 401, 403 (no es admin, o intenta desactivarse o cambiar su propio rol),
+404 y 409 (correo repetido).
 
 ---
 
