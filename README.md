@@ -9,7 +9,7 @@ seguir escalando (rate limiting, roles más finos, etc. se añaden sobre esta mi
 
 ## Estado del proyecto
 
-Actualizado al 27 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
+Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
 
 | Módulo | Backend | Frontend | Responsables (backend · frontend) |
 |---|---|---|---|
@@ -20,9 +20,9 @@ Actualizado al 27 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 | Productos | ✅ | 🟡 Páginas base | Jerónimo · Gabriel |
 | Compras, ajustes y kardex | ✅ | ⬜ | Jerónimo · Gabriel |
 | Alerta de stock mínimo | ✅ Correo opcional | ⬜ | Jerónimo · Gabriel |
-| Clientes | 🟡 CRUD básico con permisos | 🟡 Con datos de prueba | Jacqueline y Chinchaiguara |
-| Ventas | 🟡 Falta total, detalle y stock | 🟡 Historial y comprobante con datos de prueba | Jacqueline y Chinchaiguara |
-| Pagos y reportes | ⬜ | ⬜ | Jacqueline y Chinchaiguara |
+| Clientes | ✅ | 🟡 Con datos de prueba | Jacqueline y Chinchaiguara |
+| Ventas | ✅ | 🟡 Historial y comprobante con datos de prueba | Jacqueline y Chinchaiguara |
+| Pagos y reportes | ✅ | ⬜ | Jacqueline y Chinchaiguara |
 | Tienda pública | ⬜ Por conversar | 🟡 Con datos de prueba | Por definir · Oscar |
 | Pruebas automáticas en cada push (GitHub Actions) | ✅ | ✅ Lint y build | Rony |
 

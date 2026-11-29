@@ -6,5 +6,5 @@ responden 400 con `{ "error": "Datos inválidos", "campos": { } }`.
 
 | Módulo | Estado |
 |---|---|
-| `categorias`, `proveedores`, `productos`, `compras`, `inventario` | ✅ |
-| `auth`, `clientes`, `ventas` | ⬜ |
+| `categorias`, `proveedores`, `productos`, `compras`, `inventario`, `clientes`, `ventas`, `pagos`, `reportes` | ✅ |
+| `auth` | ⬜ |

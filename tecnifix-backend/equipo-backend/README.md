@@ -3,7 +3,7 @@
 Qué está listo, qué falta y cómo trabajar. No escribas aquí contraseñas, tokens ni datos
 personales: todo el que tenga acceso al repositorio puede leerlo.
 
-Actualizado al 27 de noviembre de 2026.
+Actualizado al 29 de noviembre de 2026.
 
 ## 1. Listo
 
@@ -33,12 +33,12 @@ Cambios de roles sobre inventario:
 
 ### Clientes, ventas, pagos y reportes (Jacqueline y Chinchaiguara)
 
-- [ ] Clientes: validación, DNI o RUC, búsqueda, paginación, 404 e historial
-- [ ] Ventas: IGV, detalle, pago y descuento de stock en **una sola transacción**
-- [ ] Anulación de ventas (devuelve el stock)
-- [ ] `/pagos/simular`: solo aprueba o rechaza; `POST /ventas` guarda venta y pago
-- [ ] Dashboard y reportes
-- [ ] Contrato de clientes, ventas y pagos en `docs/API.md`
+- [x] Clientes: validación, DNI o RUC, búsqueda, paginación, 404 e historial
+- [x] Ventas: IGV, detalle, pago y descuento de stock en **una sola transacción**
+- [x] Anulación de ventas (devuelve el stock): `PATCH /ventas/:id/anular`, solo admin
+- [x] `/pagos/simular`: solo aprueba o rechaza; `POST /ventas` guarda venta y pago
+- [x] Dashboard y reportes: `/reportes/resumen` y `/reportes/productos-mas-vendidos`
+- [x] Contrato de clientes, ventas, pagos y reportes en `docs/API.md`
 
 ### Por conversar con frontend
 
@@ -47,6 +47,24 @@ Cambios de roles sobre inventario:
 
 Los pedidos completos están en
 [`docs/pendientes-backend.md`](../../docs/pendientes-backend.md).
+
+### Respuestas a los pedidos de frontend
+
+- **Pedido 1, login con 401:** sigue pendiente, a cargo de Rony (ver "Base, usuarios y seguridad").
+- **Pedido 2, contrato:** ya están en [`docs/API.md`](../../docs/API.md) clientes, ventas,
+  pagos y reportes. El contrato de auth sigue pendiente (Rony).
+  - `POST /ventas` recibe `cliente_id` (opcional en una boleta; obligatorio y con RUC en una
+    factura), `tipo_comprobante`, `metodo_pago` (`efectivo`, `tarjeta` o `yape`),
+    `referencia_pago` (solo con tarjeta) e `items`. Guarda venta y pago juntos y responde la
+    venta completa, con `serie_numero`, `subtotal`, `igv`, `total` e `items`.
+  - Sin stock responde 409 con el producto: `Stock insuficiente para <producto>`.
+  - `POST /pagos/simular` solo aprueba o rechaza y no guarda nada. La tarjeta se rechaza
+    únicamente con la referencia de prueba `4000000000000002`; `POST /ventas` aplica la
+    misma regla.
+  - Anulación: `PATCH /ventas/:id/anular`, solo admin, con `{ "motivo": "..." }` opcional.
+    Devuelve el stock y deja una entrada en el kardex.
+  - Reportes: `/reportes/resumen` y `/reportes/productos-mas-vendidos`, con las rutas de
+    `docs/frontend-vistas.md`.
 
 ## 3. Cómo está organizado
 
@@ -77,7 +95,7 @@ Nombres: `modulo.capa.js` (ej. `ventas.service.js`).
 Está terminada cuando valida los datos, comprueba el rol, responde con el formato
 acordado, tiene pruebas y está documentada.
 
-Un cambio en la base es una migración nueva (`003_...sql` en adelante); no se edita una ya subida.
+Un cambio en la base es una migración nueva (`005_...sql` en adelante); no se edita una ya subida.
 Los commits siguen la forma `tipo(backend): resumen`, con viñetas que expliquen los cambios.
 
 ## 5. Formato de respuestas
@@ -94,7 +112,7 @@ insuficiente o duplicado), 423 (cuenta bloqueada).
 
 Roles: `admin`, `vendedor`, `almacenero`. Rutas sin prefijo `/api/`.
 
-Inventario ya cumple el formato. Clientes y ventas todavía devuelven listas simples.
+Inventario, clientes y ventas ya cumplen el formato.
 
 ## 6. Ponerlo a funcionar
 

@@ -31,7 +31,7 @@ npm run dev               # nodemon, recarga automática en http://localhost:400
 Cada integrante tiene su propia base local (PostgreSQL instalado o el de Docker, puerto
 5434). Lo aplicado se anota en la tabla `schema_migrations`, así que los comandos se
 pueden repetir sin duplicar. Un cambio en la base es un archivo nuevo numerado
-(`003_...sql` en adelante). Si ya tenías tablas creadas antes, usa otro `DB_NAME`.
+(`005_...sql` en adelante). Si ya tenías tablas creadas antes, usa otro `DB_NAME`.
 
 Usuarios de prueba (contraseña `tecnifix123`, solo local): `admin@tecnifix.pe`,
 `vendedor@tecnifix.pe` y `almacen@tecnifix.pe`.
@@ -55,8 +55,7 @@ Usuarios de prueba (contraseña `tecnifix123`, solo local): `admin@tecnifix.pe`,
 Las carpetas de capas van en inglés, los módulos en español y los archivos siguen la
 forma `modulo.capa.js` (ej. `productos.service.js`). Módulos previstos: `auth`,
 `usuarios`, `productos`, `categorias`, `proveedores`, `compras`, `inventario`,
-`clientes`, `ventas`, `pagos` y `reportes`. Todavía no existen `usuarios`, `pagos` ni
-`reportes`.
+`clientes`, `ventas`, `pagos` y `reportes`. Todavía no existe `usuarios`.
 
 ## Dominios (módulos del negocio)
 
@@ -72,7 +71,10 @@ objetivo").
 - **compras** — entrada de mercadería: sube el stock y anota el kardex.
 - **inventario** — ajustes de stock, kardex y alerta de stock mínimo.
 - **clientes** — datos de clientes que compran.
-- **ventas** — registro y consulta de ventas (cálculo y detalle pendientes).
+- **ventas** — registro, consulta y anulación de ventas: calcula IGV y total, guarda el
+  detalle y el pago, y descuenta el stock en una sola transacción.
+- **pagos** — simulación del cobro (`/pagos/simular`).
+- **reportes** — resumen de ventas y productos más vendidos.
 
 ## Rutas (sin prefijo `/api/`)
 
@@ -110,10 +112,16 @@ DELETE /clientes/:id
 GET    /ventas
 GET    /ventas/:id
 POST   /ventas
+PATCH  /ventas/:id/anular            (solo admin)
+
+POST   /pagos/simular
+
+GET    /reportes/resumen
+GET    /reportes/productos-mas-vendidos   (solo admin)
 ```
 
-Todas piden sesión, menos las de `/auth`. Cuerpos, respuestas, permisos y errores del
-inventario: [`../docs/API.md`](../docs/API.md).
+Todas piden sesión, menos las de `/auth`. Cuerpos, respuestas, permisos y errores de
+cada ruta: [`../docs/API.md`](../docs/API.md).
 
 ## Módulo de inventario
 
@@ -183,7 +191,7 @@ Se crean con `database/migrations/002_modelo_tecnifix.sql` (`npm run db:migrate`
 | `inventarioService.avisarStockBajo(items)` | Pedir la alerta después del `COMMIT` |
 
 Ejemplo de uso en [`equipo-backend/README.md`](equipo-backend/README.md#7-cómo-usa-ventas-el-inventario).
-El módulo de ventas todavía no las usa.
+El módulo de ventas las usa en `ventas.service.js` (venta y anulación).
 
 ### Correo de stock mínimo (opcional)
 
@@ -230,8 +238,8 @@ En Bruno es la petición `inventario / Ajustar stock`, cambiando esos valores.
   repetir la prueba, primero sube el stock con un ajuste positivo.
 - Si el envío falla, el ajuste se guarda igual y la consola muestra
   `No se pudo enviar el correo`.
-- Hoy se activa con ajustes de stock; con las ventas se activará cuando usen
-  `registrarSalida` y `avisarStockBajo`.
+- Se activa con los ajustes de stock y con las ventas (`registrarSalida` y
+  `avisarStockBajo`).
 
 ### Cómo probarlo
 
@@ -252,8 +260,7 @@ Los cinco módulos tienen pruebas unitarias y de integración en `tests/`; el co
 - [ ] Probar el correo con un servidor SMTP real
 - [x] Variables `SMTP_*` disponibles en Docker (`docker-compose.yml`)
 
-Dependen de otras partes: que ventas use las funciones de stock y las pantallas de
-inventario en el frontend.
+Depende de otra parte: las pantallas de inventario en el frontend.
 
 
 
