@@ -5,21 +5,27 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Buscador } from '@/components/ui/buscador';
 import { Button } from '@/components/ui/button';
+import { ConfirmarDialogo } from '@/components/ui/confirmar-dialogo';
 import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
 import { Paginacion } from '@/components/ui/paginacion';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FormularioCliente } from '@/components/clientes/FormularioCliente';
-import { actualizarCliente, crearCliente, existeDocumento, listarClientes } from '@/services/clientes.service';
+import { useAuth } from '@/hooks/useAuth';
+import {
+  actualizarCliente, crearCliente, eliminarCliente, existeDocumento, listarClientes,
+} from '@/services/clientes.service';
 
 const LIMITE = 10;
 
 export default function ClientesPage() {
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === 'admin';
   const [buscar, setBuscar] = useState('');
   const [pagina, setPagina] = useState(1);
   const [resultado, setResultado] = useState(null);
@@ -54,6 +60,18 @@ export default function ClientesPage() {
     else await crearCliente(datos);
     toast.success(editando ? 'Cliente actualizado' : 'Cliente creado');
     await cargar();
+  }
+
+  // Solo admin. Si el cliente tiene ventas, la API responde 409 y se muestra su mensaje.
+  async function eliminar(cliente) {
+    try {
+      await eliminarCliente(cliente.id);
+      toast.success('Cliente eliminado');
+      if (resultado.data.length === 1 && pagina > 1) setPagina(pagina - 1);
+      else await cargar();
+    } catch (e) {
+      toast.error(e.message || 'No se pudo eliminar el cliente');
+    }
   }
 
   const abrirNuevo = () => setFormulario({ abierto: true, cliente: null });
@@ -128,6 +146,20 @@ export default function ClientesPage() {
                       <Pencil aria-hidden="true" />
                       Editar
                     </Button>
+                    {esAdmin && (
+                      <ConfirmarDialogo
+                        titulo={`¿Eliminar a ${c.nombre}?`}
+                        descripcion="Esta acción no se puede deshacer. Si el cliente tiene ventas registradas, no se podrá eliminar."
+                        textoConfirmar="Eliminar cliente"
+                        peligro
+                        onConfirmar={() => eliminar(c)}
+                      >
+                        <Button variant="ghost" size="sm" aria-label={`Eliminar a ${c.nombre}`}>
+                          <Trash2 aria-hidden="true" />
+                          Eliminar
+                        </Button>
+                      </ConfirmarDialogo>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

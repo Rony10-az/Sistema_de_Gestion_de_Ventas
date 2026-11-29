@@ -4,21 +4,27 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmarDialogo } from '@/components/ui/confirmar-dialogo';
 import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
 import { Paginacion } from '@/components/ui/paginacion';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FormularioCliente } from '@/components/clientes/FormularioCliente';
-import { formatearFecha, formatearSoles } from '@/lib/formato';
-import { actualizarCliente, existeDocumento, listarVentasDeCliente, obtenerCliente } from '@/services/clientes.service';
+import { useAuth } from '@/hooks/useAuth';
+import { formatearSoles } from '@/lib/formato';
+import {
+  actualizarCliente, eliminarCliente, existeDocumento, listarVentasDeCliente, obtenerCliente,
+} from '@/services/clientes.service';
+import { formatearFechaLima } from '@/services/fechas-lima';
 
 const LIMITE = 10;
+const TIPOS = { boleta: 'Boleta', factura: 'Factura' };
 
 function Dato({ etiqueta, valor }) {
   return (
@@ -31,6 +37,8 @@ function Dato({ etiqueta, valor }) {
 
 export default function FichaClientePage() {
   const { id } = useParams();
+  const router = useRouter();
+  const { usuario } = useAuth();
   const [cliente, setCliente] = useState(null);
   const [cargandoCliente, setCargandoCliente] = useState(true);
   const [errorCliente, setErrorCliente] = useState(null);
@@ -80,6 +88,17 @@ export default function FichaClientePage() {
     await cargarCliente();
   }
 
+  // Solo admin. Si el cliente tiene ventas, la API responde 409 y se muestra su mensaje.
+  async function eliminar() {
+    try {
+      await eliminarCliente(id);
+      toast.success('Cliente eliminado');
+      router.push('/clientes');
+    } catch (e) {
+      toast.error(e.message || 'No se pudo eliminar el cliente');
+    }
+  }
+
   const volver = (
     <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2">
       <Link href="/clientes">
@@ -119,6 +138,20 @@ export default function FichaClientePage() {
           <Pencil aria-hidden="true" />
           Editar
         </Button>
+        {usuario?.rol === 'admin' && (
+          <ConfirmarDialogo
+            titulo={`¿Eliminar a ${cliente.nombre}?`}
+            descripcion="Esta acción no se puede deshacer. Si el cliente tiene ventas registradas, no se podrá eliminar."
+            textoConfirmar="Eliminar cliente"
+            peligro
+            onConfirmar={eliminar}
+          >
+            <Button variant="destructive">
+              <Trash2 aria-hidden="true" />
+              Eliminar
+            </Button>
+          </ConfirmarDialogo>
+        )}
       </EncabezadoPagina>
 
       <Card className="mb-6">
@@ -140,7 +173,7 @@ export default function FichaClientePage() {
 
       <h2 className="mb-3 text-lg font-semibold">Historial de ventas</h2>
 
-      {cargandoVentas && <TablaCargando columnas={4} filas={3} />}
+      {cargandoVentas && <TablaCargando columnas={5} filas={3} />}
 
       {!cargandoVentas && errorVentas && <EstadoError mensaje={errorVentas.message} onReintentar={cargarVentas} />}
 
@@ -154,6 +187,7 @@ export default function FichaClientePage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Comprobante</TableHead>
+                <TableHead>Tipo</TableHead>
                 <TableHead>Fecha</TableHead>
                 <TableHead className="text-right">Total</TableHead>
                 <TableHead>Estado</TableHead>
@@ -161,9 +195,18 @@ export default function FichaClientePage() {
             </TableHeader>
             <TableBody>
               {ventas.data.map((v) => (
-                <TableRow key={v.serie_numero}>
-                  <TableCell className="font-medium tabular-nums">{v.serie_numero}</TableCell>
-                  <TableCell>{formatearFecha(v.fecha)}</TableCell>
+                <TableRow key={v.id}>
+                  <TableCell className="font-medium tabular-nums">
+                    {v.id ? (
+                      <Link href={`/ventas/${v.id}`} className="hover:underline">
+                        {v.serie_numero}
+                      </Link>
+                    ) : (
+                      v.serie_numero
+                    )}
+                  </TableCell>
+                  <TableCell>{TIPOS[v.tipo_comprobante] ?? '—'}</TableCell>
+                  <TableCell>{formatearFechaLima(v.fecha)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatearSoles(v.total)}</TableCell>
                   <TableCell>
                     <Badge variant={v.estado === 'anulada' ? 'destructive' : 'secondary'}>
