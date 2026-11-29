@@ -14,7 +14,7 @@ Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 | Módulo | Backend | Frontend | Responsables (backend · frontend) |
 |---|---|---|---|
 | Base de datos (11 tablas y datos de prueba) | ✅ | — | Rony |
-| Login y permisos por rol | 🟡 Login, 401 y `verificarRol` listos; falta el bloqueo | ✅ Login y menú por rol | Rony · Oscar |
+| Login y permisos por rol | ✅ Login, bloqueo y permisos por rol | ✅ Login y menú por rol | Rony · Oscar |
 | Usuarios | ✅ | ⬜ | Rony · Oscar |
 | Categorías y proveedores | ✅ | ✅ Listados, alta y edición | Jerónimo · Gabriel |
 | Productos | ✅ | ✅ Listado, alta, detalle, edición y estado | Jerónimo · Gabriel |

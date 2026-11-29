@@ -25,10 +25,10 @@ Cambios de roles sobre inventario:
 ### Base, usuarios y seguridad (Rony)
 
 - [x] Login: 401 con clave incorrecta y cuentas desactivadas
-- [ ] Bloqueo tras 5 intentos fallidos (423) y límite de peticiones
+- [x] Bloqueo tras 5 intentos fallidos (423) y límite de peticiones en el login (429)
 - [x] Rutas de usuarios (solo admin) y se quitó `/auth/register`
-- [ ] Cortar las sesiones abiertas de un usuario desactivado
-- [ ] Errores inesperados con 500 (hoy 400)
+- [x] Cortar las sesiones abiertas de un usuario desactivado o con rol cambiado
+- [x] Errores inesperados con 500 sin detalles internos, y 404 en JSON
 - [x] Contrato de auth y usuarios en `docs/API.md`
 - [ ] Despliegue y `CORS_ORIGIN` con la URL del frontend en Vercel
 
@@ -51,7 +51,7 @@ Los pedidos completos están en
 
 ### Respuestas a los pedidos de frontend
 
-- **Pedido 1, login con 401:** hecho. El 423 por bloqueo sigue pendiente.
+- **Pedido 1, login con 401:** hecho. El 423 por bloqueo también.
 - **Pedido 3, usuarios:** hecho, como se propuso (ver [`docs/API.md`](../../docs/API.md)).
   `/auth/register` ya no existe: se puede quitar `register` de `services/auth.service.js`.
 - **Pedido 2, contrato:** ya están en [`docs/API.md`](../../docs/API.md) clientes, ventas,

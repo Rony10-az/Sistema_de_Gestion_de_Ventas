@@ -32,8 +32,12 @@ las suyas.
 | 403 | El rol no tiene permiso |
 | 404 | No existe |
 | 409 | Valor repetido o stock insuficiente |
+| 423 | Cuenta bloqueada por intentos fallidos |
+| 429 | Demasiados intentos de inicio de sesión desde la misma IP |
+| 500 | Fallo inesperado: responde `{ "error": "Error interno" }` |
 
-Hoy un fallo inesperado del servidor también responde 400.
+Una ruta que no existe responde 404 en JSON. En cada petición protegida se comprueba en la
+base que el usuario siga activo y se usa su rol actual; si no, responde 401.
 
 ## Permisos por rol
 
@@ -68,7 +72,8 @@ Responde 200:
 ```
 
 Errores: 400 (falta el correo o la contraseña, con `campos`) y 401 (correo o contraseña
-incorrectos, o cuenta desactivada). No hay registro público: las cuentas las crea el admin.
+incorrectos, o cuenta desactivada), 423 (cuenta bloqueada 15 minutos tras 5 intentos
+fallidos seguidos) y 429 (más de 20 fallos en 15 minutos desde la misma IP). No hay registro público: las cuentas las crea el admin.
 
 ---
 
@@ -106,8 +111,8 @@ La contraseña nunca se devuelve.
 | `rol` | `admin`, `vendedor` o `almacenero` |
 | `activo` | `true` o `false` |
 
-No hay `DELETE`: un usuario se desactiva. Un usuario desactivado no puede iniciar sesión,
-pero un token que ya tenía sigue valiendo hasta que venza.
+No hay `DELETE`: un usuario se desactiva. Desde ese momento no puede iniciar sesión y las
+sesiones que ya tenía dejan de valer.
 
 Errores: 400, 401, 403 (no es admin, o intenta desactivarse o cambiar su propio rol),
 404 y 409 (correo repetido).
