@@ -31,11 +31,35 @@ describe('auth.middleware', () => {
 });
 
 describe('error.middleware', () => {
-  test('usa el status del error y devuelve su mensaje', () => {
+  const manejar = (error) => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     const res = respuesta();
-    errorMiddleware(Object.assign(new Error('No existe'), { status: 404 }), {}, res, jest.fn());
-    expect(res.status).toHaveBeenCalledWith(404);
-    expect(res.json).toHaveBeenCalledWith({ error: 'No existe' });
+    errorMiddleware(error, {}, res, jest.fn());
+    return res;
+  };
+  const conDatos = (mensaje, extra) => Object.assign(new Error(mensaje), extra);
+
+  test('usa el status del error y devuelve su mensaje y sus campos', () => {
+    const res = manejar(conDatos('Datos inválidos', { status: 400, campos: { a: 'x' } }));
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: 'Datos inválidos', campos: { a: 'x' } });
+  });
+
+  test.each([
+    ['sin status', conDatos('relation "usuarios" does not exist')],
+    ['con status 500', conDatos('detalle interno', { status: 500 })],
+  ])('un fallo %s responde 500 sin detalles', (_caso, error) => {
+    const res = manejar(error);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: 'Error interno' });
+  });
+
+  test.each([
+    ['entity.parse.failed', 400, 'El cuerpo no es un JSON válido'],
+    ['entity.too.large', 413, 'El cuerpo es demasiado grande'],
+  ])('traduce el error %s', (type, status, mensaje) => {
+    const res = manejar(conDatos('Unexpected token', { type, status }));
+    expect(res.status).toHaveBeenCalledWith(status);
+    expect(res.json).toHaveBeenCalledWith({ error: mensaje });
   });
 });

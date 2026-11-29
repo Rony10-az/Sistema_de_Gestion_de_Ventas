@@ -25,6 +25,9 @@ app.use(express.json());
 // Todas las rutas del negocio (sin prefijo /api/), ver src/routes/index.js
 app.use('/', routes);
 
+// Ninguna ruta coincidió: se responde en JSON, no con la página de Express.
+app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
+
 // Manejador de errores centralizado: cualquier `next(error)` termina aquí.
 app.use(errorMiddleware);
 
