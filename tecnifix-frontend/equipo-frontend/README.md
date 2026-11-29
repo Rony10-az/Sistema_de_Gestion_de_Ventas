@@ -5,6 +5,9 @@ No escribas aquí contraseñas, tokens ni datos personales: todo el que tenga ac
 
 **Última actualización:** 29 de noviembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con datos de prueba)
 
+> **Gabriel (Haro):** ya puedes avanzar. Tus tareas nuevas son **Dashboard**, **Reportes** y el **diseño de tus pantallas de
+> inventario** (sección 7). Antes de empezar: `git pull --rebase origin main` y `npm install`.
+
 ## 1. Ponerlo a funcionar
 
 Requisitos: Node 22 y Git. Desde `tecnifix-frontend/`:
@@ -94,12 +97,22 @@ No pongas colores sueltos (`bg-purple-500`): usa las clases de abajo o los color
 Toda animación nueva debe respetar `prefers-reduced-motion` (las clases de arriba ya lo hacen).
 
 **Escenarios de la tienda:** una sección con la clase `th-escenario` y el hook `useEscenario` se queda fija mientras se
-desplaza y entrega su avance en la variable CSS `--p` (0 a 1). Solo se activa en pantallas de 1024 × 620 o más; en
-celular se muestra en columna. El scroll suave usa la librería `lenis` (corre `npm install` después de bajar los cambios).
+desplaza. Las piezas que se mueven se marcan con `{...anim('entra', 0.3)}` y el motor solo toca esas piezas (así el
+scroll no recalcula toda la sección). Solo se activa en pantallas de 1024 × 620 o más; en celular se muestra en columna.
 
-**Datos de ejemplo:** la campaña de temporada, el beneficio por referido, el programa de reciclaje, las reseñas y el
-contacto de la portada son inventados para la demostración (`mocks/tienda.mock.js`). Hay que confirmarlos o cambiarlos
-antes de presentarlos como reales. Los videos de fondo de `public/video/` son animaciones propias.
+**Fluidez:** no usar `backdrop-blur` ni `blur-*` en la tienda, no animar nada que quede oculto y poner `th-cerca` (con su
+alto aproximado en `--estimado`, sin contar el relleno) a las secciones normales largas.
+
+**Reflector:** las cajas `th-caja` y los títulos `th-titulo` reciben solos un destello (`movimiento/Brillos.jsx`).
+
+**Bóveda de la portada:** escena 3D con `three` en `components/tienda/boveda/` (los productos de cada pedestal se
+eligen en `BovedaHero.jsx`). En celular, con "menos movimiento" o sin gráficos se muestra la versión dibujada
+(`inicio/EscenaBoveda.jsx`). El scroll suave usa `lenis`. Corre `npm install` después de bajar los cambios.
+
+**Datos inventados:** el beneficio por referido, el programa de reciclaje, las reseñas, las calificaciones y el contacto de
+la portada son inventados para la demostración (`mocks/tienda.mock.js`), aunque en pantalla ya no dicen "ejemplo". Hay
+que reemplazarlos antes de usarlos como una tienda real. El contador de Navidad sí es real. Los videos de fondo de
+`public/video/` son animaciones propias.
 
 ## 4. Cómo agregar una pantalla
 
@@ -149,40 +162,50 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 | Productos: listado, alta, detalle, edición, activación y alerta de stock mínimo | **Listo** | Gabriel |
 | Categorías y proveedores: listado, alta y edición | **Listo** | Gabriel |
 | Compras: listado, registro y detalle. Ajustes de stock y kardex en el detalle de producto | **Listo** | Gabriel |
-| Caja (nueva venta), dashboard, reportes | Sin página (dashboard de ejemplo) | Pareja de ventas |
-| Usuarios | Página de ejemplo | Oscar |
+| Dashboard (hoy solo muestra el título) y reportes (sin página) | **Pendiente** | Gabriel |
+| Caja (nueva venta) | **Pendiente** (el backend ya está) | Pareja de ventas |
+| Usuarios | **Pendiente** ("Sección en construcción") | Oscar |
 
 ## 7. Lo que falta hacer, por persona
 
-### Gabriel · inventario
+> Dashboard y reportes estaban a nombre de la pareja de ventas y **pasan a Gabriel**. Gabriel: avisa a Yakeli y Adriana
+> antes de empezar, por si ya tienen algo avanzado.
 
-Las pantallas de inventario están implementadas. En modo de prueba, los cambios se guardan en el navegador.
-Con `NEXT_PUBLIC_USE_MOCKS=false`, usan la API documentada en `docs/API.md`.
+### Gabriel (Haro) · dashboard, reportes y diseño del inventario
 
-| Pantalla | Funcionalidad |
-|---|---|
-| `/productos` | Búsqueda por nombre o SKU, categoría, stock bajo y paginación |
-| `/productos/nuevo` y `/productos/[id]` | Alta, ficha, edición y estado. El formulario avisa si el precio de venta queda por debajo del costo |
-| Kardex en `/productos/[id]` | Movimientos paginados con stock resultante y referencia. Ajuste con motivo para administradores |
-| `/categorias` y `/proveedores` | Alta y edición en diálogo con aviso de nombre o RUC duplicado |
-| `/compras`, `/compras/nueva`, `/compras/[id]` | Búsqueda, registro con varias líneas, cálculo del total y entrada de stock en el kardex |
+Tus pantallas de inventario ya funcionan con datos de prueba y con la API real. Sigue en este orden:
 
-### Pareja de ventas (Yakeli y Adriana) · ventas y reportes
+| # | Tarea | De dónde salen los datos | Listo cuando |
+|---|---|---|---|
+| 1 | **Diseñar y programar `/dashboard`** según el rol | Admin: `GET /reportes/resumen` (hoy y mes), `GET /productos?stockBajo=true`, `GET /compras`. Vendedor: `GET /reportes/resumen` (solo las suyas). Almacenero: stock bajo y compras | Cada rol ve lo suyo, con carga, vacío y error, también en celular |
+| 2 | **Diseñar y programar `/reportes`** (solo admin) | `GET /reportes/resumen?desde=&hasta=` y `GET /reportes/productos-mas-vendidos` | Filtro de fechas (máximo 366 días), ventas por día, por vendedor, ticket promedio y ranking. Los gráficos usan la librería que instale Oscar |
+| 3 | **Mejorar el diseño** de `/productos`, `/productos/nuevo`, `/productos/[id]`, `/categorias`, `/proveedores`, `/compras`, `/compras/nueva` y `/compras/[id]` | Las mismas de hoy | Se ven parte de la misma marca que la tienda: tarjetas de resumen arriba, estados vacíos cuidados y aparición suave |
+
+Para los datos de prueba de dashboard y reportes crea `src/mocks/reportes.mock.js` y `src/services/reportes.service.js`
+con la misma forma de `docs/API.md` (sección "Reportes").
+
+**Estilo del panel:** usa `components/ui/`, `<EncabezadoPagina>` y las clases de `globals.css` (`degradado-marca`,
+`texto-marca`, `vidrio`, `etiqueta`, `shadow-brillo`, `animate-aparecer`). Las clases `th-` y el reflector son **solo de
+la tienda**; si los quieres en el panel, pídeselo a Oscar para pasarlos a los estilos comunes.
+
+### Pareja de ventas (Yakeli y Adriana) · caja, ventas y clientes
 
 | # | Pantalla | Listo cuando |
 |---|---|---|
-| 1 | `/ventas/nueva` (caja): buscar producto, carrito, cliente, boleta o factura, método de pago e IGV | Llega al comprobante; si falta stock muestra el 409 |
-| 2 | Anulación desde `/ventas/[id]` (solo admin) con motivo | La venta queda `anulada` y el stock vuelve |
-| 3 | `/dashboard` por rol | Admin: ventas del día y del mes, stock bajo y últimas compras. Vendedor: sus ventas. Almacenero: stock bajo y compras |
-| 4 | `/reportes`: ventas por día y por mes, productos más vendidos, con filtro de fechas | Gráficos y tabla con los mismos datos |
-| 5 | Cambiar los mocks de ventas al modelo nuevo (`fecha`, `serie_numero`, `estado`, pagos sin Plin) | Coincide con `docs/API.md` cuando backend lo publique |
+| 1 | `/ventas/nueva` (caja): buscar producto, carrito, cliente, boleta o factura, método de pago e IGV (`POST /ventas`, `POST /pagos/simular`) | Llega al comprobante; si falta stock muestra el 409 |
+| 2 | Corregir: el botón "Nueva venta" hoy muestra un error porque la página no existe | Abre la caja |
+| 3 | Corregir: una boleta sin cliente deja el nombre vacío y un enlace a `/clientes/null` | Dice "Sin cliente" y no enlaza |
+| 4 | Anulación desde `/ventas/[id]` (solo admin) pidiendo el **motivo** y mostrando quién anuló y cuándo | El motivo se envía y la venta queda `anulada` |
+| 5 | Botón eliminar en `/clientes` (solo admin, `DELETE /clientes/:id`) | Pide confirmación y muestra el 409 si tiene ventas |
+| 6 | Cambiar los mocks de ventas al modelo actual (`fecha`, `serie_numero`, `estado`, pagos sin Plin) | Coincide con `docs/API.md` |
+| 7 | Mejorar el diseño de `/clientes` y `/ventas` | Mismo estilo que el resto del panel |
 
 ### Oscar · base, tienda y usuarios
 
 | # | Tarea | Listo cuando |
 |---|---|---|
-| 1 | `/usuarios`: lista, alta y edición con rol, activar o desactivar (solo admin) | Valida correo y rol; no se puede desactivar a sí mismo |
-| 2 | Instalar la librería de gráficos para dashboard y reportes (propuesta: Recharts) | La pareja de ventas puede usarla |
+| 1 | Instalar la librería de gráficos para dashboard y reportes (propuesta: Recharts) | Gabriel puede usarla |
+| 2 | `/usuarios`: lista, alta y edición con rol, activar o desactivar (solo admin) | Valida correo y rol; no se puede desactivar a sí mismo |
 | 3 | Formulario de reserva de la tienda (nombre, DNI y teléfono) | Valida en el navegador y en el servidor |
 | 4 | Conectar la tienda a la API pública cuando backend la tenga (sección 9) | El catálogo muestra el stock de la base |
 | 5 | Mantener esta guía, revisar los push y desplegar en Vercel | La demo siempre muestra lo último de `main` |
@@ -193,19 +216,28 @@ Con `NEXT_PUBLIC_USE_MOCKS=false`, usan la API documentada en `docs/API.md`.
 - Probar cada pantalla con los tres roles y en el celular antes de subirla.
 - Guardar capturas en `notas/` para la presentación.
 
-## 8. Qué falta diseñar
+## 8. Estado del diseño y qué falta diseñar
 
-Antes de programar, conviene acordar cómo se verán estas pantallas (un boceto en papel o Figma basta). Todas usan la
-guía de estilo de la sección 3.
+| Página | Diseño hoy | Falta | Quién |
+|---|---|---|---|
+| `/`, `/catalogo`, `/catalogo/[slug]` | **Rediseñadas** (bóveda 3D, escenarios y reflector) | Ajustes de revisión | Oscar |
+| `/login` y menú del panel | **Diseñados** | — | Oscar |
+| `/dashboard` | **Sin diseñar** (solo el título) | Diseño completo por rol | Gabriel |
+| `/reportes` | **No existe** | Diseño completo | Gabriel |
+| `/ventas/nueva` | **No existe** | Diseño completo | Pareja de ventas |
+| `/usuarios` | **Sin diseñar** | Diseño completo | Oscar |
+| `/productos` (lista, alta y ficha), `/categorias`, `/proveedores`, `/compras` | Estilo base, sin diseño propio | Mejora visual | Gabriel |
+| `/clientes` y `/ventas` (listas y detalles) | Estilo base, sin diseño propio | Mejora visual | Pareja de ventas |
+| Tienda: "Mi reserva", contacto y ubicación | **No existen** | Diseño completo | Oscar |
 
-| Pantalla | Qué hay que decidir | Quién |
-|---|---|---|
-| Caja (`/ventas/nueva`) | Dos columnas: productos a la izquierda y carrito fijo a la derecha; cómo se elige cliente rápido; teclado para buscar por SKU | Pareja de ventas |
-| Dashboard | Qué tarjetas ve cada rol (números grandes con `Contador`), un gráfico de ventas de la semana y la lista de stock bajo | Pareja de ventas |
-| Reportes | Filtro de fechas, gráfico de barras por día o mes, ranking de productos y botón para imprimir | Pareja de ventas |
-| Usuarios | Tabla con rol en badge, estado activo y bloqueo por intentos fallidos | Oscar |
-| Tienda: reserva y seguimiento | Formulario de reserva y una página "Mi reserva" con su estado | Oscar |
-| Tienda: contacto y ubicación | Dirección, horario y mapa (sin datos personales reales) | Oscar |
+Antes de programar una pantalla nueva conviene acordar cómo se verá (un boceto en papel o Figma basta). Ideas de partida:
+
+| Pantalla | Qué hay que decidir |
+|---|---|
+| Dashboard | Qué tarjetas ve cada rol (números grandes), un gráfico de ventas de la semana y la lista de stock bajo |
+| Reportes | Filtro de fechas, barras por día, ranking de productos y botón para imprimir |
+| Caja | Dos columnas: productos a la izquierda y carrito fijo a la derecha; cliente rápido; búsqueda por SKU |
+| Usuarios | Tabla con rol en badge, estado activo y bloqueo por intentos fallidos |
 
 ## 9. Lo que se le pidió al backend
 
@@ -217,9 +249,10 @@ El detalle, con el estado de cada punto, está en **`docs/pendientes-backend.md`
 | Motivo del ajuste de stock | **Hecho** (columna `motivo`) |
 | Contrato y paginación de inventario | **Hecho** (`docs/API.md`) |
 | Login con clave incorrecta → 401 | Pendiente |
-| Contrato de auth, clientes, ventas y pagos en `docs/API.md` | Pendiente |
+| Contrato de clientes, ventas, pagos y reportes en `docs/API.md` | **Hecho** |
+| Contrato de auth en `docs/API.md` | Pendiente |
 | Rutas de usuarios (CRUD, solo admin) | Pendiente |
-| Rutas de dashboard y reportes | Pendiente |
+| Rutas de dashboard y reportes (`/reportes/resumen` y `/reportes/productos-mas-vendidos`) | **Hecho** |
 | Rutas públicas para la tienda (catálogo sin sesión) | **Nuevo**, por conversar |
 | Reservas de la tienda | **Nuevo**, por decidir |
 | CORS con la URL de Vercel | Pendiente |
@@ -229,8 +262,8 @@ El detalle, con el estado de cada punto, está en **`docs/pendientes-backend.md`
 | Persona | Archivos en `src/` |
 |---|---|
 | Oscar | `app/layout.js`, `app/robots.js`, `app/not-found.js`, `app/(publico)/`, `app/(tienda)/`, `app/(panel)/layout.js`, `app/(panel)/usuarios/`, `components/ui/`, `components/layout/`, `components/tienda/`, `context/`, `hooks/`, `lib/`, mocks y services de `auth`, `usuarios` y `tienda`, `package.json`, `next.config.js` |
-| Gabriel | `app/(panel)/productos/`, `categorias/`, `proveedores/`, `compras/`, `components/inventario/`, mocks y services de `productos`, `categorias`, `proveedores`, `compras`, `inventario` |
-| Pareja de ventas | `app/(panel)/clientes/`, `ventas/`, `dashboard/`, `reportes/`, `components/clientes/`, `ventas/`, `dashboard/`, mocks y services de `clientes`, `ventas`, `pagos`, `reportes` |
+| Gabriel | `app/(panel)/productos/`, `categorias/`, `proveedores/`, `compras/`, `dashboard/`, `reportes/`, `components/inventario/`, `components/dashboard/`, mocks y services de `productos`, `categorias`, `proveedores`, `compras`, `inventario`, `reportes` |
+| Pareja de ventas | `app/(panel)/clientes/`, `ventas/`, `components/clientes/`, `ventas/`, mocks y services de `clientes`, `ventas`, `pagos` |
 
 - El equipo frontend trabaja directo en `main`: `git pull --rebase origin main` antes de cada commit y de cada push.
 - Si necesitas una función de otro, la **importas**; si le falta algo, se lo pides a su dueño.
