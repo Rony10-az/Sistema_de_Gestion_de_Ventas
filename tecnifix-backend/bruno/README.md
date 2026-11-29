@@ -8,5 +8,7 @@
 
 Se usa el administrador de los datos de prueba (`admin@tecnifix.pe`).
 
-`ventas / Crear venta` usa el cliente 1 de los datos de prueba y deja una venta con
-total 0, porque el cálculo todavía no está programado.
+Las carpetas `ventas`, `pagos` y `reportes` registran, anulan y consultan ventas, y
+`tienda` prueba el catálogo público sin token.
+
+Si fallas la contraseña 5 veces, la cuenta se bloquea 15 minutos.

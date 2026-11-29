@@ -279,14 +279,14 @@ Los cinco módulos tienen pruebas unitarias y de integración en `tests/`; el co
 - [x] Compras, ajustes de stock y kardex
 - [x] Permisos por rol con `verificarRol`
 - [x] Funciones de stock para ventas
-- [x] Alerta de stock mínimo por correo (probada con envío simulado)
+- [x] Alerta de stock mínimo por correo (probada con envío simulado y un SMTP local)
 - [x] Pruebas, colección de Bruno y contrato en `docs/API.md`
 - [ ] Probar el correo con un servidor SMTP real
 - [x] Variables `SMTP_*` disponibles en Docker (`docker-compose.yml`)
 
-Depende de otra parte: las pantallas de inventario en el frontend.
+- [ ] Probar todas las pantallas de inventario con la API real
 
-
+Las pantallas de inventario ya existen en el frontend.
 
 ## Pruebas
 

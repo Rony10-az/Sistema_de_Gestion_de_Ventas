@@ -1,76 +1,45 @@
-# Para J Ortiz: cambios que afectan inventario
+# Para J Ortiz (inventario)
 
-Fecha: 27/11/2026. Commits en `main` hasta `419b508`.
+Actualizado al 29 de noviembre de 2026.
 
-**Estado: atendida** (ver la sección 6).
+**Estado de la nota del 27/11: cumplida.** No queda nada pendiente de aquel aviso.
 
-## 1. Antes de seguir trabajando
+## 1. Puntos del aviso anterior
 
-```powershell
-git pull --rebase origin main
-cd tecnifix-backend
-npm install
-npm run db:setup
-npm test
-```
-
-Si creaste tablas a mano, pueden diferir de las de la migración. Lo más seguro es usar
-una base nueva: cambia `DB_NAME` en tu `.env` y vuelve a ejecutar `npm run db:setup`.
-
-## 2. Qué se cambió en tus archivos
-
-En `src/routes/`: `productos`, `categorias`, `proveedores`, `compras` e `inventario`
-(`*.routes.js`). Se quitó la función provisional `soloRoles` y ahora usan `verificarRol`.
-**Los permisos y el mensaje de error 403 son los mismos.**
-
-```js
-const authMiddleware = require('../middlewares/auth.middleware');
-const verificarRol = require('../middlewares/rol.middleware');
-
-router.post('/', authMiddleware, verificarRol('admin', 'almacenero'), controlador.crear);
-```
-
-Los roles válidos son `admin`, `vendedor` y `almacenero`. Si una ruta declara otro, el
-servidor no arranca.
-
-También se editaron `docs/API.md` (sección "Permisos por rol") y la guía de backend.
-Tus services, repositories y validators no se modificaron.
-
-## 3. Qué más hay nuevo
-
-- **Migración:** `src/database/migrations/002_modelo_tecnifix.sql` crea las 11 tablas,
-  incluida `movimientos_inventario` con `motivo`. No la edites: un cambio va en `003`.
-- **Usuarios de prueba** (contraseña `tecnifix123`): `admin@tecnifix.pe`,
-  `vendedor@tecnifix.pe` y `almacen@tecnifix.pe`.
-- **Datos de prueba:** categoría `General`, un proveedor y tres productos.
-- **Bruno:** inicia sesión con el administrador.
-- **GitHub Actions:** cada push a `main` prueba el backend y compila el frontend.
-
-## 4. Cómo trabajamos
-
-Directamente en `main`. Antes de cada push: `git pull --rebase origin main` y `npm test`.
-Después, revisa la pestaña **Actions** del repositorio.
-
-Para cambios delicados (migraciones, roles, rutas compartidas o archivos de otra persona)
-se recomienda un Pull Request.
-
-## 5. Por revisar o coordinar
-
-- [x] Confirma que la migración coincide con lo que esperan tus módulos.
-- [x] Las ventas todavía no usan `registrarSalida` ni `registrarDevolucion`: avisa a quien
-  las programe si cambias esas funciones.
-- [ ] La pantalla de productos del frontend aún espera una lista simple; la API responde
-  `{ data, total, pagina, limite }`.
-
-Si algo de esto no te cuadra, avisa antes de cambiarlo.
-
-## 6. Respuesta de inventario (27/11/2026)
-
-| Punto | Resultado |
+| Punto | Estado |
 |---|---|
-| La migración coincide con los módulos | Confirmado: `db:setup` en una base nueva y 215 pruebas en verde (7 `todo`) |
-| `verificarRol` en las rutas de inventario | Revisado: las pruebas pasan |
-| `registrarSalida` y `registrarDevolucion` | Sin cambios; ventas todavía no las usa. Ejemplo en la [guía](../README.md#7-cómo-usa-ventas-el-inventario) |
-| Pantalla de productos del frontend | Sigue esperando una lista simple: debe leer `data` de `{ data, total, pagina, limite }` |
+| La migración coincide con tus módulos | ✅ Confirmado en tu respuesta del 27/11 |
+| `verificarRol` en las rutas de inventario | ✅ Revisado, con pruebas |
+| Ventas usa `registrarSalida` y `registrarDevolucion` | ✅ `ventas.service.js` las usa al vender y al anular |
+| La pantalla de productos lee `{ data, total, pagina, limite }` | ✅ Corregida en frontend |
 
-Para la base local se usan las migraciones con `npm run db:setup`.
+## 2. Requisitos de inventario
+
+| Requisito | Estado | Cómo se comprobó |
+|---|---|---|
+| Categorías, proveedores y productos | ✅ | Pruebas y flujo por API en los tres roles |
+| Compras, ajustes y kardex | ✅ | Pruebas y flujo por API |
+| Alerta de stock mínimo | ✅ | Servidor SMTP local de prueba |
+| Catálogo público de la tienda | ✅ | `/tienda`, con pruebas |
+| Pantallas con la API real | 🟡 Parcial | En el navegador: registrar compra, kardex y listados de productos, categorías y proveedores |
+| Correo con un proveedor real | ⬜ | Falta |
+
+## 3. Lo que te queda
+
+- [ ] En las pantallas: crear y editar productos, categorías y proveedores, desactivar y
+      ajustar stock, entrando con cada rol.
+- [ ] Probar el correo con un proveedor SMTP real (pasos en
+      [el README del backend](../../README.md#correo-de-stock-mínimo-opcional)). Las
+      credenciales van solo en tu `.env`.
+
+## 4. Cambios recientes que te afectan
+
+- **Sesiones:** `auth.middleware` ahora consulta en la base que el usuario siga activo y
+  usa su rol actual. En las pruebas se simula (`tests/helpers/sesion-simulada.js`), así
+  que tus pruebas no cambian.
+- **Errores:** un fallo inesperado responde 500 sin detalles; los tuyos con `status` y
+  `campos` se siguen mostrando igual.
+- **Tienda:** módulo nuevo `tienda`, que lee `productos` y `categorias` sin modificarlos.
+  Si cambias columnas de esas tablas, revisa `repositories/tienda.repository.js`.
+
+Antes de seguir: `git pull --rebase origin main`, `npm install` y `npm run db:setup`.

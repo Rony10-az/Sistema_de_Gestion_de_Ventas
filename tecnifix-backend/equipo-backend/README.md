@@ -13,12 +13,16 @@ Actualizado al 29 de noviembre de 2026.
 - [x] Categorías, proveedores y productos (`precio_compra`, `precio_venta`, stock mínimo)
 - [x] Compras, ajustes de stock y kardex, en transacción
 - [x] Alerta de stock mínimo por correo (opcional)
-- [x] Contrato de inventario y permisos en `docs/API.md`
+- [x] Usuarios (solo admin), bloqueo por intentos, límite de login y sesiones revocables
+- [x] Clientes, ventas, anulación, pago simulado y reportes
+- [x] Catálogo público de la tienda (`/tienda`)
+- [x] Errores sin detalles internos (500) y 404 en JSON
+- [x] Contrato de todas las rutas en `docs/API.md`
 - [x] Pruebas, colección de Bruno, Docker y GitHub Actions
 
 Detalle del inventario en [`../README.md`](../README.md#módulo-de-inventario).
 Cambios de roles sobre inventario:
-[nota para J Ortiz](para-j-ortiz/README.md) (atendida).
+Estado de inventario y avisos: [nota para J Ortiz](para-j-ortiz/README.md) (cumplida).
 
 ## 2. Pendiente
 
@@ -45,7 +49,7 @@ Cambios de roles sobre inventario:
 - [x] Flujo probado contra la API por rol: alta y edición, compra, ajuste, kardex y stock bajo
 - [x] Envío del correo de stock mínimo comprobado con un servidor SMTP local de prueba
 - [x] Catálogo público de la tienda: `/tienda/categorias`, `/tienda/productos` y `/tienda/productos/:id`
-- [ ] Probar las pantallas de inventario con la API real
+- [ ] Probar el resto de pantallas de inventario con la API real (crear, editar, desactivar, ajustar)
 - [ ] Probar el correo con un proveedor SMTP real (necesita sus credenciales en `.env`)
 
 > **Aviso para Jerónimo (29/11/2026):** se agregó el módulo `tienda`
