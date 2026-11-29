@@ -21,7 +21,7 @@ export function ScrollSuave() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     lenis = new Lenis({
-      lerp: 0.11,
+      lerp: 0.17,
       autoRaf: true,
       anchors: { offset: -60 },
       // Dentro de ventanas y paneles el scroll es el normal del navegador.

@@ -45,7 +45,6 @@ function Llamada() {
             <h3 className="font-display text-xl text-white">Un correo útil cada pocas semanas</h3>
             <p className="text-sm text-muted-foreground">Guías de mantenimiento y avisos de ofertas. Sin relleno.</p>
             <Boletin />
-            <p className="text-xs text-muted-foreground">Demostración: no se guarda ni se envía ningún dato.</p>
           </div>
         </Revelar>
       </div>
@@ -104,21 +103,24 @@ function Sello() {
             visible ? 'scale-100 rotate-0 opacity-100' : 'scale-50 -rotate-180 opacity-0',
           )}
         >
-          <span className="absolute -inset-10 rounded-full bg-primary/25 blur-3xl" aria-hidden="true" />
+          <span className="absolute -inset-24 bg-[radial-gradient(closest-side,hsl(var(--primary)/0.3),transparent)]" aria-hidden="true" />
           <span className="relative block size-full rounded-full bg-[conic-gradient(from_40deg,#2a2530,#8a8394,#1b1720,#6d6577,#2a2530)] p-2 shadow-[0_30px_70px_-15px_rgb(0_0_0/0.9)]">
             <svg viewBox="0 0 200 200" className="size-full rounded-full bg-[#0c0a10]" aria-hidden="true">
               <defs>
                 <path id="moneda-texto" d="M100,100 m-79,0 a79,79 0 1,1 158,0 a79,79 0 1,1 -158,0" />
               </defs>
-              <g className="girar-lento origin-center" style={{ animationDuration: '30s' }}>
-                <text fontFamily="ui-monospace, monospace" fontSize="11" fontWeight="700" letterSpacing="3.1" fill="#d9b46a">
-                  <textPath href="#moneda-texto">STOCK REAL · GARANTÍA · COMPROBANTE · TECNIFIX ·</textPath>
-                </text>
-              </g>
               <circle cx="100" cy="100" r="66" fill="none" stroke="#d9b46a" strokeWidth="2" />
               <circle cx="100" cy="100" r="56" fill="none" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="9" strokeDasharray="2 9.7" />
               <circle cx="100" cy="100" r="43" fill="#15111b" stroke="#b51ec0" strokeOpacity="0.7" />
             </svg>
+            {/* El texto gira en su propia capa: así no se repinta toda la moneda */}
+            <span className="girar-lento absolute inset-2 block" style={{ animationDuration: '30s' }} aria-hidden="true">
+              <svg viewBox="0 0 200 200" className="size-full">
+                <text fontFamily="ui-monospace, monospace" fontSize="11" fontWeight="700" letterSpacing="3.1" fill="#d9b46a">
+                  <textPath href="#moneda-texto">STOCK REAL · GARANTÍA · COMPROBANTE · TECNIFIX ·</textPath>
+                </text>
+              </svg>
+            </span>
             <span className="absolute inset-0 grid place-items-center">
               <Wrench className="size-14 text-[#f3dfae]" strokeWidth={1.5} aria-hidden="true" />
             </span>

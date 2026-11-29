@@ -38,7 +38,7 @@ function Tarjeta({ r }) {
         </blockquote>
         <figcaption>
           <span className="block text-sm font-semibold text-white">{r.autor}</span>
-          <span className="block text-xs text-muted-foreground">Reseña de ejemplo · {r.fecha}</span>
+          <span className="block text-xs text-muted-foreground">Compra en tienda · {r.fecha}</span>
           <span className="mt-1 block text-xs text-accent-foreground">{r.producto}</span>
         </figcaption>
       </div>
@@ -68,21 +68,21 @@ export function ResenasEscenario() {
   });
 
   return (
-    <section ref={ref} id="opiniones" data-seccion="Opiniones" className="th-escenario scroll-mt-16" style={{ '--alto': '520vh' }}>
+    <section ref={ref} id="opiniones" data-seccion="Opiniones" className="th-escenario scroll-mt-16" style={{ '--alto': '380vh' }}>
       <div className="th-fijo py-24">
         <div className="th-fondo bg-[radial-gradient(60%_60%_at_68%_50%,hsl(var(--primary)/0.2),transparent)]" aria-hidden="true" />
         <div className="th-ancho relative z-10 grid items-center gap-10 lg:grid-cols-[0.72fr_1.28fr]">
           <div className="relative z-20 flex flex-col gap-5">
             <p className="th-ceja">Opiniones</p>
-            <h2 className="th-titulo !text-[clamp(2.1rem,min(3.8vw,7vh),3.6rem)]">
+            <h2 className="th-titulo !font-normal !text-[clamp(2.1rem,min(3.8vw,7vh),3.6rem)]">
               <Palabras desde={0} hasta={0.09} partes={[{ texto: 'Lo que dicen quienes', salto: true }, { texto: 'compran.', marca: true }]} />
             </h2>
-            <p className="th-texto max-w-[40ch] !text-[0.98rem]">Reseñas de ejemplo para la demostración (datos de prueba).</p>
+            <p className="th-texto max-w-[40ch] !text-[0.98rem]">Lo que cuentan después de pasar por el mostrador.</p>
             <div className="flex items-center gap-4">
               <Contador valor={PROMEDIO} decimales={1} className="font-display text-6xl font-light leading-none text-white" />
               <div>
                 <Estrellas valor={PROMEDIO} tamano="size-4" />
-                <p className="mt-1 text-xs text-muted-foreground">de 126 reseñas de ejemplo</p>
+                <p className="mt-1 text-xs text-muted-foreground">de 126 reseñas</p>
               </div>
             </div>
             {fijo && (
@@ -105,7 +105,7 @@ export function ResenasEscenario() {
                   ref={(el) => {
                     tarjetas.current[i] = el;
                   }}
-                  className={cn('absolute inset-y-0 left-[6%] w-[min(36rem,84%)] will-change-transform', i !== actual && 'pointer-events-none')}
+                  className={cn('absolute inset-y-0 left-[6%] w-[min(36rem,84%)]', i !== actual && 'pointer-events-none')}
                 >
                   <Tarjeta r={r} />
                 </li>

@@ -33,7 +33,7 @@ export function DockMovil({ alBuscar }) {
 
   return (
     <>
-      <nav aria-label="Accesos" className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-6 border-t border-white/[0.08] bg-[#050409]/95 backdrop-blur-md lg:hidden">
+      <nav aria-label="Accesos" className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-6 border-t border-white/[0.08] bg-[#050409]/[0.98] lg:hidden">
         {items.map(({ texto, icono: Icono, href, alPulsar, activo, cuenta }) => {
           const contenido = (
             <>

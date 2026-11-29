@@ -91,7 +91,7 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
   return (
     <>
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute right-[-8%] top-[-35%] -z-0 h-[40rem] w-[52rem] rounded-full bg-primary/15 blur-[120px]" aria-hidden="true" />
+        <div className="pointer-events-none absolute right-[-12%] top-[-45%] -z-0 h-[52rem] w-[66rem] bg-[radial-gradient(closest-side,hsl(var(--primary)/0.2),transparent)]" aria-hidden="true" />
         <div className="th-ancho relative pb-9 pt-12 lg:pt-16">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex flex-col items-start gap-5">
@@ -145,7 +145,7 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
       </section>
 
       <section className="th-ancho" aria-label="Productos">
-        <div className="sticky top-[var(--cabecera)] z-20 -mx-4 flex flex-wrap items-center gap-3 border-y border-white/[0.06] bg-[#030305]/90 px-4 py-3.5 backdrop-blur-md md:-mx-9 md:px-9">
+        <div className="sticky top-[var(--cabecera)] z-20 -mx-4 flex flex-wrap items-center gap-3 border-y border-white/[0.06] bg-[#030305]/[0.97] px-4 py-3.5 md:-mx-9 md:px-9">
           <button type="button" onClick={() => setPanel(true)} className={pastilla}>
             <SlidersHorizontal className="size-3.5" aria-hidden="true" /> Filtros
             {activos.length > 0 && <span className="degradado-marca grid size-4 place-items-center rounded-full text-[0.6rem]">{activos.length}</span>}

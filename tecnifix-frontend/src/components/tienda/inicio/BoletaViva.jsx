@@ -33,7 +33,7 @@ export function BoletaViva() {
   const completa = anotadas === BOLETA.length;
 
   return (
-    <section ref={ref} id="boleta" data-seccion="Boleta" className="th-rejilla th-division overflow-hidden py-24 lg:py-32">
+    <section ref={ref} id="boleta" data-seccion="Boleta" style={{ '--estimado': '484px' }} className="th-cerca th-rejilla th-division overflow-hidden py-24 lg:py-32">
       <div className="th-ancho grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="flex flex-col items-start gap-6">
           <Revelar as="p" className="th-ceja">Así se registra una venta</Revelar>
@@ -53,12 +53,11 @@ export function BoletaViva() {
             <Link href="/catalogo" className="th-boton">
               Armar mi pedido <ArrowRight className="th-flecha size-4" aria-hidden="true" />
             </Link>
-            <p className="text-xs text-muted-foreground">Ejemplo de demostración, no es un comprobante real.</p>
           </Revelar>
         </div>
 
         <Revelar retraso={2} className="relative [perspective:1600px]">
-          <span className="absolute -inset-10 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
+          <span className="absolute -inset-24 bg-[radial-gradient(closest-side,hsl(var(--primary)/0.18),transparent)]" aria-hidden="true" />
           {/* Placa trasera */}
           <span className="absolute inset-x-8 -bottom-8 top-24 hidden -rotate-[7deg] rounded-3xl border border-[#d9b46a]/30 bg-gradient-to-br from-[#3a2c16] to-[#171006] sm:block" aria-hidden="true" />
           <div className="relative overflow-hidden rounded-3xl border-2 border-[#d9b46a]/70 bg-gradient-to-br from-[#14121b] to-[#08070c] p-5 shadow-[0_40px_90px_-35px_rgb(217_180_106/0.45)] transition-transform duration-700 lg:[transform:rotateY(-9deg)_rotateX(4deg)] lg:hover:[transform:none] sm:p-7">

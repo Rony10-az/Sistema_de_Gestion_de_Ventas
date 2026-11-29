@@ -138,19 +138,25 @@ export function Cabecera({ alBuscar }) {
 
   useEffect(() => {
     let cuadro = 0;
+    let total = 0;
     const actualizar = () => {
       cuadro = 0;
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      if (barra.current) barra.current.style.transform = `scaleX(${total > 0 ? window.scrollY / total : 0})`;
+      if (barra.current) barra.current.style.transform = `scaleX(${total > 0 ? Math.min(1, window.scrollY / total) : 0})`;
     };
+    // El alto de la página solo se mide cuando cambia, no en cada cuadro de scroll.
+    const tamanos = new ResizeObserver(() => {
+      total = document.documentElement.scrollHeight - window.innerHeight;
+      actualizar();
+    });
+    tamanos.observe(document.body);
     const alDesplazar = (e) => {
       if (e?.type === 'scroll') setAbierta(null); // el mega menú se cierra al desplazarse
       if (!cuadro) cuadro = requestAnimationFrame(actualizar);
     };
-    actualizar();
     window.addEventListener('scroll', alDesplazar, { passive: true });
     window.addEventListener('resize', alDesplazar);
     return () => {
+      tamanos.disconnect();
       window.removeEventListener('scroll', alDesplazar);
       window.removeEventListener('resize', alDesplazar);
       cancelAnimationFrame(cuadro);
@@ -181,7 +187,7 @@ export function Cabecera({ alBuscar }) {
     <>
       <BarraAnuncio />
       <header
-        className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#030305]/90 backdrop-blur-md"
+        className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#030305]/[0.97]"
         onPointerLeave={cerrarLuego}
         onPointerEnter={() => clearTimeout(cierre.current)}
       >

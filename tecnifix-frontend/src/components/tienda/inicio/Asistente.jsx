@@ -116,7 +116,7 @@ export function Asistente() {
   };
 
   return (
-    <section id="asistente" data-seccion="Asistente" className="th-rejilla th-division relative scroll-mt-16 overflow-hidden py-24 lg:py-28">
+    <section id="asistente" data-seccion="Asistente" style={{ '--estimado': '486px' }} className="th-cerca th-rejilla th-division relative scroll-mt-16 overflow-hidden py-24 lg:py-28">
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-[40rem] w-[60rem] bg-[radial-gradient(closest-side,hsl(var(--primary)/0.18),transparent)]" aria-hidden="true" />
       <div className="th-ancho grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="flex flex-col gap-6">
@@ -140,8 +140,8 @@ export function Asistente() {
           </ul>
         </div>
 
-        <Revelar retraso={2}>
-          <div className="th-caja th-esquinas overflow-hidden shadow-[0_40px_110px_-40px_hsl(var(--brillo)/0.75)]">
+        <Revelar retraso={2} className="th-voltea">
+          <div className="th-caja th-esquinas th-reflector overflow-hidden shadow-[0_40px_110px_-40px_hsl(var(--brillo)/0.75)]">
             <div className="th-ventana-barra">
               <span className="th-puntos-ventana" aria-hidden="true">
                 <i />
@@ -180,8 +180,9 @@ export function Asistente() {
                           type="button"
                           aria-pressed={activa}
                           onClick={() => elegir(o.valor)}
+                          style={{ animationDelay: `${120 + pregunta.opciones.indexOf(o) * 80}ms` }}
                           className={cn(
-                            'group flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            'th-cascada group flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             activa
                               ? 'border-primary/70 bg-primary/10 shadow-[0_0_0_1px_hsl(var(--primary)/0.4)]'
                               : 'border-white/[0.08] bg-white/[0.02] hover:-translate-y-0.5 hover:border-white/20',

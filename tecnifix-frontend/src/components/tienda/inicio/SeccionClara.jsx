@@ -14,7 +14,7 @@ export function SeccionClara() {
   const [guia, setGuia] = useState(null);
 
   return (
-    <div className="th-claro">
+    <div style={{ '--estimado': '1300px' }} className="th-cerca th-claro">
       <section id="guias" data-seccion="Guías" className="th-ancho scroll-mt-24">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-5">

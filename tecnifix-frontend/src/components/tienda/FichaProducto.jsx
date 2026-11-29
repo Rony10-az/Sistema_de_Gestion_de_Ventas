@@ -226,7 +226,7 @@ export function FichaProducto({ producto }) {
 
       <div
         className={cn(
-          'fixed inset-x-0 bottom-[var(--dock,0px)] z-30 border-t border-white/[0.08] bg-[#030305]/95 backdrop-blur-md transition-[transform,visibility] duration-500',
+          'fixed inset-x-0 bottom-[var(--dock,0px)] z-30 border-t border-white/[0.08] bg-[#030305]/[0.98] transition-[transform,visibility] duration-500',
           barraVisible && !agotado ? 'visible translate-y-0' : 'invisible translate-y-full',
         )}
         aria-hidden={!barraVisible}

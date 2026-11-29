@@ -11,7 +11,7 @@ import { ArrowUpRight, BadgeCheck, Check, Hash, PackageCheck, Receipt, ShieldChe
 import { cn } from '../../../lib/utils';
 import { MARCAS, PRUEBAS, foto } from '../../../mocks/tienda.mock';
 import { Palabras } from '../movimiento/Efectos';
-import { useEscenario } from '../movimiento/escenario';
+import { anim, useEscenario } from '../movimiento/escenario';
 import { Revelar } from '../Revelar';
 
 const ICONOS = [Receipt, Warehouse, ShieldCheck, Tag, PackageCheck, Hash, Wrench, BadgeCheck];
@@ -27,34 +27,31 @@ export function PruebasEscenario() {
 
   return (
     <>
-      <section ref={ref} id="respaldo" data-seccion="Respaldo" className="th-escenario scroll-mt-16" style={{ '--alto': '390vh' }}>
+      <section ref={ref} id="respaldo" data-seccion="Respaldo" className="th-escenario scroll-mt-16" style={{ '--alto': '300vh' }}>
         <div className="th-fijo py-24">
           <div className="th-fondo" aria-hidden="true">
-            <Image src={foto('photo-1597138804456-e7dca7f59d54')} alt="" fill sizes="100vw" className="th-acerca object-cover opacity-55" />
+            <Image src={foto('photo-1597138804456-e7dca7f59d54')} alt="" fill sizes="100vw" className="object-cover opacity-75 will-change-transform" {...anim('acerca')} />
             <div className="th-velo" />
             <div className="th-escaner" />
           </div>
 
           <div className="th-ancho relative z-10 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
             {/* Empieza centrado y se corre a su columna */}
-            <div
-              className="th-sube flex flex-col gap-5 lg:[transform:translate3d(calc((1-var(--u))*34vw),0,0)_scale(calc(1+(1-var(--u))*0.16))]"
-              style={{ '--ini': 0.26, '--k': 8, '--desde': '0px', '--escala': 0 }}
-            >
+            <div className="th-sube flex flex-col gap-5" {...anim('mueve', 0.26, { k: 8, dx: 30, escala: 0.14 })}>
               <p className="th-ceja">Confianza que puedes revisar</p>
-              <h2 className="th-titulo th-titulo-xxl">
+              <h2 className="th-titulo th-titulo-xxl !font-normal">
                 <Palabras
                   desde={0.02}
                   hasta={0.22}
                   partes={[{ texto: 'No lo', salto: true }, { texto: 'creas.', salto: true }, { texto: 'Compruébalo.', marca: true }]}
                 />
               </h2>
-              <p className="th-entra max-w-[42ch] text-lg leading-relaxed text-[#d5d9e4]" style={{ '--ini': 0.18, '--dy': '20px' }}>
+              <p className="max-w-[42ch] text-lg leading-relaxed text-[#e1e4ee]" {...anim('entra', 0.18, { dy: 20 })}>
                 No te pedimos que confíes en promesas: cada punto de la lista se ve en tu comprobante, en tu garantía o en el mostrador.
               </p>
             </div>
 
-            <div className="th-entra" style={{ '--ini': 0.34, '--k': 10, '--dy': '0px', '--dx': '90px' }}>
+            <div {...anim('entra', 0.34, { k: 10, dy: 0, dx: 90 })}>
               <div className="th-caja th-esquinas overflow-hidden">
                 <div className="th-ventana-barra uppercase tracking-[0.16em]">
                   <span className="flex items-center gap-2.5 text-white">

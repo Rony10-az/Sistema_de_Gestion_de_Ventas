@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { cn } from '../../../lib/utils';
-import { useEnPantalla } from './escenario';
+import { anim, useEnPantalla } from './escenario';
 
 // partes: [{ texto, marca }] · "desde" y "hasta" son el tramo del avance en que se encienden.
 export function Palabras({ partes, desde = 0, hasta = 0.3 }) {
@@ -17,10 +17,10 @@ export function Palabras({ partes, desde = 0, hasta = 0.3 }) {
   return (
     <>
       <span className="sr-only">{partes.map((x) => x.texto).join(' ')}</span>
-      <span aria-hidden="true">
+      <span aria-hidden="true" className="th-reflejo">
         {palabras.map((w, i) => (
           <span key={`${w.p}-${i}`}>
-            <span className={cn('th-palabra', w.marca && 'texto-marca')} style={{ '--ini': (desde + i * paso).toFixed(4) }}>
+            <span className={cn('th-palabra', w.marca ? 'texto-marca' : 'th-metal')} style={{ '--orden': i }} {...anim('palabra', Number((desde + i * paso).toFixed(4)))}>
               {w.p}
             </span>
             {w.salto ? <br /> : ' '}

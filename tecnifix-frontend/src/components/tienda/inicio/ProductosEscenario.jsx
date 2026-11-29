@@ -14,7 +14,7 @@ import { cn } from '../../../lib/utils';
 import { DESTACADOS, GARANTIAS, productoPorSlug } from '../../../mocks/tienda.mock';
 import { Estrellas } from '../Estrellas';
 import { Palabras, VideoFondo } from '../movimiento/Efectos';
-import { useEscenario } from '../movimiento/escenario';
+import { anim, useEscenario } from '../movimiento/escenario';
 import { irA } from '../movimiento/Navegacion';
 import { Revelar } from '../Revelar';
 
@@ -27,7 +27,7 @@ function Ficha({ item, numero, className }) {
   const { agregar } = useCarrito();
   const { producto } = item;
   return (
-    <article className={cn('th-caja th-esquinas flex flex-col gap-3 p-6', className)}>
+    <article className={cn('th-caja th-esquinas th-reflector flex flex-col gap-3 p-6', className)}>
       <div className="flex items-center justify-between">
         <span className="th-chip-oro">{item.insignia}</span>
         <span className="font-mono text-xs text-muted-foreground">{numero} / {LISTA.length}</span>
@@ -83,7 +83,7 @@ export function ProductosEscenario() {
 
   return (
     <>
-      <section ref={ref} id="destacados" data-seccion="Destacados" className="th-escenario" style={{ '--alto': '460vh' }}>
+      <section ref={ref} id="destacados" data-seccion="Destacados" className="th-escenario" style={{ '--alto': '360vh' }}>
         <div className="th-fijo py-24">
           <div className="th-fondo" aria-hidden="true">
             <VideoFondo nombre="haces" />
@@ -92,19 +92,19 @@ export function ProductosEscenario() {
           <div className="th-ancho relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_1.05fr_0.95fr]">
             <div className="flex flex-col gap-4">
               <p className="th-ceja">Lo que más resuelve</p>
-              <h2 className="th-titulo !text-[clamp(2.1rem,min(4.2vw,7.4vh),4.1rem)]">
+              <h2 className="th-titulo !font-normal !text-[clamp(2.1rem,min(4.2vw,7.4vh),4.1rem)]">
                 <Palabras desde={0} hasta={0.07} partes={[{ texto: 'Cuatro formas de' }, { texto: 'revivir', marca: true }, { texto: 'tu equipo.' }]} />
               </h2>
-              <p className="th-entra th-texto max-w-[44ch] !text-[0.98rem]" style={{ '--ini': 0.035 }}>
+              <p className="th-texto max-w-[44ch] !text-[0.98rem]" {...anim('entra', 0.035)}>
                 Pocos productos elegidos con cuidado, no un catálogo infinito. Los datos vienen del fabricante.
               </p>
-              <div className="th-entra" style={{ '--ini': 0.05 }}>
+              <div {...anim('entra', 0.05)}>
                 <Link href="/catalogo" className="th-boton-borde th-boton-chico">
                   Todo el catálogo <ArrowRight className="th-flecha size-4" aria-hidden="true" />
                 </Link>
               </div>
               {fijo && (
-                <ul className="th-entra mt-[2vh] border-t border-white/[0.09]" style={{ '--ini': 0.06 }}>
+                <ul className="mt-[2vh] border-t border-white/[0.09]" {...anim('entra', 0.06)}>
                   {LISTA.map((item, i) => (
                     <li key={item.slug} className="border-b border-white/[0.09]">
                       <button

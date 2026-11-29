@@ -1,7 +1,7 @@
 'use client';
 
 // Tres bloques "humanos" de la portada: el retrato de quien responde (con su certificado),
-// el producto destacado con fotos del taller y el programa de apoyo. Textos de ejemplo.
+// el producto destacado con fotos del taller y el programa de apoyo.
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -58,7 +58,7 @@ function Retrato() {
 
 export function Responsable() {
   return (
-    <section id="responsable" data-seccion="Quién te atiende" className="th-division scroll-mt-16 py-24 lg:py-32">
+    <section id="responsable" data-seccion="Quién te atiende" style={{ '--estimado': '650px' }} className="th-cerca th-division scroll-mt-16 py-24 lg:py-32">
       <div className="th-ancho grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
         <Revelar className="th-expandir mx-auto w-full max-w-md">
           <div className="th-caja th-esquinas overflow-hidden p-3">
@@ -132,11 +132,11 @@ export function KitDestacado() {
   const kit = productoPorSlug('kit-destornilladores-64');
 
   return (
-    <section id="kit" data-seccion="El kit" className="th-rejilla th-division py-24 lg:py-32">
+    <section id="kit" data-seccion="El kit" style={{ '--estimado': '875px' }} className="th-cerca th-rejilla th-division py-24 lg:py-32">
       <div className="th-ancho grid items-center gap-14 lg:grid-cols-2">
         <Revelar className="th-expandir">
           <div className="group relative mx-auto aspect-[5/4] w-full max-w-xl">
-            <span className="absolute inset-[12%] rounded-full bg-primary/25 blur-3xl" aria-hidden="true" />
+            <span className="absolute -inset-[8%] bg-[radial-gradient(closest-side,hsl(var(--primary)/0.3),transparent)]" aria-hidden="true" />
             {ABANICO.map(({ slug, clase }) => (
               <Link
                 key={slug}
@@ -193,7 +193,7 @@ export function KitDestacado() {
 
 export function Apoyo() {
   return (
-    <section id="apoyo" data-seccion="Apoyo" className="th-division py-24">
+    <section id="apoyo" data-seccion="Apoyo" style={{ '--estimado': '463px' }} className="th-cerca th-division py-24">
       <div className="th-ancho">
         <Revelar className="th-expandir">
           <div
@@ -214,7 +214,7 @@ export function Apoyo() {
                 Un equipo mejor para ti. <span className="texto-marca">Menos basura para todos.</span>
               </h2>
               <p className="th-texto">
-                Programa de ejemplo: por cada repuesto instalado en tienda separamos S/ 1 para llevar las piezas viejas a un punto de reciclaje.
+                Por cada repuesto instalado en tienda separamos S/ 1 para llevar las piezas viejas a un punto de reciclaje.
               </p>
               <ul className="flex flex-col gap-2 text-sm text-white/90">
                 <li className="flex items-center gap-2.5"><Check className="size-4 text-accent-foreground" aria-hidden="true" /> Recibimos tu pieza antigua sin costo</li>

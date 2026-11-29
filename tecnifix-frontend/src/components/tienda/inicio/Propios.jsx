@@ -28,7 +28,7 @@ const Pie = ({ precio, texto = 'Descubrir' }) => (
 
 export function Propios() {
   return (
-    <section id="propios" data-seccion="Marca propia" className="th-rejilla th-division scroll-mt-16 py-24 lg:py-32">
+    <section id="propios" data-seccion="Marca propia" style={{ '--estimado': '815px' }} className="th-cerca th-rejilla th-division scroll-mt-16 py-24 lg:py-32">
       <div className="th-ancho">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-5">

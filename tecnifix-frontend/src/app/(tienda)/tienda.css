@@ -279,6 +279,12 @@ button:hover > .th-flecha,
   border-image: linear-gradient(90deg, transparent, hsl(var(--oro) / 0.35), hsl(296 73% 50% / 0.35), transparent) 1;
 }
 
+/* El navegador solo dibuja estas secciones cuando están cerca de la pantalla */
+.th-cerca {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--estimado, 800px);
+}
+
 /* ---------- Escenarios fijos (la sección es alta y su contenido se queda quieto) ---------- */
 .th-escenario {
   position: relative;
@@ -304,28 +310,12 @@ button:hover > .th-flecha,
   }
 }
 
-/* Palabra que se enciende según el avance (--p va de 0 a 1; sin escenario vale 1) */
+/* Piezas de un escenario: el motor (movimiento/escenario.js) escribe su opacidad y posición */
 .th-palabra {
   display: inline-block;
-  opacity: clamp(0.13, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 22)), 1);
-  transition: opacity 0.12s linear;
 }
-/* Bloque que entra según el avance */
-.th-entra {
-  --u: clamp(0, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 12)), 1);
-  opacity: var(--u);
-  transform: translate3d(calc((1 - var(--u)) * var(--dx, 0px)), calc((1 - var(--u)) * var(--dy, 42px)), 0);
-}
-/* Bloque que empieza abajo (centrado) y sube a su sitio */
 .th-sube {
-  --u: clamp(0, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 8)), 1);
-  transform: translate3d(0, calc((1 - var(--u)) * var(--desde, 20vh)), 0) scale(calc(1 + (1 - var(--u)) * var(--escala, 0.18)));
   transform-origin: 50% 0;
-}
-/* Línea que se llena */
-.th-llena {
-  transform: scaleX(clamp(0, calc((var(--p, 1) - var(--ini, 0)) * var(--k, 2.6)), 1));
-  transform-origin: left;
 }
 
 /* Fondo de un escenario: foto o video, velo y línea de escáner */
@@ -335,8 +325,13 @@ button:hover > .th-flecha,
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
-  mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+}
+/* Bordes que se funden con el fondo (un degradado pesa menos que una máscara) */
+.th-fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#030305, transparent 10%, transparent 90%, #030305);
 }
 .th-fondo > img,
 .th-fondo > video {
@@ -344,15 +339,12 @@ button:hover > .th-flecha,
   height: 100%;
   object-fit: cover;
 }
-.th-acerca {
-  transform: scale(calc(1.04 + var(--p, 0) * 0.12));
-}
 .th-velo {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(80% 65% at 50% 45%, rgb(3 3 5 / 0.25), rgb(3 3 5 / 0.82)),
-    linear-gradient(115deg, rgb(120 30 160 / 0.34), transparent 60%);
+    radial-gradient(80% 65% at 50% 45%, rgb(3 3 5 / 0.14), rgb(3 3 5 / 0.72)),
+    linear-gradient(115deg, rgb(142 34 190 / 0.46), rgb(60 20 120 / 0.18) 55%, rgb(190 30 150 / 0.2));
 }
 .th-escaner {
   position: absolute;
@@ -473,6 +465,8 @@ button:hover > .th-flecha,
   width: 40%;
   height: 100%;
   background: #fff;
+}
+.th-telon.activo span::after {
   animation: th-linea 0.9s ease-in-out infinite;
 }
 
@@ -491,6 +485,109 @@ button:hover > .th-flecha,
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.65rem;
   color: #c9cfdc;
+}
+
+/* ---------- Reflector: un destello que recorre cajas y títulos (movimiento/Brillos.jsx) ---------- */
+.th-caja {
+  overflow: hidden;
+}
+.th-caja::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    108deg,
+    transparent 36%,
+    rgb(255 255 255 / 0.035) 43%,
+    rgb(255 255 255 / 0.17) 50%,
+    rgb(243 223 174 / 0.07) 55%,
+    transparent 63%
+  );
+  opacity: 0;
+  transform: translate3d(-105%, 0, 0);
+}
+.th-caja.th-brilla::before,
+.th-caja.th-elevable:hover::before {
+  animation: th-barrido 1.45s cubic-bezier(0.35, 0.1, 0.25, 1) 1;
+}
+
+/* Acabado metálico del texto: plata clara y una franja de luz que lo cruza al brillar */
+.tienda .th-metal,
+.tienda .th-titulo:not(:has(.th-palabra)) {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(105deg, #e4e6f1 0%, #e4e6f1 42%, #ffffff 47%, #fff3d6 50%, #ffffff 53%, #e4e6f1 58%, #e4e6f1 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+}
+.tienda .texto-marca {
+  background-image: linear-gradient(105deg, #e462f2 0%, #c15cf0 40%, #ffd9ff 48%, #ffffff 50%, #ffd9ff 52%, #b46cf4 60%, #d95cee 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+}
+.tienda .th-claro .th-titulo:not(:has(.th-palabra)) {
+  background-image: linear-gradient(105deg, #110e18 0%, #110e18 42%, #6b5a86 50%, #110e18 58%, #110e18 100%);
+}
+.tienda .th-claro .texto-marca {
+  background-image: linear-gradient(105deg, #b51ec0 0%, #9026c4 42%, #f08cf5 50%, #7a2bc4 58%, #7a2bc4 100%);
+}
+.tienda .th-brilla.th-titulo:not(:has(.th-palabra)),
+.tienda .th-brilla.th-titulo .texto-marca:not(.th-palabra),
+.tienda .th-brilla.th-reflejo .texto-marca,
+.tienda .th-brilla .th-metal,
+.tienda .th-brilla .th-palabra.texto-marca,
+.tienda .th-brilla.th-metal {
+  animation: th-reflejo 1.25s ease-in-out 1;
+  animation-delay: calc(var(--orden, 0) * 55ms);
+}
+
+/* La caja entra girando hacia el frente */
+.revelar.th-voltea {
+  transform: perspective(1400px) translate3d(0, 70px, 0) rotateX(16deg) scale(0.92);
+  transform-origin: 50% 100%;
+}
+.revelar.th-voltea.es-visible {
+  transform: none;
+}
+
+/* Fuera de pantalla las animaciones se detienen */
+.tienda [data-quieto],
+.tienda [data-quieto] *,
+.tienda [data-quieto] *::before,
+.tienda [data-quieto] *::after {
+  animation-play-state: paused !important;
+}
+/* El punto que "respira" solo cambia de opacidad (no obliga a recalcular el diseño) */
+.tienda .animate-respirar {
+  animation-name: th-respirar;
+}
+
+@keyframes th-barrido {
+  0% {
+    opacity: 1;
+    transform: translate3d(-105%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+@keyframes th-reflejo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes th-respirar {
+  50% {
+    opacity: 0.4;
+  }
 }
 
 @keyframes th-escaner {
@@ -575,7 +672,8 @@ button:hover > .th-flecha,
   .th-cursor::after {
     animation: none !important;
   }
-  .revelar.th-expandir {
+  .revelar.th-expandir,
+  .revelar.th-voltea {
     transform: none;
   }
 }

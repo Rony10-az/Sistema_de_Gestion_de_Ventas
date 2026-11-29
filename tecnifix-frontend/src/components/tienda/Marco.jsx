@@ -9,6 +9,7 @@ import { Cabecera } from './Cabecera';
 import { CarritoLateral } from './CarritoLateral';
 import { DockMovil } from './DockMovil';
 import { Flotantes } from './Flotantes';
+import { Brillos } from './movimiento/Brillos';
 import { ScrollSuave, Transicion } from './movimiento/Navegacion';
 
 export function Marco({ children, pie }) {
@@ -42,6 +43,7 @@ export function Marco({ children, pie }) {
       <DockMovil alBuscar={() => setBuscador(true)} />
       <ScrollSuave />
       <Transicion />
+      <Brillos />
     </div>
   );
 }
