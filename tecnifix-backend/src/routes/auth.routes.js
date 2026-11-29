@@ -1,12 +1,12 @@
-// Rutas del dominio "auth": registro/login y emisión de JWT.
-// Solo declaran URL + verbo + controlador. Nada de lógica aquí.
+// Rutas del dominio "auth": solo el inicio de sesión. Las cuentas las crea el
+// admin en /usuarios; no hay registro público.
 
 const { Router } = require('express');
 const authController = require('../controllers/auth.controller');
+const { validarLogin } = require('../validators/auth.validator');
 
 const router = Router();
 
-router.post('/register', authController.register);
-router.post('/login', authController.login);
+router.post('/login', validarLogin, authController.login);
 
 module.exports = router;
