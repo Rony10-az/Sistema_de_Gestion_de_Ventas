@@ -5,16 +5,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Buscador } from '@/components/ui/buscador';
 import { Button } from '@/components/ui/button';
 import { ConfirmarDialogo } from '@/components/ui/confirmar-dialogo';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
+import { TablaInventario } from '@/components/inventario/TablaInventario';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
-import { Paginacion } from '@/components/ui/paginacion';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FormularioCliente } from '@/components/clientes/FormularioCliente';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -76,17 +75,43 @@ export default function ClientesPage() {
 
   const abrirNuevo = () => setFormulario({ abierto: true, cliente: null });
 
+
+  const columnas = [
+    { titulo: 'Nombre', principal: true, mostrar: (c) => (
+      <Link href={'/clientes/' + c.id} className="font-semibold hover:text-accent-foreground hover:underline">{c.nombre}</Link>
+    ) },
+    { titulo: 'Documento', mostrar: (c) => <span className="tabular-nums"><Badge variant="outline" className="mr-1">{c.tipo_documento}</Badge> {c.documento}</span> },
+    { titulo: 'Teléfono', mostrar: (c) => c.telefono || '—' },
+    { titulo: 'Correo', anchoMovil: true, mostrar: (c) => <span className="break-all text-muted-foreground">{c.email || '—'}</span> },
+    { titulo: 'Acciones', clase: 'md:text-right', anchoMovil: true, mostrar: (c) => (
+      <div className="flex flex-wrap gap-1 md:justify-end">
+        <Button variant="ghost" size="sm" className="min-h-10 rounded-md" onClick={() => setFormulario({ abierto: true, cliente: c })}
+          aria-label={'Editar a ' + c.nombre}><Pencil aria-hidden="true" /> Editar</Button>
+        {esAdmin && (
+          <ConfirmarDialogo titulo={'¿Eliminar a ' + c.nombre + '?'}
+            descripcion="Esta acción es definitiva. Los clientes con ventas registradas se conservan."
+            textoConfirmar="Eliminar cliente" peligro onConfirmar={() => eliminar(c)}>
+            <Button variant="ghost" size="sm" className="min-h-10 rounded-md" aria-label={'Eliminar a ' + c.nombre}>
+              <Trash2 aria-hidden="true" /> Eliminar
+            </Button>
+          </ConfirmarDialogo>
+        )}
+      </div>
+    ) },
+  ];
+
   return (
     <>
-      <EncabezadoPagina titulo="Clientes" descripcion="Registro de clientes con DNI o RUC y su historial de compras.">
+      <EncabezadoInventario icono={Users} titulo="Clientes" descripcion="Registro de clientes con DNI o RUC y su historial de compras.">
         <Button onClick={abrirNuevo}>
           <Plus aria-hidden="true" />
           Nuevo cliente
         </Button>
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
         <Buscador onBuscar={alBuscar} placeholder="Buscar por documento o nombre…" />
+        {!cargando && !error && resultado && <span role="status" className="text-sm text-muted-foreground">{resultado.total} clientes</span>}
       </div>
 
       {cargando && <TablaCargando columnas={5} />}
@@ -109,64 +134,7 @@ export default function ClientesPage() {
       )}
 
       {!cargando && !error && resultado?.data.length > 0 && (
-        <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Documento</TableHead>
-                <TableHead>Nombre</TableHead>
-                <TableHead className="hidden md:table-cell">Teléfono</TableHead>
-                <TableHead className="hidden lg:table-cell">Correo</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {resultado.data.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell className="whitespace-nowrap">
-                    <Badge variant="outline" className="mr-2">
-                      {c.tipo_documento}
-                    </Badge>
-                    <span className="tabular-nums">{c.documento}</span>
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    <Link href={`/clientes/${c.id}`} className="hover:underline">
-                      {c.nombre}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">{c.telefono || '—'}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{c.email || '—'}</TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setFormulario({ abierto: true, cliente: c })}
-                      aria-label={`Editar a ${c.nombre}`}
-                    >
-                      <Pencil aria-hidden="true" />
-                      Editar
-                    </Button>
-                    {esAdmin && (
-                      <ConfirmarDialogo
-                        titulo={`¿Eliminar a ${c.nombre}?`}
-                        descripcion="Esta acción no se puede deshacer. Si el cliente tiene ventas registradas, no se podrá eliminar."
-                        textoConfirmar="Eliminar cliente"
-                        peligro
-                        onConfirmar={() => eliminar(c)}
-                      >
-                        <Button variant="ghost" size="sm" aria-label={`Eliminar a ${c.nombre}`}>
-                          <Trash2 aria-hidden="true" />
-                          Eliminar
-                        </Button>
-                      </ConfirmarDialogo>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <Paginacion pagina={resultado.pagina} limite={resultado.limite} total={resultado.total} onCambiar={setPagina} />
-        </>
+        <TablaInventario columnas={columnas} consulta={{ datos: resultado }} onCambiarPagina={setPagina} />
       )}
 
       <FormularioCliente
