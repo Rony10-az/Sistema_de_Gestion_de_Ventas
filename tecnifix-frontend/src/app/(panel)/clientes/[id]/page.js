@@ -2,14 +2,14 @@
 
 // Página /clientes/[id]: ficha del cliente con su historial de ventas.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, ContactRound, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { BadgeEstadoVenta } from '@/components/ventas/BadgeEstadoVenta';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { ConfirmarDialogo } from '@/components/ui/confirmar-dialogo';
 import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { TablaInventario } from '@/components/inventario/TablaInventario';
@@ -48,6 +48,8 @@ export default function FichaClientePage() {
   const [errorVentas, setErrorVentas] = useState(null);
 
   const [editando, setEditando] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const eliminacion = useRef(false);
 
   const cargarCliente = useCallback(async () => {
     setCargandoCliente(true);
@@ -89,12 +91,17 @@ export default function FichaClientePage() {
 
   // Solo admin. Si el cliente tiene ventas, la API responde 409 y se muestra su mensaje.
   async function eliminar() {
+    if (eliminacion.current) return;
+    eliminacion.current = true;
+    setEliminando(true);
     try {
       await eliminarCliente(id);
       toast.success('Cliente eliminado');
       router.push('/clientes');
     } catch (e) {
       toast.error(e.message || 'No se pudo eliminar el cliente');
+      eliminacion.current = false;
+      setEliminando(false);
     }
   }
 
@@ -158,9 +165,9 @@ export default function FichaClientePage() {
             peligro
             onConfirmar={eliminar}
           >
-            <Button variant="destructive">
+            <Button variant="destructive" disabled={eliminando}>
               <Trash2 aria-hidden="true" />
-              Eliminar
+              {eliminando ? 'Eliminando…' : 'Eliminar'}
             </Button>
           </ConfirmarDialogo>
         )}
@@ -168,7 +175,7 @@ export default function FichaClientePage() {
 
       <Card className="mb-6 border-border bg-card">
         <CardHeader>
-          <CardTitle className="font-display text-xl">Datos del cliente</CardTitle>
+          <h2 className="font-display text-xl font-semibold">Datos del cliente</h2>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">

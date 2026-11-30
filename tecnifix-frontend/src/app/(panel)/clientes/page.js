@@ -3,7 +3,7 @@
 // Página /clientes: listado paginado con buscador por documento o nombre,
 // y alta/edición en un diálogo. Visible para admin y vendedor (ver lib/roles.js).
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,6 +31,8 @@ export default function ClientesPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [formulario, setFormulario] = useState({ abierto: false, cliente: null });
+  const eliminacion = useRef(false);
+  const [eliminando, setEliminando] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -63,6 +65,9 @@ export default function ClientesPage() {
 
   // Solo admin. Si el cliente tiene ventas, la API responde 409 y se muestra su mensaje.
   async function eliminar(cliente) {
+    if (eliminacion.current) return;
+    eliminacion.current = true;
+    setEliminando(cliente.id);
     try {
       await eliminarCliente(cliente.id);
       toast.success('Cliente eliminado');
@@ -70,6 +75,9 @@ export default function ClientesPage() {
       else await cargar();
     } catch (e) {
       toast.error(e.message || 'No se pudo eliminar el cliente');
+    } finally {
+      eliminacion.current = false;
+      setEliminando(null);
     }
   }
 
@@ -91,8 +99,8 @@ export default function ClientesPage() {
           <ConfirmarDialogo titulo={'¿Eliminar a ' + c.nombre + '?'}
             descripcion="Esta acción es definitiva. Los clientes con ventas registradas se conservan."
             textoConfirmar="Eliminar cliente" peligro onConfirmar={() => eliminar(c)}>
-            <Button variant="ghost" size="sm" className="min-h-10 rounded-md" aria-label={'Eliminar a ' + c.nombre}>
-              <Trash2 aria-hidden="true" /> Eliminar
+            <Button variant="ghost" size="sm" className="min-h-10 rounded-md" aria-label={'Eliminar a ' + c.nombre} disabled={eliminando !== null}>
+              <Trash2 aria-hidden="true" /> {eliminando === c.id ? 'Eliminando…' : 'Eliminar'}
             </Button>
           </ConfirmarDialogo>
         )}

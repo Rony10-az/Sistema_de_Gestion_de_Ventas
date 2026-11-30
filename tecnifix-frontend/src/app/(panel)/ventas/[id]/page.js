@@ -8,7 +8,7 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft, ReceiptText } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { EstadoError, TablaCargando } from '@/components/ui/estados';
 import { AnularVentaDialogo } from '@/components/ventas/AnularVentaDialogo';
@@ -112,7 +112,7 @@ export default function ComprobantePage() {
 
       <Card className="mb-6 border-border bg-card">
         <CardHeader>
-          <CardTitle className="text-lg">Datos del comprobante</CardTitle>
+          <h2 className="font-display text-xl font-semibold">Datos del comprobante</h2>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
