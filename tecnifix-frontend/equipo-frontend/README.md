@@ -209,7 +209,7 @@ El detalle, con el estado de cada punto, está en **`docs/pendientes-backend.md`
 | Rutas de usuarios (listar, crear, editar y desbloquear; solo admin) | **Hecho** |
 | Rutas de dashboard y reportes (`/reportes/resumen` y `/reportes/productos-mas-vendidos`) | **Hecho** |
 | Rutas públicas para la tienda (catálogo sin sesión) | **Hecho** (`/tienda`); falta conectarlas en el frontend |
-| Reservas de la tienda | **Nuevo**, por decidir |
+| Reservas de la tienda | **Hecho** en backend; falta conectar la tienda |
 | CORS con la URL de Vercel | Pendiente |
 
 ## 10. Quién toca qué

@@ -9,7 +9,7 @@ seguir escalando (rate limiting, roles más finos, etc. se añaden sobre esta mi
 
 ## Estado del proyecto
 
-Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
+Actualizado al 30 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
 
 **Demo en línea:** https://tecnifix-frontend.vercel.app (frontend con datos de prueba)
 
@@ -26,20 +26,32 @@ Actualizado al 29 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 | Categorías y proveedores | ✅ | ✅ Listados, alta y edición, rediseñados | Jerónimo · Gabriel |
 | Productos | ✅ | ✅ Listado, alta, detalle, edición y estado, rediseñados | Jerónimo · Gabriel |
 | Compras, ajustes y kardex | ✅ | ✅ Registro y consulta de compras, ajustes y kardex, rediseñados | Jerónimo · Gabriel |
-| Alerta de stock mínimo | ✅ Correo opcional | ✅ Indicador y filtro de stock bajo en Productos | Jerónimo · Gabriel |
+| Alerta de stock mínimo | ✅ Correo opcional, probado con Gmail | ✅ Indicador y filtro de stock bajo en Productos | Jerónimo · Gabriel |
 | Clientes | ✅ | ✅ Lista, alta, edición, eliminación y ficha con historial | Yakeli y Adriana |
 | Ventas | ✅ | ✅ Caja, historial, comprobante y anulación con motivo | Yakeli y Adriana |
 | Pagos y reportes | ✅ | ✅ Pago simulado en la caja y pantalla de reportes | Yakeli y Adriana |
 | Dashboard | ✅ Usa los reportes | ✅ Una vista para administrador, vendedor y almacenero | Yakeli y Adriana |
 | Despliegue | ⬜ Backend y base | 🟡 Demo en Vercel con datos de prueba | Rony · Oscar |
-| Tienda pública | 🟡 Catálogo listo; faltan reservas | 🟡 Con datos de prueba | Jerónimo · Oscar y Gabriel |
+| Tienda pública | ✅ Catálogo y reservas | 🟡 Con datos de prueba | Jerónimo · Oscar y Gabriel |
 | Pruebas automáticas en cada push (GitHub Actions) | ✅ | ✅ Lint y build | Rony |
 
 Con la API real se probaron en el navegador (29/11): compra, historial y comprobante de
-venta, alta de cliente y anulación. La caja y las pantallas de inventario rediseñadas se
-revisaron con datos de prueba en los tres roles. El dashboard, los reportes, usuarios y los
+venta, alta de cliente y anulación. La caja se revisó con datos de prueba en los tres
+roles. El dashboard, los reportes, usuarios y los
 últimos cambios de ventas y clientes compilan, pero **falta probarlos en el navegador y
 con la API real**.
+
+### Avance del 30/11 · inventario y reservas (Jerónimo)
+
+| Desarrollado | Resultado | Cómo se comprobó |
+|---|---|---|
+| Pantallas de inventario con la API real | ✅ Sin errores | 44 pasos en Chrome con los tres roles: alta y edición, compra, ajuste, stock bajo, desactivar, reactivar y accesos denegados |
+| Reservas de la tienda: `POST /tienda/reservas` y `GET /reservas` | ✅ Backend listo | Pruebas unitarias y de integración, y 12 peticiones en Thunder Client |
+| Correo de stock mínimo con un servidor SMTP real | ✅ Llegó el aviso | Gmail con contraseña de aplicación, ajustando el stock hasta el mínimo |
+
+Las reservas usan la migración `005_reservas.sql` (`npm run db:setup`), no descuentan stock
+y admiten 10 envíos por IP cada 15 minutos. Contrato en
+[`docs/API.md`](docs/API.md#reservar-un-pedido).
 
 ## Frontend: todas las vistas
 
@@ -63,7 +75,8 @@ con la API real**.
 | Comprobante | `/ventas/[id]` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
 | Clientes y ficha | `/clientes` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
 
-✅ en "¿Hecha?" significa que la vista existe y compila; la conexión con el backend se está por comprobar. 🟡 en la
+✅ en "¿Hecha?" significa que la vista existe y compila. Las de inventario ya se probaron con la API real; en el
+resto, la conexión con el backend se está por comprobar. 🟡 en la
 tienda: usa datos de prueba y la reserva es simulada. "Base" significa que usa los componentes comunes, sin diseño propio.
 
 ## Lo que falta (importante)
@@ -78,11 +91,9 @@ En orden de urgencia:
 | 4 | Pruebas de funcionamiento y rendimiento | Gabriel | Cada pantalla tiene su resultado anotado (bien o mal) |
 | 5 | Decidir y preparar el despliegue del backend y la base | Rony, con el docente | La demo funciona en la nube, o el docente acepta la local |
 | 6 | Presentación: guion, diapositivas y diagramas al día | Todos | Ensayo completo |
-| 7 | Probar las **pantallas** de inventario con la API real en los tres roles (la API ya está probada) | Jerónimo | Sin errores, con el stock correcto |
-| 8 | Probar el correo de stock mínimo con un servidor SMTP real | Jerónimo | Llega el aviso al administrador |
 
-Todas las pantallas del panel ya existen. Después, si queda tiempo: reservas de la tienda
-(backend y Gabriel). El detalle del frontend está en la
+Todas las pantallas del panel ya existen. Las reservas ya están en el backend; falta que la
+tienda las use (frontend). El detalle del frontend está en la
 [guía del equipo](tecnifix-frontend/equipo-frontend/README.md).
 
 Detalle y pendientes: [backend](tecnifix-backend/equipo-backend/README.md) ·
@@ -112,7 +123,7 @@ npm install
 npm run dev
 ```
 
-`db:setup` crea las 11 tablas del modelo y los datos de prueba, con un usuario por rol
+`db:setup` crea las tablas del modelo (11, más 2 de reservas) y los datos de prueba, con un usuario por rol
 (contraseña `tecnifix123`, solo para desarrollo local): `admin@tecnifix.pe`,
 `vendedor@tecnifix.pe` y `almacen@tecnifix.pe`.
 
@@ -172,7 +183,8 @@ dominio, con parámetros dinámicos donde corresponde:
 | Ventas | `GET` `POST /ventas` · `GET /ventas/:id` · `PATCH /ventas/:id/anular` |
 | Pagos | `POST /pagos/simular` |
 | Reportes | `GET /reportes/resumen` · `GET /reportes/productos-mas-vendidos` |
-| Tienda (sin sesión) | `GET /tienda/categorias` · `GET /tienda/productos` · `GET /tienda/productos/:id` |
+| Tienda (sin sesión) | `GET /tienda/categorias` · `GET /tienda/productos` · `GET /tienda/productos/:id` · `POST /tienda/reservas` |
+| Reservas | `GET /reservas` |
 
 El frontend consume la API vía `NEXT_PUBLIC_API_URL` (ver `tecnifix-frontend/.env.example`).
 
