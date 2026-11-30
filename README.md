@@ -14,9 +14,22 @@ Actualizado al 30 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 **Demo en línea:** https://tecnifix-frontend.vercel.app (frontend con datos de prueba)
 
 > [!IMPORTANT]
-> **Avance del frontend · Gabriel (Haro):** ocho pantallas del panel rediseñadas y flujo principal verificado con la API
-> real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/informe-gabriel.md) y la
-> [guía del equipo](tecnifix-frontend/equipo-frontend/guia-diseno-gabriel.md).
+> **Rony y Jerónimo · Pendientes para conectar la tienda de Vercel con datos reales**
+>
+> 1. **Publicar la API y PostgreSQL.** Aplicar las migraciones hasta la `005_reservas.sql`, compartir la URL HTTPS de la
+>    API para `NEXT_PUBLIC_API_URL` y agregar `https://tecnifix-frontend.vercel.app` a `CORS_ORIGIN`.
+> 2. **Identificar cinco productos del inventario.** Enviar su SKU interno y su EAN/UPC (GTIN), o su marca y código de
+>    fabricante. Con esas referencias, frontend puede comprobar si Open Icecat tiene sus fotos y fichas técnicas.
+> 3. **Acordar con Oscar la fuente del contenido de la tienda.** Confirmar cómo se publicarán las fotos, marcas,
+>    promociones, contacto y reseñas. Definir también qué servicios usará el chat y el boletín. Los precios, el stock y
+>    las reservas se consultarán en la API de TecniFix.
+>
+> Las rutas de catálogo y reservas ya funcionan en local. El detalle de lo que espera frontend está en
+> [Pendientes para el backend](docs/pendientes-backend.md).
+
+**Avance del frontend · Gabriel (Haro).** Ocho pantallas del panel rediseñadas y flujo principal verificado con la API
+real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/informe-gabriel.md) y la
+[guía del equipo](tecnifix-frontend/equipo-frontend/guia-diseno-gabriel.md).
 
 | Módulo | Backend | Frontend | Responsables (backend · frontend) |
 |---|---|---|---|
@@ -84,12 +97,12 @@ En orden de urgencia:
 
 | # | Pendiente | Quién | Listo cuando |
 |---|---|---|---|
-| 1 | Conectar el catálogo público y el formulario de reservas | Gabriel · Oscar | La tienda consulta la API real y envía reservas verificables en el backend |
-| 2 | Completar UX/UI y la prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Registra un cliente, una venta y una compra, y encuentra un producto en la tienda |
-| 3 | Decidir qué hacer con boletín, chat y reseñas | Oscar · backend | Cada función tiene un destino real o se retira de la experiencia pública |
-| 4 | Retirar el modo de datos de prueba después del despliegue de la API | Gabriel · Oscar · Rony | La demo usa la API pública |
-| 5 | Decidir y preparar el despliegue del backend y la base | Rony, con el docente | La demo funciona en la nube, o el docente acepta la local |
-| 6 | Presentación: guion, diapositivas y diagramas al día | Todos | Ensayo completo |
+| 1 | Publicar la API y PostgreSQL con la migración 005, compartir la URL HTTPS y habilitar CORS para Vercel | Rony · Jerónimo | La demo puede consultar la API pública y registrar una reserva |
+| 2 | Confirmar cinco productos para Icecat y las fuentes de fotos, promociones, contacto, reseñas, chat y boletín | Jerónimo · Oscar · Gabriel | La tienda puede mostrar contenido real en sus secciones actuales |
+| 3 | Conectar la portada, el catálogo, la ficha, el buscador, el carrito y las reservas | Gabriel · Oscar | Se puede reservar un producto real y consultar la reserva desde el backend |
+| 4 | Retirar el modo de datos de prueba después de verificar el despliegue | Gabriel · Oscar · Rony | La demo funciona con la API pública |
+| 5 | Completar UX/UI, repetir las pruebas de tienda en PC y celular y realizar una prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Se registran los resultados de integración, lint, build, Lighthouse y usabilidad |
+| 6 | Ensayar la presentación y actualizar el informe final | Todos | Se demuestra el flujo completo y se documentan sus resultados |
 
 Todas las pantallas del panel ya existen. Las reservas ya están en el backend; falta que la
 tienda las use (frontend). El detalle del frontend está en la
