@@ -25,6 +25,8 @@ Cómo se usa este archivo:
 
 ## 1. Tienda pública · backend listo, falta conectar
 
+**Guía paso a paso:** [conectar la tienda](../tecnifix-frontend/equipo-frontend/conectar-tienda.md).
+
 La tienda (`/`, `/catalogo`, `/catalogo/[slug]`) ya puede leer productos y enviar reservas **sin sesión**.
 Cuerpos, respuestas y errores: [catálogo](API.md#tienda-catálogo-público) y [reservas](API.md#reservar-un-pedido).
 
