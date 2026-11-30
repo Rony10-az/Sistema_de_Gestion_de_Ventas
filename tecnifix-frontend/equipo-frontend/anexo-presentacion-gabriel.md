@@ -75,3 +75,16 @@ flowchart LR
 2. Iniciar sesión como vendedor, buscar el SKU en caja y emitir una boleta con el simulador de pago.
 3. Abrir el comprobante y compararlo con el historial y el dashboard.
 4. Iniciar sesión como administrador, anular la venta con motivo y comprobar la devolución del stock en el kardex.
+
+## Prueba con una persona ajena al equipo
+
+Usar una base de ensayo. Dar a la persona las tareas en el orden indicado, con el rol adecuado, y observar sin señalar botones ni rutas.
+
+| Tarea | Qué anotar |
+|---|---|
+| Registra un cliente con DNI | Si distingue los campos obligatorios y puede corregir un dato inválido. |
+| Haz una venta y abre su comprobante | Si encuentra el producto, identifica el total y llega al comprobante. |
+| Registra una compra | Si encuentra el proveedor, agrega una línea y reconoce el total. |
+| Busca un repuesto en la tienda | Si llega a la ficha y reconoce precio y stock. |
+
+Registrar el dispositivo, las tareas completadas y el punto exacto de cada duda. Usar datos ficticios durante el ensayo.

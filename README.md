@@ -14,12 +14,13 @@ Actualizado al 30 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 **Demo en línea:** https://tecnifix-frontend.vercel.app (frontend con datos de prueba)
 
 > [!IMPORTANT]
-> **Pendiente del frontend · Gabriel (Haro):** comprobar y completar la conexión con el backend, rediseñar ocho
-> pantallas, aplicar UX/UI a todo el frontend y hacer pruebas. Guía: [sus pendientes](tecnifix-frontend/equipo-frontend/guia-diseno-gabriel.md).
+> **Avance del frontend · Gabriel (Haro):** ocho pantallas del panel rediseñadas y flujo principal verificado con la API
+> real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/informe-gabriel.md) y la
+> [guía del equipo](tecnifix-frontend/equipo-frontend/guia-diseno-gabriel.md).
 
 | Módulo | Backend | Frontend | Responsables (backend · frontend) |
 |---|---|---|---|
-| Base de datos (11 tablas y datos de prueba) | ✅ | — | Rony |
+| Base de datos (14 tablas de negocio y datos iniciales) | ✅ | — | Rony |
 | Login y permisos por rol | ✅ Login, bloqueo, límite de intentos y roles | ✅ Login rediseñado y menú por rol | Rony · Oscar y Gabriel |
 | Páginas de error | ✅ Errores en JSON, sin detalles internos | ✅ 404 y 500 ilustradas, 403 en el panel y vistas de 405, 406 y otros | Rony · Gabriel |
 | Usuarios | ✅ | ✅ Lista, alta, edición y desbloqueo | Rony · Yakeli y Adriana |
@@ -35,11 +36,10 @@ Actualizado al 30 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 | Tienda pública | ✅ Catálogo y reservas | 🟡 Con datos de prueba | Jerónimo · Oscar y Gabriel |
 | Pruebas automáticas en cada push (GitHub Actions) | ✅ | ✅ Lint y build | Rony |
 
-Con la API real se probaron en el navegador (29/11): compra, historial y comprobante de
-venta, alta de cliente y anulación. La caja se revisó con datos de prueba en los tres
-roles. El dashboard, los reportes, usuarios y los
-últimos cambios de ventas y clientes compilan, pero **falta probarlos en el navegador y
-con la API real**.
+El 30/11 se probó el flujo del panel con Express y PostgreSQL en escritorio y a 390 px.
+El administrador creó y desbloqueó una cuenta, el almacenero ingresó stock, el vendedor
+registró una venta desde caja y el administrador la anuló. Se comprobó el comprobante,
+el historial del cliente, la devolución de existencias y el acceso según el rol.
 
 ### Avance del 30/11 · inventario y reservas (Jerónimo)
 
@@ -67,17 +67,16 @@ y admiten 10 envíos por IP cada 15 minutos. Contrato en
 | Categorías | `/categorias` | Gabriel | ✅ | ✅ Propio |
 | Proveedores | `/proveedores` | Gabriel | ✅ | ✅ Propio |
 | Compras (lista, nueva, detalle) | `/compras` | Gabriel | ✅ | ✅ Propio |
-| Dashboard | `/dashboard` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
-| Reportes | `/reportes` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
-| Usuarios | `/usuarios` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
-| Caja | `/ventas/nueva` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
-| Historial de ventas | `/ventas` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
-| Comprobante | `/ventas/[id]` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
-| Clientes y ficha | `/clientes` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ⬜ Base, por rediseñar |
+| Dashboard | `/dashboard` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
+| Reportes | `/reportes` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
+| Usuarios | `/usuarios` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
+| Caja | `/ventas/nueva` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñada |
+| Historial de ventas | `/ventas` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
+| Comprobante | `/ventas/[id]` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
+| Clientes y ficha | `/clientes` y `/clientes/[id]` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñados |
 
-✅ en "¿Hecha?" significa que la vista existe y compila. Las de inventario ya se probaron con la API real; en el
-resto, la conexión con el backend se está por comprobar. 🟡 en la
-tienda: usa datos de prueba y la reserva es simulada. "Base" significa que usa los componentes comunes, sin diseño propio.
+El [informe de Gabriel](tecnifix-frontend/equipo-frontend/informe-gabriel.md) distingue las comprobaciones por pantalla.
+La tienda pública sigue con datos de prueba hasta completar su integración.
 
 ## Lo que falta (importante)
 
@@ -85,10 +84,10 @@ En orden de urgencia:
 
 | # | Pendiente | Quién | Listo cuando |
 |---|---|---|---|
-| 1 | **Importante:** comprobar y completar la conexión del frontend con el backend, incluida la tienda | Gabriel | Todo funciona con `NEXT_PUBLIC_USE_MOCKS=false` en los tres roles |
-| 2 | Rediseñar dashboard, reportes, usuarios, caja, historial, comprobante, clientes y ficha | Gabriel | Las pantallas tienen su diseño y siguen funcionando |
-| 3 | Aplicar UX/UI a todo el frontend y probarlo | Gabriel | La lista de comprobación se cumple en PC y celular |
-| 4 | Pruebas de funcionamiento y rendimiento | Gabriel | Cada pantalla tiene su resultado anotado (bien o mal) |
+| 1 | Conectar el catálogo público y el formulario de reservas | Gabriel · Oscar | La tienda consulta la API real y envía reservas verificables en el backend |
+| 2 | Completar UX/UI y la prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Registra un cliente, una venta y una compra, y encuentra un producto en la tienda |
+| 3 | Decidir qué hacer con boletín, chat y reseñas | Oscar · backend | Cada función tiene un destino real o se retira de la experiencia pública |
+| 4 | Retirar el modo de datos de prueba después del despliegue de la API | Gabriel · Oscar · Rony | La demo usa la API pública |
 | 5 | Decidir y preparar el despliegue del backend y la base | Rony, con el docente | La demo funciona en la nube, o el docente acepta la local |
 | 6 | Presentación: guion, diapositivas y diagramas al día | Todos | Ensayo completo |
 

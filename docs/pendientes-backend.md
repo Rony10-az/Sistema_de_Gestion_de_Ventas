@@ -20,6 +20,9 @@ Cómo se usa este archivo:
 | CORS con la URL de Vercel | Backend | Depende de publicar el backend |
 | Columnas `marca`, `imagen_url` y `slug` en productos | Por conversar | Opcionales; no existen |
 | Ver las reservas en el panel y cambiar su estado | Por decidir | Existe la lista (`GET /reservas`); no hay pantalla ni ruta para cambiar el estado |
+| Publicar la API y PostgreSQL | Rony y Jerónimo | Confirmar el entorno, migrar hasta la 005 y compartir la URL pública para conectar la demo |
+| Boletín, chat y reseñas | Oscar y backend | Definir si tendrán servicio o un destino público real |
+| Comparación de nombres de categorías con tildes | Jerónimo | Verificar la configuración regional de PostgreSQL en el despliegue. Con `LC_CTYPE=C`, `LOWER('Revisión')` y `LOWER('REVISIÓN')` no resultaron iguales en la base local. |
 
 ---
 
@@ -41,6 +44,10 @@ Cuerpos, respuestas y errores: [catálogo](API.md#tienda-catálogo-público) y [
 - Admite 10 envíos por IP cada 15 minutos (429).
 - `GET /reservas` (admin y vendedor) lista las reservas.
 - Sin las columnas opcionales, la tienda usa el `id` en la URL y una imagen genérica por categoría.
+
+Verificación local del 30/11. Se comprobó que la API pública devuelve el catálogo, registra una reserva consultable
+por el administrador y mantiene el stock. La conexión con la interfaz pública se documenta en el
+[informe de Gabriel](../tecnifix-frontend/equipo-frontend/informe-gabriel.md).
 
 ## 2. CORS para el despliegue · pendiente
 
