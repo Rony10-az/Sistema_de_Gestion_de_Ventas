@@ -4,7 +4,7 @@
 // ventas por día, 5 más vendidos y últimas ventas. Cada bloque carga por separado.
 
 import Link from 'next/link';
-import { CalendarDays, Plus, Receipt, TriangleAlert, Wallet } from 'lucide-react';
+import { CalendarDays, LayoutDashboard, Plus, Receipt, TriangleAlert, Wallet } from 'lucide-react';
 import { Bloque } from '@/components/dashboard/Bloque';
 import { GraficoBarras, textoDia } from '@/components/dashboard/GraficoBarras';
 import { ListaMasVendidos } from '@/components/dashboard/ListaMasVendidos';
@@ -13,7 +13,7 @@ import { TablaUltimasVentas } from '@/components/dashboard/TablaUltimasVentas';
 import { TarjetaMetrica } from '@/components/dashboard/TarjetaMetrica';
 import { useDatos } from '@/components/dashboard/useDatos';
 import { Button } from '@/components/ui/button';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { formatearNumero, formatearSoles } from '@/lib/formato';
 import { inicioDeMes, hoyLima } from '@/services/fechas-lima';
 import { listarProductos } from '@/services/productos.service';
@@ -42,7 +42,7 @@ export function DashboardAdmin({ usuario }) {
 
   return (
     <>
-      <EncabezadoPagina etiqueta="Administración" titulo="Dashboard" descripcion={`Hola, ${usuario.nombre}. Así va el negocio hoy.`}>
+      <EncabezadoInventario icono={LayoutDashboard} titulo="Dashboard" descripcion={`${usuario.nombre} · Ventas e inventario del negocio`}>
         <Button asChild>
           <Link href="/ventas/nueva">
             <Plus aria-hidden="true" />
@@ -55,11 +55,12 @@ export function DashboardAdmin({ usuario }) {
         <Button asChild variant="outline">
           <Link href="/reportes">Ver reportes</Link>
         </Button>
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <TarjetaMetrica
           titulo="Vendido hoy"
+          destacada
           icono={Wallet}
           consulta={hoy}
           valor={(d) => formatearSoles(d.total_vendido)}

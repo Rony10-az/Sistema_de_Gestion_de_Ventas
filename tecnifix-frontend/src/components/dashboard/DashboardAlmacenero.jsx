@@ -4,13 +4,13 @@
 // Usa los services de inventario de Gabriel (solo los importa).
 
 import Link from 'next/link';
-import { Plus, Truck, TriangleAlert } from 'lucide-react';
+import { Boxes, Plus, Truck, TriangleAlert } from 'lucide-react';
 import { Bloque } from '@/components/dashboard/Bloque';
 import { ListaStockBajo } from '@/components/dashboard/ListaStockBajo';
 import { TarjetaMetrica } from '@/components/dashboard/TarjetaMetrica';
 import { useDatos } from '@/components/dashboard/useDatos';
 import { Button } from '@/components/ui/button';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatearNumero, formatearSoles } from '@/lib/formato';
 import { formatearFechaHoraLima } from '@/services/fechas-lima';
@@ -26,7 +26,7 @@ export function DashboardAlmacenero({ usuario }) {
 
   return (
     <>
-      <EncabezadoPagina etiqueta="Inventario" titulo="Dashboard" descripcion={`Hola, ${usuario.nombre}. Esto es lo que hay que reponer.`}>
+      <EncabezadoInventario icono={Boxes} titulo="Dashboard" descripcion={`${usuario.nombre} · Reposición y compras`}>
         <Button asChild>
           <Link href="/compras/nueva">
             <Plus aria-hidden="true" />
@@ -36,11 +36,12 @@ export function DashboardAlmacenero({ usuario }) {
         <Button asChild variant="outline">
           <Link href="/productos">Ver productos</Link>
         </Button>
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TarjetaMetrica
           titulo="Productos con stock bajo"
+          destacada
           icono={TriangleAlert}
           consulta={stockBajo}
           valor={(d) => formatearNumero(d.total)}

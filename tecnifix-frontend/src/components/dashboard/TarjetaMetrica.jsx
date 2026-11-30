@@ -6,15 +6,18 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
-export function TarjetaMetrica({ titulo, icono: Icono, consulta, valor, nota }) {
+export function TarjetaMetrica({ titulo, icono: Icono, consulta, valor, nota, destacada = false }) {
   const { datos, cargando, error, recargar } = consulta;
 
   return (
-    <Card className="flex flex-col gap-2 p-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{titulo}</p>
-        {Icono && <Icono className="size-4 text-accent-foreground" aria-hidden="true" />}
+    <Card className={cn('min-w-0 space-y-2 border-border bg-card p-4 sm:p-5', destacada && 'border-accent-foreground/30 bg-accent')}>
+      <div className="flex items-center gap-3">
+        {Icono && <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-background/50 text-accent-foreground">
+          <Icono className="size-4" aria-hidden="true" />
+        </span>}
+        <p className="text-sm font-semibold text-foreground">{titulo}</p>
       </div>
 
       {cargando && <Skeleton className="h-9 w-32" role="status" aria-label="Cargando" />}
@@ -30,7 +33,7 @@ export function TarjetaMetrica({ titulo, icono: Icono, consulta, valor, nota }) 
 
       {!cargando && !error && datos != null && (
         <>
-          <p className="font-display text-3xl font-semibold tabular-nums">{valor(datos)}</p>
+          <p className="break-words font-display text-3xl font-semibold tabular-nums">{valor(datos)}</p>
           {nota && <p className="text-xs text-muted-foreground">{nota(datos)}</p>}
         </>
       )}

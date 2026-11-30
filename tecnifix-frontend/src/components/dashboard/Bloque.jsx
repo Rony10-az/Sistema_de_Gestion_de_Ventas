@@ -27,8 +27,8 @@ export function Bloque({ titulo, descripcion, consulta, vacio, textoVacio = 'Sin
   const sinDatos = !cargando && !error && datos != null && vacio?.(datos);
 
   return (
-    <Card className={cn('flex flex-col gap-4 p-5', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <Card className={cn('flex min-w-0 flex-col gap-4 border-border bg-card p-4 sm:p-5', className)}>
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
         <div className="min-w-0">
           <h2 className="font-display text-lg font-semibold leading-tight">{titulo}</h2>
           {descripcion && <p className="mt-1 text-xs text-muted-foreground">{descripcion}</p>}

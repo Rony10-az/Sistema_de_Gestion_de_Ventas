@@ -5,13 +5,13 @@
 
 import { useCallback } from 'react';
 import Link from 'next/link';
-import { Plus, Receipt, Wallet } from 'lucide-react';
+import { LayoutDashboard, Plus, Receipt, Wallet } from 'lucide-react';
 import { Bloque } from '@/components/dashboard/Bloque';
 import { TablaUltimasVentas } from '@/components/dashboard/TablaUltimasVentas';
 import { TarjetaMetrica } from '@/components/dashboard/TarjetaMetrica';
 import { useDatos } from '@/components/dashboard/useDatos';
 import { Button } from '@/components/ui/button';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { formatearNumero, formatearSoles } from '@/lib/formato';
 import { hoyLima } from '@/services/fechas-lima';
 import { obtenerResumen } from '@/services/reportes.service';
@@ -26,7 +26,7 @@ export function DashboardVendedor({ usuario }) {
 
   return (
     <>
-      <EncabezadoPagina etiqueta="Ventas" titulo="Dashboard" descripcion={`Hola, ${usuario.nombre}. Estas son tus ventas de hoy.`}>
+      <EncabezadoInventario icono={LayoutDashboard} titulo="Dashboard" descripcion={`${usuario.nombre} · Tus ventas de hoy`}>
         <Button asChild>
           <Link href="/ventas/nueva">
             <Plus aria-hidden="true" />
@@ -36,11 +36,12 @@ export function DashboardVendedor({ usuario }) {
         <Button asChild variant="outline">
           <Link href="/ventas">Ver mis ventas</Link>
         </Button>
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TarjetaMetrica
           titulo="Mis ventas de hoy"
+          destacada
           icono={Wallet}
           consulta={hoy}
           valor={(d) => formatearSoles(d.total_vendido)}
