@@ -13,7 +13,7 @@
 @media print {
   /* El menú (aside) y la barra superior (header) del panel. Solo cuando esta página está abierta. */
   body:has(.reporte) :global(aside),
-  body:has(.reporte) :global(header) {
+  body:has(.reporte) :global(header):not(.reporte header) {
     display: none !important;
   }
 
@@ -29,9 +29,12 @@
     /* Colores de tinta sobre papel claro: pisan las variables del tema oscuro solo en esta página. */
     --foreground: 0 0% 8%;
     --muted-foreground: 0 0% 30%;
+    --card: 0 0% 100%;
+    --accent: 0 0% 96%;
     --border: 0 0% 72%;
     --accent-foreground: 265 45% 30%;
     color: hsl(var(--reporte-tinta));
+    background: #fff;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

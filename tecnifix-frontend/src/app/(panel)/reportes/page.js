@@ -15,7 +15,7 @@ import { TablaMasVendidos } from '@/components/reportes/TablaMasVendidos';
 import { VentasPorVendedor } from '@/components/reportes/VentasPorVendedor';
 import estilos from '@/components/reportes/reportes.module.css';
 import { Button } from '@/components/ui/button';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { formatearNumero, formatearSoles } from '@/lib/formato';
 import { diasEntre, hoyLima, sumarDias } from '@/services/fechas-lima';
 import { obtenerResumen, productosMasVendidos } from '@/services/reportes.service';
@@ -39,8 +39,8 @@ export default function ReportesPage() {
 
   return (
     <div className={estilos.reporte}>
-      <EncabezadoPagina
-        etiqueta="Administración"
+      <EncabezadoInventario
+        icono={ChartColumn}
         titulo="Reportes"
         descripcion="Ventas pagadas del rango elegido. Las anuladas no suman."
       >
@@ -48,19 +48,20 @@ export default function ReportesPage() {
           <Printer aria-hidden="true" />
           Imprimir
         </Button>
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
       <p className={`${estilos.soloImprimir} mb-4 text-sm`}>
         {textoRango} ({dias} {dias === 1 ? 'día' : 'días'})
       </p>
 
-      <div className={estilos.noImprimir}>
+      <div className={`${estilos.noImprimir} mb-5 rounded-xl border border-border bg-card p-4`}>
         <FiltroRango rango={rango} onAplicar={setRango} deshabilitado={resumen.cargando} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <TarjetaMetrica
           titulo="Total vendido"
+          destacada
           icono={Wallet}
           consulta={resumen}
           valor={(d) => formatearSoles(d.total_vendido)}
@@ -91,7 +92,24 @@ export default function ReportesPage() {
           vacio={(d) => d.numero_ventas === 0}
           textoVacio="No hubo ventas en este rango."
         >
-          {(d) => <GraficoBarras datos={d.ventas_por_dia} />}
+          {(d) => (
+            <>
+              <GraficoBarras datos={d.ventas_por_dia} />
+              <details className={`${estilos.noImprimir} rounded-lg border border-border p-3`}>
+                <summary className="cursor-pointer rounded text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                  Ver ventas por fecha
+                </summary>
+                <dl className="mt-2 grid max-h-52 gap-2 overflow-y-auto text-sm">
+                  {d.ventas_por_dia.map((dia) => (
+                    <div key={dia.periodo} className="flex justify-between gap-3 border-b border-border py-1">
+                      <dt>{textoDia(dia.periodo)}</dt>
+                      <dd className="text-right tabular-nums">{formatearSoles(dia.total)} · {formatearNumero(dia.cantidad)} ventas</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </>
+          )}
         </Bloque>
       </div>
 
