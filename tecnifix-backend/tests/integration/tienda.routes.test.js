@@ -23,7 +23,8 @@ afterAll(async () => {
 
 describe('catálogo público contra la base', () => {
   const CAMPOS = [
-    'categoria_id', 'descripcion', 'id', 'nombre', 'precio_venta', 'sku', 'stock', 'stock_minimo',
+    'categoria_id', 'codigo_fabricante', 'descripcion', 'gtin', 'id', 'imagen_url', 'marca',
+    'nombre', 'precio_venta', 'sku', 'stock', 'stock_minimo',
   ];
 
   test('lista y detalla sin precio de compra', async () => {

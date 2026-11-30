@@ -4,7 +4,8 @@
 const pool = require('../config/database');
 
 const COLUMNAS = `id, sku, nombre, descripcion, categoria_id,
-  precio_venta::float8 AS precio_venta, stock, stock_minimo`;
+  precio_venta::float8 AS precio_venta, stock, stock_minimo,
+  marca, codigo_fabricante, gtin, imagen_url`;
 
 // Los caracteres % y _ son comodines en ILIKE: se escapan para buscarlos tal cual.
 const patron = (texto) => `%${texto.replace(/[\\%_]/g, '\\$&')}%`;

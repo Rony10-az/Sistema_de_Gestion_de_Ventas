@@ -6,12 +6,16 @@ const pool = require('../config/database');
 const SELECCION = `
   SELECT p.id, p.sku, p.nombre, p.categoria_id, c.nombre AS categoria_nombre,
          p.precio_compra::float8 AS precio_compra, p.precio_venta::float8 AS precio_venta,
-         p.stock, p.stock_minimo, p.activo
+         p.stock, p.stock_minimo, p.activo,
+         p.marca, p.codigo_fabricante, p.gtin, p.imagen_url
   FROM productos p
   JOIN categorias c ON c.id = p.categoria_id`;
 
 // Los caracteres % y _ son comodines en ILIKE: se escapan para buscarlos tal cual.
 const patron = (texto) => `%${texto.replace(/[\\%_]/g, '\\$&')}%`;
+
+// Columnas opcionales. Sus nombres salen de esta lista, nunca de la petición.
+const EXTRAS = ['marca', 'codigo_fabricante', 'gtin', 'imagen_url'];
 
 // Arma el WHERE según los filtros. Los valores siempre viajan como parámetros.
 function condiciones({ buscar, categoria, stockBajo, soloActivos }) {
@@ -53,25 +57,36 @@ async function obtenerPorSku(sku) {
 }
 
 // Todo producto nace con stock 0: solo cambia con compras, ventas y ajustes.
-async function crear({ sku, nombre, categoria_id, precio_compra, precio_venta, stock_minimo }) {
+async function crear(datos) {
+  const { sku, nombre, categoria_id, precio_compra, precio_venta, stock_minimo } = datos;
   const { rows } = await pool.query(
     `INSERT INTO productos
-       (sku, nombre, categoria_id, precio_compra, precio_venta, stock, stock_minimo)
-     VALUES ($1, $2, $3, $4, $5, 0, $6) RETURNING id`,
-    [sku, nombre, categoria_id, precio_compra, precio_venta, stock_minimo]
+       (sku, nombre, categoria_id, precio_compra, precio_venta, stock, stock_minimo,
+        ${EXTRAS.join(', ')})
+     VALUES ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, $10) RETURNING id`,
+    [
+      sku, nombre, categoria_id, precio_compra, precio_venta, stock_minimo,
+      ...EXTRAS.map((campo) => datos[campo] ?? null),
+    ]
   );
   return obtenerPorId(rows[0].id);
 }
 
-// Los precios y "activo" que no llegan conservan su valor. El stock no se toca.
+// Los precios, "activo" y los datos opcionales que no llegan conservan su valor.
+// Un dato opcional en null se borra. El stock no se toca.
 async function actualizar(id, datos) {
   const { sku, nombre, categoria_id, precio_compra, precio_venta, stock_minimo, activo } = datos;
+  const valores = [sku, nombre, categoria_id, precio_compra, precio_venta, stock_minimo, activo, id];
+  const extras = EXTRAS.filter((campo) => datos[campo] !== undefined).map((campo) => {
+    valores.push(datos[campo]);
+    return `, ${campo} = $${valores.length}`;
+  });
   await pool.query(
     `UPDATE productos SET sku = $1, nombre = $2, categoria_id = $3,
        precio_compra = COALESCE($4, precio_compra), precio_venta = COALESCE($5, precio_venta),
-       stock_minimo = $6, activo = COALESCE($7, activo)
+       stock_minimo = $6, activo = COALESCE($7, activo)${extras.join('')}
      WHERE id = $8`,
-    [sku, nombre, categoria_id, precio_compra, precio_venta, stock_minimo, activo, id]
+    valores
   );
   return obtenerPorId(id);
 }

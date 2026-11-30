@@ -46,6 +46,29 @@ describe('rutas de productos', () => {
       .send({ ...datos, nombre: 'Cable editado' });
     expect(actualizado.body.nombre).toBe('Cable editado');
 
+    // Los datos opcionales se guardan, se conservan si no llegan y se borran con null.
+    const conExtras = await request(app)
+      .put(ruta)
+      .set('Authorization', auth)
+      .send({ ...datos, marca: 'Logitech', gtin: '5099206020993' });
+    expect(conExtras.body).toMatchObject({ marca: 'Logitech', gtin: '5099206020993' });
+
+    const sinEnviarlos = await request(app).put(ruta).set('Authorization', auth).send(datos);
+    expect(sinEnviarlos.body.marca).toBe('Logitech');
+
+    const vaciados = await request(app)
+      .put(ruta)
+      .set('Authorization', auth)
+      .send({ ...datos, marca: '', gtin: null });
+    expect(vaciados.body).toMatchObject({ marca: null, gtin: null });
+
+    const invalido = await request(app)
+      .put(ruta)
+      .set('Authorization', auth)
+      .send({ ...datos, gtin: '123', imagen_url: 'http://sin-seguridad.pe/a.jpg' });
+    expect(invalido.status).toBe(400);
+    expect(Object.keys(invalido.body.campos).sort()).toEqual(['gtin', 'imagen_url']);
+
     const borrado = await request(app).delete(ruta).set('Authorization', auth);
     expect(borrado.status).toBe(204);
 

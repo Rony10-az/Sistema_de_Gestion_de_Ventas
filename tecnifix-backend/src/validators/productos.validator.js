@@ -15,6 +15,37 @@ const precio = (nombre) =>
 const precioCompra = precio('precio de compra').min(0, 'El precio de compra no puede ser negativo');
 const precioVenta = precio('precio de venta').positive('El precio de venta debe ser mayor que 0');
 
+// Datos opcionales. Sin el campo se conserva lo guardado; vacío o null lo borra.
+const opcional = (esquema) =>
+  z
+    .preprocess(
+      (valor) => (typeof valor === 'string' && valor.trim() === '' ? null : valor),
+      esquema.nullable()
+    )
+    .optional();
+
+const texto = (nombre) =>
+  z
+    .string({ error: `${nombre} debe ser texto` })
+    .trim()
+    .max(60, `${nombre} no puede pasar de 60 caracteres`);
+
+const extras = {
+  marca: opcional(texto('La marca')),
+  codigo_fabricante: opcional(texto('El código de fabricante')),
+  gtin: opcional(
+    z
+      .string({ error: 'El GTIN debe ser texto' })
+      .trim()
+      .regex(/^(\d{8}|\d{12,14})$/, 'El GTIN (EAN o UPC) tiene 8, 12, 13 o 14 dígitos')
+  ),
+  imagen_url: opcional(
+    z
+      .url({ protocol: /^https$/, error: 'La imagen debe ser una dirección https válida' })
+      .max(500, 'La dirección de la imagen es demasiado larga')
+  ),
+};
+
 // El stock no figura: cualquier valor que llegue se descarta.
 const datos = {
   sku: z
@@ -41,6 +72,7 @@ const datos = {
 
 const productoNuevo = z.object({
   ...datos,
+  ...extras,
   precio_compra: precioCompra,
   precio_venta: precioVenta,
 });
@@ -48,6 +80,7 @@ const productoNuevo = z.object({
 // Al editar, los precios son opcionales: el almacenero no los envía.
 const productoEditado = z.object({
   ...datos,
+  ...extras,
   precio_compra: precioCompra.optional(),
   precio_venta: precioVenta.optional(),
   activo: z.boolean({ error: 'El estado debe ser verdadero o falso' }).optional(),
