@@ -11,7 +11,7 @@
 
 ## Queda (empezado, sin terminar)
 
-- La integración de catálogo, ficha, buscador y reservas en la interfaz pública está a la espera del aviso a Oscar indicado en la guía. La interfaz pública sigue usando datos de prueba. El informe registra por separado la comprobación directa de la API.
+- El avance de catálogo, ficha y reservas quedó en la rama local `gabriel/tienda-api`. Falta retomar la conexión de la tienda y completar sus pruebas con Oscar. La tienda de `main` conserva el diseño y las secciones actuales.
 - La revisión de UX/UI de todo el frontend requiere completar los hallazgos de la tienda y la verificación con una persona ajena al desarrollo. Las pruebas de navegador de este informe son automatizadas.
 - La publicación de los commits queda pendiente de la confirmación de Gabriel.
 
@@ -70,7 +70,45 @@ auditoría de accesibilidad manual completa.
 | Qué falta o qué propones | Pantalla que lo necesita | Para quién |
 |---|---|---|
 | Desplegar la API y PostgreSQL, aplicar la migración 005 y configurar CORS para el dominio de Vercel | Toda la demo | Rony · Jerónimo |
-| Acordar datos públicos para fotos, marcas y enlaces estables | Catálogo y ficha | Jerónimo · Oscar |
+| Acordar datos públicos para fotos, marcas y enlaces estables. Para Icecat, hacen falta el GTIN o la marca y el código de fabricante de cada producto. | Catálogo y ficha | Jerónimo · Oscar |
 | Acordar si el personal podrá marcar las reservas como atendidas o canceladas | Gestión de reservas | Jerónimo · Oscar |
 | Decidir el destino o servicio de boletín, chat y reseñas | Tienda pública | Oscar · backend |
 | Verificar la comparación de categorías con tildes en la configuración regional del despliegue. La base local con `LC_CTYPE=C` distingue `Revisión` de `REVISIÓN` al usar `LOWER()`. | Categorías | Jerónimo |
+
+## Piloto de Open Icecat
+
+El 30/11 se consultó la API Product JSON de Icecat en español con la cuenta pública de demostración. Se solicitaron
+identificación, imagen principal, galería y especificaciones. Las cinco referencias de fabricantes son ejemplos de
+periféricos y almacenamiento para medir la respuesta de Icecat.
+
+| Producto de referencia | Código consultado | HTTP | Imágenes en la galería | Grupos de especificaciones |
+|---|---|---:|---:|---:|
+| Logitech K120 | `920-002479` | 200 | 9 | 9 |
+| Logitech M185 | `910-002238` | 200 | 16 | 11 |
+| Dell P2422H | `210-AZYX` | 200 | 6 | 16 |
+| Kingston A400 480 GB | `SA400S37/480G` | 200 | 8 | 8 |
+| Samsung 970 EVO Plus 500 GB | `MZ-V7S500BW` | 200 | 8 | 7 |
+
+Se verificó también que el Dell G5 de la documentación responde mediante Icecat ID, GTIN y marca con código de
+fabricante. Una solicitud sin identificador devolvió HTTP 400. El piloto verificó los campos del JSON. La adquisición y
+publicación de las imágenes requiere la configuración de la cuenta del proyecto.
+
+El seed del repositorio contiene tres referencias genéricas (`TEC-001`, `MOU-001` y `MON-001`) sin marca, modelo ni
+GTIN. La API pública actual tampoco expone esos identificadores. Para medir cobertura del inventario se necesita un
+listado de productos con SKU interno y GTIN, o bien marca y código de fabricante. Ninguna referencia de la prueba se
+asignó a esos SKU.
+
+- Probar primero cinco productos identificados del inventario. En caso de coincidencias, acordar los campos de la ficha y dónde alojar las imágenes. [Manual de Icecat](https://iceclog.com/manual-for-icecat-json-product-requests/)
+- Acordar con Oscar contenido de portada, promociones, preguntas frecuentes y contacto. Para chat y boletín, configurar el canal de Chatwoot y la lista de Brevo si el equipo elige esos servicios. Para reseñas de productos, definir quién publica y cómo vincularlas a una compra.
+- Usar la API de TecniFix como fuente de precios, existencias, reservas y descuentos que afecten a caja. Las fuentes externas pueden aportar fichas y contenido editorial.
+
+### Qué falta para cerrar la guía
+
+| Sección | Estado después del piloto |
+|---|---|
+| 1. Presentación | El anexo y el flujo local están preparados. Vercel respondió HTTP 200. Falta validar el despliegue público con la API y PostgreSQL y ensayar con los expositores. |
+| 2. API real | El panel y la API de catálogo y reservas están verificados en local. Falta conectar la interfaz pública completa, cargar contenido real y comprobar la demo desplegada. |
+| 3. Ocho rediseños | Terminados y verificados en el panel. |
+| 4. UX/UI | El panel tiene revisión automatizada. Quedan los hallazgos de tienda y la sesión con alguien ajeno al desarrollo. |
+| 5. Pruebas | Pasaron lint, build y el recorrido del panel. Queda repetir integración, accesibilidad y Lighthouse con la tienda conectada, y completar la prueba de usabilidad. |
+| 6. Informe y pendientes | El informe, el README y las dependencias del backend están documentados. El cierre se actualiza después de las pruebas de tienda. |

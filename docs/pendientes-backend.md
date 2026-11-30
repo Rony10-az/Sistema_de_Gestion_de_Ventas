@@ -18,7 +18,7 @@ Cómo se usa este archivo:
 | Enviar las reservas desde la tienda (`POST /tienda/reservas`) | Frontend | Falta el formulario de nombre, documento y teléfono; hoy la reserva es simulada |
 | Quitar `register` de `services/auth.service.js` | Frontend | `POST /auth/register` ya no existe |
 | CORS con la URL de Vercel | Backend | Depende de publicar el backend |
-| Columnas `marca`, `imagen_url` y `slug` en productos | Por conversar | Opcionales; no existen |
+| Identificadores y fotos de productos | Jerónimo y Oscar | Proponer campos opcionales y aditivos para GTIN o marca y código de fabricante, e imagen autorizada. Se necesitan cinco referencias identificadas para validar la cobertura de Icecat en el inventario. [Prueba de Gabriel](../tecnifix-frontend/equipo-frontend/informe-gabriel.md#piloto-de-open-icecat) |
 | Ver las reservas en el panel y cambiar su estado | Por decidir | Existe la lista (`GET /reservas`); no hay pantalla ni ruta para cambiar el estado |
 | Publicar la API y PostgreSQL | Rony y Jerónimo | Confirmar el entorno, migrar hasta la 005 y compartir la URL pública para conectar la demo |
 | Boletín, chat y reseñas | Oscar y backend | Definir si tendrán servicio o un destino público real |
