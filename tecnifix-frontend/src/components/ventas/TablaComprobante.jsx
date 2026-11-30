@@ -1,42 +1,27 @@
-// Líneas del comprobante y sus totales: operación gravada, IGV (18 %) y total.
-
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TablaInventario } from '@/components/inventario/TablaInventario';
 import { formatearNumero, formatearSoles } from '@/lib/formato';
 
+const columnas = [
+  { titulo: 'Producto', principal: true, mostrar: (item) => (
+    <span>{item.nombre}{item.sku && <span className="block text-xs font-normal text-muted-foreground">{item.sku}</span>}</span>
+  ) },
+  { titulo: 'Cantidad', clase: 'md:text-right tabular-nums', mostrar: (item) => formatearNumero(item.cantidad) },
+  { titulo: 'P. unitario (sin IGV)', clase: 'md:text-right tabular-nums', mostrar: (item) => formatearSoles(item.precio_unitario) },
+  { titulo: 'Importe', clase: 'md:text-right tabular-nums', mostrar: (item) => formatearSoles(item.subtotal) },
+];
+
 export function TablaComprobante({ venta }) {
+  const items = venta.items.map((item) => ({ ...item, id: item.producto_id }));
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Producto</TableHead>
-            <TableHead className="text-right">Cant.</TableHead>
-            <TableHead className="text-right">P. unitario (sin IGV)</TableHead>
-            <TableHead className="text-right">Importe</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {venta.items.map((i) => (
-            <TableRow key={i.producto_id}>
-              <TableCell className="font-medium">
-                {i.nombre}
-                {i.sku && <span className="block text-xs font-normal text-muted-foreground">{i.sku}</span>}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">{formatearNumero(i.cantidad)}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatearSoles(i.precio_unitario)}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatearSoles(i.subtotal)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-
-      <dl className="mt-4 ml-auto grid w-full max-w-xs grid-cols-2 gap-2 text-sm">
+      <TablaInventario columnas={columnas} consulta={{ datos: { data: items } }} vacio="Esta venta no tiene productos" />
+      <dl className="ml-auto mt-4 grid w-full max-w-sm grid-cols-2 gap-3 rounded-xl border border-border bg-accent p-4 text-sm">
         <dt className="text-muted-foreground">Operación gravada</dt>
         <dd className="text-right tabular-nums">{formatearSoles(venta.subtotal)}</dd>
         <dt className="text-muted-foreground">IGV (18 %)</dt>
         <dd className="text-right tabular-nums">{formatearSoles(venta.igv)}</dd>
-        <dt className="border-t pt-2 text-base font-semibold">Total</dt>
-        <dd className="border-t pt-2 text-right text-base font-semibold tabular-nums">{formatearSoles(venta.total)}</dd>
+        <dt className="border-t border-border pt-3 text-base font-semibold">Total</dt>
+        <dd className="border-t border-border pt-3 text-right font-display text-xl font-semibold tabular-nums">{formatearSoles(venta.total)}</dd>
       </dl>
     </>
   );

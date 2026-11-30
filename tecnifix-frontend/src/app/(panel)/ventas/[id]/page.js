@@ -5,11 +5,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ReceiptText } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
 import { EstadoError, TablaCargando } from '@/components/ui/estados';
 import { AnularVentaDialogo } from '@/components/ventas/AnularVentaDialogo';
 import { BadgeEstadoVenta } from '@/components/ventas/BadgeEstadoVenta';
@@ -25,7 +25,7 @@ function Dato({ etiqueta, valor, children }) {
   return (
     <div>
       <dt className="text-sm text-muted-foreground">{etiqueta}</dt>
-      <dd className="font-medium">{children ?? (valor || '—')}</dd>
+      <dd className="break-words font-medium">{children ?? (valor || '—')}</dd>
     </div>
   );
 }
@@ -105,12 +105,12 @@ export default function ComprobantePage() {
 
   return (
     <>
-      {volver}
-      <EncabezadoPagina titulo={venta.serie_numero} descripcion={TIPOS[venta.tipo_comprobante]}>
+      <EncabezadoInventario icono={ReceiptText} titulo={venta.serie_numero} descripcion={TIPOS[venta.tipo_comprobante]}
+        volver={{ href: '/ventas', texto: 'Volver a ventas' }}>
         {puedeAnular && <AnularVentaDialogo serie={venta.serie_numero} onAnular={anular} />}
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
-      <Card className="mb-6">
+      <Card className="mb-6 border-border bg-card">
         <CardHeader>
           <CardTitle className="text-lg">Datos del comprobante</CardTitle>
         </CardHeader>
@@ -144,6 +144,7 @@ export default function ComprobantePage() {
         </CardContent>
       </Card>
 
+      <h2 className="mb-3 font-display text-2xl font-semibold">Productos de la venta</h2>
       <TablaComprobante venta={venta} />
     </>
   );
