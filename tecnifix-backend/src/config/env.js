@@ -20,6 +20,9 @@ const env = {
   },
   // Intentos fallidos de login por IP cada 15 minutos.
   limiteLogin: Number(process.env.LIMITE_LOGIN) || (process.env.NODE_ENV === 'test' ? 1000 : 20),
+  // Reservas de la tienda por IP cada 15 minutos.
+  limiteReservas:
+    Number(process.env.LIMITE_RESERVAS) || (process.env.NODE_ENV === 'test' ? 1000 : 10),
   jwt: {
     secret: process.env.JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || '1d',

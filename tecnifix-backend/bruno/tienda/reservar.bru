@@ -1,0 +1,27 @@
+meta {
+  name: Reservar pedido
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/tienda/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Ana Torres",
+    "documento": "70123456",
+    "telefono": "987654321",
+    "items": [{ "producto_id": 1, "cantidad": 1 }]
+  }
+}
+
+tests {
+  test("responde 201 con la reserva pendiente", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().estado).to.equal("pendiente");
+  });
+}

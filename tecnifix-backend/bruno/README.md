@@ -9,6 +9,6 @@
 Se usa el administrador de los datos de prueba (`admin@tecnifix.pe`).
 
 Las carpetas `ventas`, `pagos` y `reportes` registran, anulan y consultan ventas, y
-`tienda` prueba el catálogo público sin token.
+`tienda` prueba el catálogo público y envía una reserva sin token; `reservas` la lista.
 
 Si fallas la contraseña 5 veces, la cuenta se bloquea 15 minutos.

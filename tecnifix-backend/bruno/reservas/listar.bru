@@ -1,0 +1,24 @@
+meta {
+  name: Listar reservas
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/reservas?pagina=1&limite=10
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("responde 200 con el listado paginado", function () {
+    expect(res.getStatus()).to.equal(200);
+    const cuerpo = res.getBody();
+    expect(cuerpo.data).to.be.an("array");
+    expect(cuerpo).to.include.keys("total", "pagina", "limite");
+  });
+}
