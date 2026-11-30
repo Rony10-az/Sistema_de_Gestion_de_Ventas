@@ -51,7 +51,7 @@ y quién la hace. Por ahora importa que **las vistas funcionen**; el diseño fin
 | Ficha de producto | `/catalogo/[slug]` | Galería con zoom, stock real, cantidad, ficha técnica, relacionados y barra fija de compra |
 | En todas | — | Mega menú, buscador, carrito lateral con IGV, chat de ayuda y sello "Compra con respaldo" |
 
-Falta: formulario de reserva (nombre, DNI, teléfono) y conectarla a la API pública (`docs/pendientes-backend.md`, puntos 5 y 6).
+Falta: formulario de reserva (nombre, DNI, teléfono) y conectarla a la API pública (`docs/pendientes-backend.md`, punto 1). El backend ya está listo.
 
 "Pareja de ventas" = Yakeli y Adriana, por turnos (la que esté en frontend ese día).
 El menú y el bloqueo por rol ya están en `src/lib/roles.js`: si una ruta nueva necesita otro permiso, se le pide a Oscar.
@@ -94,7 +94,7 @@ El stock empieza en 0: solo sube con compras y cambia con ventas o ajustes. Nunc
 - Datos editables (los mismos campos; el almacenero no ve ni cambia precios), botón "Desactivar" (`DELETE`, con confirmación).
 - **Kardex**: fecha, tipo (entrada, salida, ajuste), cantidad (+/−), stock resultante, referencia (boleta o compra), usuario.
 - **Ajustar stock** (solo admin, en un diálogo) · `POST /inventario/ajustes`: cantidad (entero distinto de 0, puede ser negativa)
-  y motivo (obligatorio, 5–200, por ejemplo "conteo físico"). *Pendiente con backend: dónde se guarda el motivo.*
+  y motivo (obligatorio, 5–200, por ejemplo "conteo físico"). El backend lo guarda en el kardex.
 
 **Categorías** `/categorias` · `GET/POST/PUT /categorias`
 - Tabla y diálogo con un solo campo: `nombre` (obligatorio, único, 3–60). Si tiene productos, la API no deja borrarla (409).
@@ -135,7 +135,7 @@ Services: `productos`, `categorias`, `proveedores`, `compras`, `inventario` (aju
 6. Pago: efectivo (con monto recibido y vuelto), tarjeta o Yape.
 7. "Cobrar" → `POST /pagos/simular` y, si se aprueba, `POST /ventas` con `cliente_id`, `tipo_comprobante`, `metodo_pago` e
    `items: [{ producto_id, cantidad }]`. Si la API responde 409 (sin stock), se avisa qué producto falta.
-   *Pendiente con backend: confirmar este orden de llamadas.*
+   Orden confirmado en `docs/API.md`.
 8. Al terminar, ir a `/ventas/[id]` con el comprobante.
 
 **Comprobante** `/ventas/[id]` · `GET /ventas/:id`, `PATCH /ventas/:id/anular`
@@ -177,8 +177,8 @@ El seguimiento detallado de estos pedidos está en `docs/pendientes-backend.md`.
 | Tema | Estado |
 |---|---|
 | 11 tablas, motivo del ajuste, contrato y paginación de inventario | **Hecho** (migración 002 y `docs/API.md`) |
-| Login con clave incorrecta | Pendiente: responder **401** (hoy 400; el frontend acepta los dos) |
-| Contrato de auth, clientes, ventas y pagos | Pendiente en `docs/API.md` |
-| Usuarios, dashboard y reportes | Pendiente: rutas nuevas |
-| Tienda pública y reservas | Nuevo, por conversar |
+| Login con clave incorrecta, bloqueo y límite de intentos | **Hecho** (401, 423 y 429) |
+| Contrato de auth, usuarios, clientes, ventas, pagos y reportes | **Hecho** (`docs/API.md`) |
+| Usuarios, dashboard y reportes | **Hecho** |
+| Tienda pública y reservas | **Hecho** en backend; falta conectar la tienda |
 | CORS con la URL de Vercel | Pendiente |

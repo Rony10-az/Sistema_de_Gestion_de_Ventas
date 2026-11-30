@@ -192,7 +192,7 @@ pantallas. Lo que falle en el backend se le avisa a Rony.
 | `/dashboard`, `/reportes`, `/usuarios` | Base, **por rediseñar** | Gabriel |
 | `/ventas/nueva`, `/ventas`, `/ventas/[id]` | Base, **por rediseñar** | Gabriel |
 | `/clientes`, `/clientes/[id]` | Base, **por rediseñar** | Gabriel |
-| Tienda: "Mi reserva", contacto y ubicación | **No existen**; dependen de lo que se decida con backend | Por definir |
+| Tienda: "Mi reserva", contacto y ubicación | **No existen**; las reservas ya se guardan en el backend, sin consulta para el cliente | Por definir |
 
 ## 9. Lo que se le pidió al backend
 
