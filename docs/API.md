@@ -141,12 +141,16 @@ Cada producto:
   "categoria_id": 1,
   "precio_venta": 189.9,
   "stock": 25,
-  "stock_minimo": 5
+  "stock_minimo": 5,
+  "marca": null,
+  "codigo_fabricante": null,
+  "gtin": null,
+  "imagen_url": null
 }
 ```
 
-`descripcion` puede ser `null`. Errores: 400 (`id` inválido) y 404 (no existe o está
-desactivado). La base todavía no tiene `marca`, `imagen_url` ni `slug`.
+`descripcion`, `marca`, `codigo_fabricante`, `gtin` e `imagen_url` pueden ser `null`. Errores: 400 (`id` inválido) y 404 (no existe o está
+desactivado). La base no tiene `slug`.
 
 ## Reservar un pedido
 
@@ -284,7 +288,11 @@ Errores: 400, 401, 403, 404 (al editar), 409 (RUC repetido). No hay `DELETE`.
   "precio_venta": 189.9,
   "stock": 25,
   "stock_minimo": 5,
-  "activo": true
+  "activo": true,
+  "marca": null,
+  "codigo_fabricante": null,
+  "gtin": null,
+  "imagen_url": null
 }
 ```
 
@@ -302,7 +310,12 @@ productos activos (un producto desactivado le responde 404).
 | `precio_compra` | 0 o más, hasta dos decimales | Obligatorio | Opcional |
 | `precio_venta` | Mayor que 0, hasta dos decimales | Obligatorio | Opcional |
 | `activo` | `true` o `false` | — | Opcional |
+| `marca` | Hasta 60 caracteres | Opcional | Opcional |
+| `codigo_fabricante` | Hasta 60 caracteres | Opcional | Opcional |
+| `gtin` | EAN o UPC: 8, 12, 13 o 14 dígitos | Opcional | Opcional |
+| `imagen_url` | Dirección `https`, hasta 500 caracteres | Opcional | Opcional |
 
+- En los cuatro últimos, un texto vacío o `null` borra el dato.
 - El stock empieza en 0 y no se edita aquí: cambia con compras, ventas y ajustes.
 - Al editar, lo opcional que no se envía conserva su valor.
 - Solo el admin cambia precios: si el almacenero envía un precio distinto, recibe 403.

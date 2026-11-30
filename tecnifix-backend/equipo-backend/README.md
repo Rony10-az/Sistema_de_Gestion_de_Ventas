@@ -69,7 +69,8 @@ Estado de inventario y avisos: [nota para J Ortiz](para-j-ortiz/README.md) (cump
 ### Por conversar con frontend
 
 - [x] Catálogo público para la tienda (`/tienda`)
-- [ ] Columnas nuevas opcionales: `marca`, `imagen_url` y `slug`
+- [x] Columnas opcionales `marca`, `codigo_fabricante`, `gtin` e `imagen_url` (30/11)
+- [ ] Columna `slug` (por ahora la tienda usa el `id`)
 - [x] Reservas de la tienda: `POST /tienda/reservas` y `GET /reservas` (falta que la tienda las use)
 
 Los pedidos completos están en
@@ -126,7 +127,7 @@ Nombres: `modulo.capa.js` (ej. `ventas.service.js`).
 Está terminada cuando valida los datos, comprueba el rol, responde con el formato
 acordado, tiene pruebas y está documentada.
 
-Un cambio en la base es una migración nueva (`006_...sql` en adelante); no se edita una ya subida.
+Un cambio en la base es una migración nueva (`007_...sql` en adelante); no se edita una ya subida.
 Los commits siguen la forma `tipo(backend): resumen`, con viñetas que expliquen los cambios.
 
 ## 5. Formato de respuestas

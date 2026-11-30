@@ -14,18 +14,25 @@ Actualizado al 30 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 **Demo en línea:** https://tecnifix-frontend.vercel.app (frontend con datos de prueba)
 
 > [!IMPORTANT]
-> **Rony y Jerónimo · Pendientes para conectar la tienda de Vercel con datos reales**
+> **Después del `git pull`, ejecuten `npm run db:setup`** en `tecnifix-backend/` (o `docker compose up --build -d`).
+> Sin la migración `006`, las pantallas de productos fallan.
 >
-> 1. **Publicar la API y PostgreSQL.** Aplicar las migraciones hasta la `005_reservas.sql`, compartir la URL HTTPS de la
->    API para `NEXT_PUBLIC_API_URL` y agregar `https://tecnifix-frontend.vercel.app` a `CORS_ORIGIN`.
-> 2. **Identificar cinco productos del inventario.** Enviar su SKU interno y su EAN/UPC (GTIN), o su marca y código de
->    fabricante. Con esas referencias, frontend puede comprobar si Open Icecat tiene sus fotos y fichas técnicas.
-> 3. **Acordar con Oscar la fuente del contenido de la tienda.** Confirmar cómo se publicarán las fotos, marcas,
->    promociones, contacto y reseñas. Definir también qué servicios usará el chat y el boletín. Los precios, el stock y
->    las reservas se consultarán en la API de TecniFix.
+> **Pedidos de frontend para la tienda · estado al 30/11**
 >
-> Las rutas de catálogo y reservas ya funcionan en local. El detalle de lo que espera frontend está en
-> [Pendientes para el backend](docs/pendientes-backend.md).
+> | Pedido | Estado | Detalle |
+> |---|---|---|
+> | Publicar la API y PostgreSQL | ⬜ Pendiente | Rony · Jerónimo: migrar hasta la `006` y compartir la URL HTTPS para `NEXT_PUBLIC_API_URL` |
+> | CORS para Vercel | 🟡 Se configura al publicar | Agregar `https://tecnifix-frontend.vercel.app` a `CORS_ORIGIN`; no requiere código |
+> | Identificar cinco productos | ✅ Listo | `ICE-001` a `ICE-005`, de prueba, con marca y código de fabricante (precios y stock inventados) |
+> | Campos para fotos y fichas | ✅ Listo | `marca`, `codigo_fabricante`, `gtin` e `imagen_url` en productos y en `/tienda` |
+> | Promociones, reseñas, contacto, chat y boletín | ⬜ Por definir | Oscar · Gabriel |
+>
+> **Rony, antes de publicar:** el `Dockerfile` carga los datos de prueba al arrancar, así que en la nube se crearían los
+> tres usuarios con la contraseña de desarrollo. Hay que evitarlo y usar un `JWT_SECRET` nuevo. Crear la base en UTF-8.
+> La conexión a una base en la nube todavía no se probó.
+>
+> Las rutas de catálogo y reservas ya funcionan en local
+> ([guía para conectar la tienda](tecnifix-frontend/equipo-frontend/conectar-tienda.md)).
 
 **Avance del frontend · Gabriel (Haro).** Ocho pantallas del panel rediseñadas y flujo principal verificado con la API
 real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/informe-gabriel.md) y la
@@ -53,6 +60,17 @@ El 30/11 se probó el flujo del panel con Express y PostgreSQL en escritorio y a
 El administrador creó y desbloqueó una cuenta, el almacenero ingresó stock, el vendedor
 registró una venta desde caja y el administrador la anuló. Se comprobó el comprobante,
 el historial del cliente, la devolución de existencias y el acceso según el rol.
+
+### Avance del 30/11 · pedidos de la tienda (Jerónimo)
+
+| Desarrollado | Detalle |
+|---|---|
+| Datos de producto | Migración `006_identificadores_producto.sql`: `marca`, `codigo_fabricante`, `gtin` e `imagen_url`, opcionales. Si no se envían al editar, se conservan |
+| Catálogo público | `/tienda/productos` entrega los cuatro campos |
+| Productos para Icecat | `ICE-001` a `ICE-005`: Logitech K120 y M185, Dell P2422H, Kingston A400 y Samsung 970 EVO Plus, con los códigos del piloto de Gabriel |
+
+Se comprobó con `npm test` sobre una base temporal. Falta que frontend pida los campos en el formulario de productos y
+pruebe Icecat con la cuenta del proyecto.
 
 ### Avance del 30/11 · inventario y reservas (Jerónimo)
 
@@ -97,8 +115,8 @@ En orden de urgencia:
 
 | # | Pendiente | Quién | Listo cuando |
 |---|---|---|---|
-| 1 | Publicar la API y PostgreSQL con la migración 005, compartir la URL HTTPS y habilitar CORS para Vercel | Rony · Jerónimo | La demo puede consultar la API pública y registrar una reserva |
-| 2 | Confirmar cinco productos para Icecat y las fuentes de fotos, promociones, contacto, reseñas, chat y boletín | Jerónimo · Oscar · Gabriel | La tienda puede mostrar contenido real en sus secciones actuales |
+| 1 | Publicar la API y PostgreSQL con las migraciones hasta la 006, compartir la URL HTTPS y habilitar CORS para Vercel | Rony · Jerónimo | La demo puede consultar la API pública y registrar una reserva |
+| 2 | Probar Icecat con `ICE-001` a `ICE-005` y definir las fuentes de promociones, contacto, reseñas, chat y boletín | Oscar · Gabriel | La tienda puede mostrar contenido real en sus secciones actuales |
 | 3 | Conectar la portada, el catálogo, la ficha, el buscador, el carrito y las reservas | Gabriel · Oscar | Se puede reservar un producto real y consultar la reserva desde el backend |
 | 4 | Retirar el modo de datos de prueba después de verificar el despliegue | Gabriel · Oscar · Rony | La demo funciona con la API pública |
 | 5 | Completar UX/UI, repetir las pruebas de tienda en PC y celular y realizar una prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Se registran los resultados de integración, lint, build, Lighthouse y usabilidad |
@@ -135,7 +153,7 @@ npm install
 npm run dev
 ```
 
-`db:setup` crea las tablas del modelo (11, más 2 de reservas) y los datos de prueba, con un usuario por rol
+`db:setup` crea las tablas del modelo (14 de negocio) y los datos de prueba, con un usuario por rol
 (contraseña `tecnifix123`, solo para desarrollo local): `admin@tecnifix.pe`,
 `vendedor@tecnifix.pe` y `almacen@tecnifix.pe`.
 

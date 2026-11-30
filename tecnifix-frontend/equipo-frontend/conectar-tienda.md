@@ -15,7 +15,7 @@ git pull --rebase origin main
 # Terminal 1: backend
 cd tecnifix-backend
 npm install
-npm run db:setup      # incluye la migración 005 (reservas)
+npm run db:setup      # incluye las migraciones 005 (reservas) y 006 (marca y foto)
 npm run dev
 
 # Terminal 2: frontend
@@ -47,8 +47,8 @@ prueba (ids 101 en adelante) que el carrito ya no reconoce. **Sube los cuatro pa
 
 ## 1. Crear `src/services/tienda.service.js`
 
-La API no tiene `marca`, `imagenes`, `slug`, `ficha`, `para` ni calificaciones: el service los completa con valores
-vacíos para que las pantallas actuales no fallen. El `slug` es el `id`.
+La API envía `marca` e `imagen_url` (pueden ser `null`), pero no `slug`, `ficha`, `para` ni calificaciones: el service
+los completa con valores genéricos o vacíos para que las pantallas actuales no fallen. El `slug` es el `id`.
 
 ```js
 // Tienda pública: catálogo y reservas, sin sesión (o datos de prueba si USAR_MOCKS).
@@ -57,7 +57,7 @@ import { apiFetch } from '../lib/fetcher';
 import { USAR_MOCKS, simular } from '../lib/mock';
 import { CATEGORIAS, PRODUCTOS, foto } from '../mocks/tienda.mock';
 
-// Imagen genérica mientras la base no tenga fotos.
+// Imagen genérica para los productos sin foto.
 const SIN_FOTO = foto('photo-1760377821967-8bb2f250e041');
 
 const aSlug = (texto) =>
@@ -68,8 +68,8 @@ const aSlug = (texto) =>
 const adaptar = (p) => ({
   ...p,
   slug: String(p.id),
-  marca: 'TecniFix',
-  imagenes: [SIN_FOTO],
+  marca: p.marca ?? 'TecniFix',
+  imagenes: [p.imagen_url ?? SIN_FOTO],
   resumen: p.descripcion ?? '',
   descripcion: p.descripcion ?? '',
   ficha: [],

@@ -31,7 +31,7 @@ npm run dev               # nodemon, recarga automática en http://localhost:400
 Cada integrante tiene su propia base local (PostgreSQL instalado o el de Docker, puerto
 5434). Lo aplicado se anota en la tabla `schema_migrations`, así que los comandos se
 pueden repetir sin duplicar. Un cambio en la base es un archivo nuevo numerado
-(`005_...sql` en adelante). Si ya tenías tablas creadas antes, usa otro `DB_NAME`.
+(`007_...sql` en adelante). Si ya tenías tablas creadas antes, usa otro `DB_NAME`.
 
 Usuarios de prueba (contraseña `tecnifix123`, solo local): `admin@tecnifix.pe`,
 `vendedor@tecnifix.pe` y `almacen@tecnifix.pe`.
@@ -198,13 +198,14 @@ Los listados responden `{ data, total, pagina, limite }`.
 
 ### Tablas
 
-Se crean con `database/migrations/002_modelo_tecnifix.sql` (`npm run db:migrate`).
+Se crean con `database/migrations/002_modelo_tecnifix.sql`; la `006` agrega los datos opcionales del producto
+(`npm run db:migrate`).
 
 | Tabla | Columnas |
 |---|---|
 | `categorias` | `id`, `nombre` |
 | `proveedores` | `id`, `ruc`, `razon_social`, `telefono` |
-| `productos` | `id`, `sku`, `nombre`, `categoria_id`, `precio_compra`, `precio_venta`, `stock`, `stock_minimo`, `activo` |
+| `productos` | `id`, `sku`, `nombre`, `categoria_id`, `precio_compra`, `precio_venta`, `stock`, `stock_minimo`, `activo`, `marca`, `codigo_fabricante`, `gtin`, `imagen_url` |
 | `compras` | `id`, `proveedor_id`, `usuario_id`, `total`, `fecha` |
 | `compra_detalle` | `id`, `compra_id`, `producto_id`, `cantidad`, `costo_unitario` |
 | `movimientos_inventario` | `id`, `producto_id`, `tipo`, `cantidad`, `stock_resultante`, `referencia`, `motivo`, `usuario_id`, `fecha` |
