@@ -9,7 +9,7 @@ export function estaBloqueado(usuario) {
 }
 
 export function BadgeEstadoUsuario({ usuario }) {
-  if (!usuario.activo) return <Badge variant="destructive">Inactiva</Badge>;
+  if (!usuario.activo) return <Badge variant="outline" className="border-rose-400/35 bg-rose-400/10 text-rose-200">Inactiva</Badge>;
   if (estaBloqueado(usuario)) {
     return (
       <Badge variant="outline" className="border-amber-400/40 bg-amber-400/10 text-amber-200">
