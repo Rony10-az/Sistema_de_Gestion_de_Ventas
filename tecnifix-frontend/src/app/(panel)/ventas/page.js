@@ -5,16 +5,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { Plus, ReceiptText } from 'lucide-react';
 import { Buscador } from '@/components/ui/buscador';
 import { Button } from '@/components/ui/button';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
+import { TablaInventario } from '@/components/inventario/TablaInventario';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Paginacion } from '@/components/ui/paginacion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { BadgeEstadoVenta } from '@/components/ventas/BadgeEstadoVenta';
 import { useAuth } from '@/hooks/useAuth';
 import { formatearSoles } from '@/lib/formato';
@@ -86,16 +85,31 @@ export default function VentasPage() {
     </Button>
   );
 
+
+  const columnas = [
+    { titulo: 'Comprobante', principal: true, mostrar: (v) => (
+      <Link href={'/ventas/' + v.id} className="font-semibold tabular-nums hover:text-accent-foreground hover:underline">
+        {v.serie_numero || 'Venta #' + v.id}
+      </Link>
+    ) },
+    { titulo: 'Fecha', mostrar: (v) => formatearFechaLima(v.fecha) },
+    { titulo: 'Cliente', mostrar: (v) => v.cliente_nombre || <span className="text-muted-foreground">Sin cliente</span> },
+    { titulo: 'Vendedor', mostrar: (v) => v.vendedor_nombre },
+    { titulo: 'Total', clase: 'md:text-right tabular-nums', mostrar: (v) => formatearSoles(v.total) },
+    { titulo: 'Estado', mostrar: (v) => <BadgeEstadoVenta estado={v.estado} /> },
+  ];
+
   return (
     <>
-      <EncabezadoPagina
+      <EncabezadoInventario
+        icono={ReceiptText}
         titulo="Ventas"
         descripcion={soloPropias ? 'Historial de tus ventas.' : 'Historial de ventas y comprobantes.'}
       >
         {botonNueva}
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end">
         <Buscador onBuscar={alBuscar} placeholder="Buscar por comprobante o cliente…" />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-desde">Desde</Label>
@@ -164,39 +178,7 @@ export default function VentasPage() {
       )}
 
       {!cargando && !error && resultado?.data.length > 0 && (
-        <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Comprobante</TableHead>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead className="hidden md:table-cell">Vendedor</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead>Estado</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {resultado.data.map((v) => (
-                <TableRow key={v.id}>
-                  <TableCell className="whitespace-nowrap font-medium tabular-nums">
-                    <Link href={`/ventas/${v.id}`} className="hover:underline">
-                      {v.serie_numero}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">{formatearFechaLima(v.fecha)}</TableCell>
-                  <TableCell>{v.cliente_nombre || <span className="text-muted-foreground">Sin cliente</span>}</TableCell>
-                  <TableCell className="hidden md:table-cell">{v.vendedor_nombre}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatearSoles(v.total)}</TableCell>
-                  <TableCell>
-                    <BadgeEstadoVenta estado={v.estado} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <Paginacion pagina={resultado.pagina} limite={resultado.limite} total={resultado.total} onCambiar={setPagina} />
-        </>
+        <TablaInventario columnas={columnas} consulta={{ datos: resultado }} onCambiarPagina={setPagina} />
       )}
     </>
   );
