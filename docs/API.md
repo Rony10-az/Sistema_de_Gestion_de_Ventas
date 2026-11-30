@@ -33,7 +33,7 @@ las suyas.
 | 404 | No existe |
 | 409 | Valor repetido o stock insuficiente |
 | 423 | Cuenta bloqueada por intentos fallidos |
-| 429 | Demasiados intentos de inicio de sesión desde la misma IP |
+| 429 | Demasiados intentos de inicio de sesión o demasiadas reservas desde la misma IP |
 | 500 | Fallo inesperado: responde `{ "error": "Error interno" }` |
 
 Una ruta que no existe responde 404 en JSON. En cada petición protegida se comprueba en la
@@ -121,8 +121,8 @@ Errores: 400, 401, 403 (no es admin, o intenta desactivarse o cambiar su propio 
 
 # Tienda (catálogo público)
 
-Sin sesión y solo de lectura. Muestra únicamente productos activos y **nunca**
-`precio_compra`.
+Sin sesión. El catálogo es de solo lectura, muestra únicamente productos activos y
+**nunca** `precio_compra`.
 
 | Método | Ruta | Responde |
 |---|---|---|
@@ -147,6 +147,71 @@ Cada producto:
 
 `descripcion` puede ser `null`. Errores: 400 (`id` inválido) y 404 (no existe o está
 desactivado). La base todavía no tiene `marca`, `imagen_url` ni `slug`.
+
+## Reservar un pedido
+
+`POST /tienda/reservas` (sin sesión):
+
+```json
+{
+  "nombre": "Ana Torres",
+  "documento": "70123456",
+  "telefono": "987654321",
+  "items": [{ "producto_id": 1, "cantidad": 2 }]
+}
+```
+
+| Campo | Regla |
+|---|---|
+| `nombre` | Obligatorio, de 3 a 150 caracteres |
+| `documento` | Obligatorio: DNI (8 dígitos) o RUC (11) |
+| `telefono` | Obligatorio, 9 dígitos y empieza con 9 |
+| `items` | De 1 a 20 productos, sin repetir; `cantidad` entera de 1 a 100 |
+
+Responde 201, sin repetir los datos personales:
+
+```json
+{
+  "id": 1,
+  "estado": "pendiente",
+  "fecha": "2026-11-30T15:00:00.000Z",
+  "items": [{ "producto_id": 1, "nombre": "Teclado mecánico", "cantidad": 2 }]
+}
+```
+
+Errores: 400 (datos inválidos, o un producto que no existe o está desactivado, en
+`items.0.producto_id`), 409 (`Stock insuficiente para <producto>`) y 429 (más de 10
+envíos desde la misma IP en 15 minutos; se cambia con `LIMITE_RESERVAS`).
+
+La reserva **no descuenta stock** ni lo aparta: se descuenta cuando se cobra como venta.
+
+## Lista de reservas
+
+`GET /reservas?buscar=&pagina=&limite=` (admin y vendedor; el almacenero recibe 403).
+`buscar` usa nombre o documento. Van de la más reciente a la más antigua:
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "nombre": "Ana Torres",
+      "documento": "70123456",
+      "telefono": "987654321",
+      "estado": "pendiente",
+      "fecha": "2026-11-30T15:00:00.000Z",
+      "items": [
+        { "producto_id": 1, "sku": "TEC-001", "nombre": "Teclado mecánico", "cantidad": 2, "precio_venta": 189.9 }
+      ]
+    }
+  ],
+  "total": 1,
+  "pagina": 1,
+  "limite": 10
+}
+```
+
+`precio_venta` es el precio actual del producto. Todavía no hay ruta para cambiar el estado.
 
 ---
 

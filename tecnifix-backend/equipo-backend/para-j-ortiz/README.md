@@ -1,6 +1,6 @@
 # Para J Ortiz (inventario)
 
-Actualizado al 29 de noviembre de 2026.
+Actualizado al 30 de noviembre de 2026.
 
 **Estado de la nota del 27/11: cumplida.** No queda nada pendiente de aquel aviso.
 
@@ -19,18 +19,27 @@ Actualizado al 29 de noviembre de 2026.
 |---|---|---|
 | Categorías, proveedores y productos | ✅ | Pruebas y flujo por API en los tres roles |
 | Compras, ajustes y kardex | ✅ | Pruebas y flujo por API |
-| Alerta de stock mínimo | ✅ | Servidor SMTP local de prueba |
+| Alerta de stock mínimo | ✅ | Servidor SMTP local de prueba y Gmail |
 | Catálogo público de la tienda | ✅ | `/tienda`, con pruebas |
-| Pantallas con la API real | 🟡 Parcial | En el navegador: registrar compra, kardex y listados de productos, categorías y proveedores |
-| Correo con un proveedor real | ⬜ | Falta |
+| Pantallas con la API real | ✅ | En el navegador, en los tres roles (30/11) |
+| Reservas de la tienda (backend) | ✅ | Pruebas y peticiones a la API |
+| Correo con un proveedor real | ✅ | Gmail: llegó el aviso (30/11) |
 
-## 3. Lo que te queda
+## 3. Lo que se desarrolló el 30/11
 
-- [ ] En las pantallas: crear y editar productos, categorías y proveedores, desactivar y
-      ajustar stock, entrando con cada rol.
-- [ ] Probar el correo con un proveedor SMTP real (pasos en
-      [el README del backend](../../README.md#correo-de-stock-mínimo-opcional)). Las
-      credenciales van solo en tu `.env`.
+No quedan pendientes de inventario.
+
+| Parte | Detalle |
+|---|---|
+| Base | Migración `005_reservas.sql`: tablas `reservas` y `reserva_detalle` |
+| API | `POST /tienda/reservas` (sin sesión) y `GET /reservas` (admin y vendedor) |
+| Capas | `reservas` en `routes/`, `controllers/`, `services/`, `repositories/` y `validators/` |
+| Protección | `limite-reservas.middleware.js`: 10 envíos por IP cada 15 minutos (`LIMITE_RESERVAS`) |
+| Pruebas | `tests/unit` y `tests/integration` de reservas; Bruno: `tienda/reservar` y `reservas/listar` |
+| Contrato | [Reservar un pedido](../../../docs/API.md#reservar-un-pedido) |
+
+Fuera de este avance: cambiar el estado de una reserva (no hay ruta) y que la tienda
+envíe las reservas (frontend).
 
 ## 4. Cambios recientes que te afectan
 

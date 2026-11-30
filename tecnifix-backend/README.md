@@ -90,7 +90,8 @@ objetivo").
   detalle y el pago, y descuenta el stock en una sola transacción.
 - **pagos** — simulación del cobro (`/pagos/simular`).
 - **reportes** — resumen de ventas y productos más vendidos.
-- **tienda** — catálogo público de solo lectura.
+- **tienda** — catálogo público y envío de reservas, sin sesión.
+- **reservas** — lista de reservas para admin y vendedor; no descuentan stock.
 
 ## Rutas (sin prefijo `/api/`)
 
@@ -142,6 +143,9 @@ GET    /reportes/productos-mas-vendidos   (solo admin)
 GET    /tienda/categorias                 (sin sesión)
 GET    /tienda/productos                  (sin sesión)
 GET    /tienda/productos/:id              (sin sesión)
+POST   /tienda/reservas                   (sin sesión)
+
+GET    /reservas                          (admin y vendedor)
 ```
 
 Todas piden sesión, menos las de `/auth` y `/tienda`. Cuerpos, respuestas, permisos y errores de
@@ -279,12 +283,13 @@ Los cinco módulos tienen pruebas unitarias y de integración en `tests/`; el co
 - [x] Compras, ajustes de stock y kardex
 - [x] Permisos por rol con `verificarRol`
 - [x] Funciones de stock para ventas
-- [x] Alerta de stock mínimo por correo (probada con envío simulado y un SMTP local)
+- [x] Alerta de stock mínimo por correo (probada con envío simulado, un SMTP local y Gmail)
 - [x] Pruebas, colección de Bruno y contrato en `docs/API.md`
-- [ ] Probar el correo con un servidor SMTP real
+- [x] Probar el correo con un servidor SMTP real (Gmail, 30/11)
 - [x] Variables `SMTP_*` disponibles en Docker (`docker-compose.yml`)
 
-- [ ] Probar todas las pantallas de inventario con la API real
+- [x] Probar todas las pantallas de inventario con la API real (30/11)
+- [x] Reservas de la tienda (`POST /tienda/reservas` y `GET /reservas`)
 
 Las pantallas de inventario ya existen en el frontend.
 

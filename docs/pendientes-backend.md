@@ -20,7 +20,7 @@ Cómo se usa este archivo:
 | 3 | Rutas de usuarios (solo admin) | Pendiente | No, rutas nuevas |
 | 4 | Rutas de dashboard y reportes | Pendiente | No, rutas nuevas |
 | 5 | Catálogo público para la tienda | **Nuevo**, por conversar | No, rutas y columnas nuevas opcionales |
-| 6 | Reservas de la tienda | **Nuevo**, por decidir | No, tabla nueva |
+| 6 | Reservas de la tienda | **Hecho** en backend (opción B) | No, tablas nuevas |
 | 7 | Errores inesperados → 500 | Pendiente | Solo el código de respuesta |
 | 8 | CORS con la URL de Vercel | Pendiente | Solo una variable de entorno |
 | — | 11 tablas, motivo del ajuste, contrato y paginación de inventario | **Hecho** | — |
@@ -96,7 +96,10 @@ leer productos **sin sesión**, sin exponer nada interno.
 para que nada existente falle): `marca VARCHAR(60)`, `imagen_url VARCHAR(300)` y `slug VARCHAR(160) UNIQUE`. Si no se
 agregan, la tienda usa el `id` en la URL y una imagen genérica por categoría.
 
-## 6. Reservas de la tienda · nuevo, por decidir
+## 6. Reservas de la tienda · hecho en backend
+
+> **Respuesta de backend (30/11):** hecha la opción B: `POST /tienda/reservas` y `GET /reservas`
+> (admin y vendedor). Cuerpo, respuestas y errores en [`API.md`](API.md#reservar-un-pedido).
 
 En la tienda, el cliente arma un carrito y pulsa "Reservar pedido" para pagar y recoger en tienda. Hoy solo se simula.
 

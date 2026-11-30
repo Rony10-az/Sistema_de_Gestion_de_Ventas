@@ -3,11 +3,11 @@
 Qué está listo, qué falta y cómo trabajar. No escribas aquí contraseñas, tokens ni datos
 personales: todo el que tenga acceso al repositorio puede leerlo.
 
-Actualizado al 29 de noviembre de 2026.
+Actualizado al 30 de noviembre de 2026.
 
 ## 1. Listo
 
-- [x] Base local: `npm run db:setup` crea las 11 tablas y los datos de prueba
+- [x] Base local: `npm run db:setup` crea las tablas (11, más 2 de reservas) y los datos de prueba
 - [x] Un usuario de prueba por rol
 - [x] Login con JWT y permisos por rol (`verificarRol`)
 - [x] Categorías, proveedores y productos (`precio_compra`, `precio_venta`, stock mínimo)
@@ -49,8 +49,8 @@ Estado de inventario y avisos: [nota para J Ortiz](para-j-ortiz/README.md) (cump
 - [x] Flujo probado contra la API por rol: alta y edición, compra, ajuste, kardex y stock bajo
 - [x] Envío del correo de stock mínimo comprobado con un servidor SMTP local de prueba
 - [x] Catálogo público de la tienda: `/tienda/categorias`, `/tienda/productos` y `/tienda/productos/:id`
-- [ ] Probar el resto de pantallas de inventario con la API real (crear, editar, desactivar, ajustar)
-- [ ] Probar el correo con un proveedor SMTP real (necesita sus credenciales en `.env`)
+- [x] Pantallas de inventario con la API real en los tres roles (30/11)
+- [x] Correo probado con Gmail: llegó el aviso (30/11)
 
 > **Aviso para Jerónimo (29/11/2026):** se agregó el módulo `tienda`
 > (`routes`, `controller`, `service`, `repository` y `validator`), su registro en
@@ -70,7 +70,7 @@ Estado de inventario y avisos: [nota para J Ortiz](para-j-ortiz/README.md) (cump
 
 - [x] Catálogo público para la tienda (`/tienda`)
 - [ ] Columnas nuevas opcionales: `marca`, `imagen_url` y `slug`
-- [ ] Reservas de la tienda
+- [x] Reservas de la tienda: `POST /tienda/reservas` y `GET /reservas` (falta que la tienda las use)
 
 Los pedidos completos están en
 [`docs/pendientes-backend.md`](../../docs/pendientes-backend.md).
@@ -126,7 +126,7 @@ Nombres: `modulo.capa.js` (ej. `ventas.service.js`).
 Está terminada cuando valida los datos, comprueba el rol, responde con el formato
 acordado, tiene pruebas y está documentada.
 
-Un cambio en la base es una migración nueva (`005_...sql` en adelante); no se edita una ya subida.
+Un cambio en la base es una migración nueva (`006_...sql` en adelante); no se edita una ya subida.
 Los commits siguen la forma `tipo(backend): resumen`, con viñetas que expliquen los cambios.
 
 ## 5. Formato de respuestas
