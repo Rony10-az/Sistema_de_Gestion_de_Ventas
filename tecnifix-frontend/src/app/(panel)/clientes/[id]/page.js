@@ -5,16 +5,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ContactRound, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
+import { BadgeEstadoVenta } from '@/components/ventas/BadgeEstadoVenta';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmarDialogo } from '@/components/ui/confirmar-dialogo';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
+import { TablaInventario } from '@/components/inventario/TablaInventario';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
-import { Paginacion } from '@/components/ui/paginacion';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FormularioCliente } from '@/components/clientes/FormularioCliente';
 import { useAuth } from '@/hooks/useAuth';
 import { formatearSoles } from '@/lib/formato';
@@ -30,7 +29,7 @@ function Dato({ etiqueta, valor }) {
   return (
     <div>
       <dt className="text-sm text-muted-foreground">{etiqueta}</dt>
-      <dd className="font-medium">{valor || '—'}</dd>
+      <dd className="break-words font-medium">{valor || '—'}</dd>
     </div>
   );
 }
@@ -130,10 +129,23 @@ export default function FichaClientePage() {
     );
   }
 
+
+  const columnas = [
+    { titulo: 'Comprobante', principal: true, mostrar: (v) => (
+      <Link href={'/ventas/' + v.id} className="font-semibold tabular-nums hover:text-accent-foreground hover:underline">
+        {v.serie_numero || 'Venta #' + v.id}
+      </Link>
+    ) },
+    { titulo: 'Tipo', mostrar: (v) => TIPOS[v.tipo_comprobante] ?? '—' },
+    { titulo: 'Fecha', mostrar: (v) => formatearFechaLima(v.fecha) },
+    { titulo: 'Total', clase: 'md:text-right tabular-nums', mostrar: (v) => formatearSoles(v.total) },
+    { titulo: 'Estado', mostrar: (v) => <BadgeEstadoVenta estado={v.estado} /> },
+  ];
+
   return (
     <>
       {volver}
-      <EncabezadoPagina titulo={cliente.nombre} descripcion={`${cliente.tipo_documento} ${cliente.documento}`}>
+      <EncabezadoInventario icono={ContactRound} titulo={cliente.nombre} descripcion={`${cliente.tipo_documento} ${cliente.documento}`}>
         <Button onClick={() => setEditando(true)}>
           <Pencil aria-hidden="true" />
           Editar
@@ -152,11 +164,11 @@ export default function FichaClientePage() {
             </Button>
           </ConfirmarDialogo>
         )}
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
-      <Card className="mb-6">
+      <Card className="mb-6 border-border bg-card">
         <CardHeader>
-          <CardTitle className="text-lg">Datos del cliente</CardTitle>
+          <CardTitle className="font-display text-xl">Datos del cliente</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">
@@ -171,7 +183,7 @@ export default function FichaClientePage() {
         </CardContent>
       </Card>
 
-      <h2 className="mb-3 text-lg font-semibold">Historial de ventas</h2>
+      <h2 className="mb-3 font-display text-2xl font-semibold">Historial de ventas</h2>
 
       {cargandoVentas && <TablaCargando columnas={5} filas={3} />}
 
@@ -182,43 +194,7 @@ export default function FichaClientePage() {
       )}
 
       {!cargandoVentas && !errorVentas && ventas?.data.length > 0 && (
-        <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Comprobante</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Fecha</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead>Estado</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {ventas.data.map((v) => (
-                <TableRow key={v.id}>
-                  <TableCell className="font-medium tabular-nums">
-                    {v.id ? (
-                      <Link href={`/ventas/${v.id}`} className="hover:underline">
-                        {v.serie_numero}
-                      </Link>
-                    ) : (
-                      v.serie_numero
-                    )}
-                  </TableCell>
-                  <TableCell>{TIPOS[v.tipo_comprobante] ?? '—'}</TableCell>
-                  <TableCell>{formatearFechaLima(v.fecha)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatearSoles(v.total)}</TableCell>
-                  <TableCell>
-                    <Badge variant={v.estado === 'anulada' ? 'destructive' : 'secondary'}>
-                      {v.estado === 'anulada' ? 'Anulada' : 'Pagada'}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <Paginacion pagina={ventas.pagina} limite={ventas.limite} total={ventas.total} onCambiar={setPagina} />
-        </>
+        <TablaInventario columnas={columnas} consulta={{ datos: ventas }} onCambiarPagina={setPagina} />
       )}
 
       <FormularioCliente
