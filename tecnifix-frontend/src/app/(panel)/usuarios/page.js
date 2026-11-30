@@ -4,15 +4,14 @@
 // y desbloqueo de cuentas. No se borra a nadie: un usuario se desactiva desde "Editar".
 
 import { useCallback, useEffect, useState } from 'react';
-import { LockOpen, Pencil, Plus } from 'lucide-react';
+import { LockOpen, Pencil, Plus, UserCog } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Buscador } from '@/components/ui/buscador';
 import { Button } from '@/components/ui/button';
-import { EncabezadoPagina } from '@/components/ui/encabezado-pagina';
+import { EncabezadoInventario } from '@/components/inventario/EncabezadoInventario';
+import { TablaInventario } from '@/components/inventario/TablaInventario';
 import { EstadoError, EstadoVacio, TablaCargando } from '@/components/ui/estados';
-import { Paginacion } from '@/components/ui/paginacion';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { BadgeEstadoUsuario, estaBloqueado } from '@/components/usuarios/BadgeEstadoUsuario';
 import { FormularioUsuario } from '@/components/usuarios/FormularioUsuario';
 import { useAuth } from '@/hooks/useAuth';
@@ -78,17 +77,51 @@ export default function UsuariosPage() {
 
   const abrirNuevo = () => setFormulario({ abierto: true, usuario: null });
 
+
+  const columnas = [
+    { titulo: 'Nombre', principal: true, mostrar: (u) => (
+      <span className="font-semibold">{u.nombre}{u.id === sesion?.id && <Badge variant="outline" className="ml-2">Tú</Badge>}</span>
+    ) },
+    { titulo: 'Correo', anchoMovil: true, mostrar: (u) => <span className="break-all text-muted-foreground">{u.email}</span> },
+    { titulo: 'Rol', mostrar: (u) => ROLES[u.rol] ?? u.rol },
+    { titulo: 'Estado', mostrar: (u) => (
+      <>
+        <BadgeEstadoUsuario usuario={u} />
+        {u.intentos_fallidos > 0 && <p className="mt-1 text-xs text-muted-foreground">
+          {u.intentos_fallidos} {u.intentos_fallidos === 1 ? 'intento fallido' : 'intentos fallidos'}
+        </p>}
+      </>
+    ) },
+    { titulo: 'Alta', mostrar: (u) => formatearFechaLima(u.creado_en) },
+    { titulo: 'Acciones', anchoMovil: true, clase: 'md:text-right', mostrar: (u) => (
+      <div className="flex flex-wrap gap-1 md:justify-end">
+        {(estaBloqueado(u) || u.intentos_fallidos > 0) && (
+          <Button variant="outline" size="sm" className="min-h-10 rounded-md"
+            onClick={() => desbloquear(u)} disabled={desbloqueando !== null}
+            aria-label={'Desbloquear la cuenta de ' + u.nombre}>
+            <LockOpen aria-hidden="true" /> {desbloqueando === u.id ? 'Desbloqueando…' : 'Desbloquear'}
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" className="min-h-10 rounded-md"
+          onClick={() => setFormulario({ abierto: true, usuario: u })} aria-label={'Editar a ' + u.nombre}>
+          <Pencil aria-hidden="true" /> Editar
+        </Button>
+      </div>
+    ) },
+  ];
+
   return (
     <>
-      <EncabezadoPagina etiqueta="Administración" titulo="Usuarios" descripcion="Crea cuentas para el personal y asígnales un rol.">
+      <EncabezadoInventario icono={UserCog} titulo="Usuarios" descripcion="Crea cuentas para el personal y asígnales un rol.">
         <Button onClick={abrirNuevo}>
           <Plus aria-hidden="true" />
           Nuevo usuario
         </Button>
-      </EncabezadoPagina>
+      </EncabezadoInventario>
 
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
         <Buscador onBuscar={alBuscar} placeholder="Buscar por nombre o correo…" />
+        {!cargando && !error && resultado && <span role="status" className="text-sm text-muted-foreground">{resultado.total} cuentas</span>}
       </div>
 
       {cargando && <TablaCargando columnas={5} />}
@@ -111,73 +144,7 @@ export default function UsuariosPage() {
       )}
 
       {!cargando && !error && resultado?.data.length > 0 && (
-        <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nombre</TableHead>
-                <TableHead className="hidden md:table-cell">Correo</TableHead>
-                <TableHead>Rol</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="hidden lg:table-cell">Alta</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {resultado.data.map((u) => {
-                const necesitaDesbloqueo = estaBloqueado(u) || u.intentos_fallidos > 0;
-                return (
-                  <TableRow key={u.id}>
-                    <TableCell className="font-medium">
-                      {u.nombre}
-                      {u.id === sesion?.id && (
-                        <Badge variant="outline" className="ml-2">
-                          Tú
-                        </Badge>
-                      )}
-                      <span className="block text-xs font-normal text-muted-foreground md:hidden">{u.email}</span>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{u.email}</TableCell>
-                    <TableCell>{ROLES[u.rol] ?? u.rol}</TableCell>
-                    <TableCell>
-                      <BadgeEstadoUsuario usuario={u} />
-                      {u.intentos_fallidos > 0 && (
-                        <span className="mt-1 block text-xs text-muted-foreground">
-                          {u.intentos_fallidos} {u.intentos_fallidos === 1 ? 'intento fallido' : 'intentos fallidos'}
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden whitespace-nowrap lg:table-cell">{formatearFechaLima(u.creado_en)}</TableCell>
-                    <TableCell className="whitespace-nowrap text-right">
-                      {necesitaDesbloqueo && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => desbloquear(u)}
-                          disabled={desbloqueando === u.id}
-                          aria-label={`Desbloquear la cuenta de ${u.nombre}`}
-                        >
-                          <LockOpen aria-hidden="true" />
-                          {desbloqueando === u.id ? 'Desbloqueando…' : 'Desbloquear'}
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setFormulario({ abierto: true, usuario: u })}
-                        aria-label={`Editar a ${u.nombre}`}
-                      >
-                        <Pencil aria-hidden="true" />
-                        Editar
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-          <Paginacion pagina={resultado.pagina} limite={resultado.limite} total={resultado.total} onCambiar={setPagina} />
-        </>
+        <TablaInventario columnas={columnas} consulta={{ datos: resultado }} onCambiarPagina={setPagina} />
       )}
 
       <FormularioUsuario
