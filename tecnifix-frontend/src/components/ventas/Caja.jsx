@@ -163,11 +163,12 @@ export function Caja() {
   const cantidadTotal = items.reduce((suma, i) => suma + i.cantidad, 0);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
-      <section aria-label="Productos" className="flex flex-col gap-3">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] lg:items-start">
+      <section aria-labelledby="productos-caja" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        <h2 id="productos-caja" className="font-display text-xl font-semibold">Productos</h2>
         <a
           href="#carrito-caja"
-          className="self-start text-sm text-accent-foreground underline underline-offset-4 lg:hidden"
+          className="inline-flex min-h-10 items-center self-start rounded-lg border border-border px-3 text-sm text-accent-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
         >
           Ir al carrito ({cantidadTotal})
         </a>
@@ -177,8 +178,9 @@ export function Caja() {
       <aside
         id="carrito-caja"
         aria-label="Venta actual"
-        className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
+        className="flex min-w-0 scroll-mt-20 flex-col gap-5 rounded-2xl border border-border bg-card p-4 sm:p-5 lg:sticky lg:top-20"
       >
+        <h2 className="border-b border-border pb-3 font-display text-xl font-semibold">Venta actual</h2>
         <div className="flex flex-col gap-2">
           <Label>Carrito {items.length > 0 && `(${cantidadTotal})`}</Label>
           <CarritoCaja
@@ -245,7 +247,7 @@ export function Caja() {
           </div>
         )}
 
-        <Button type="button" size="lg" onClick={cobrar} disabled={cobrando || Boolean(ventaCreada) || items.length === 0}>
+        <Button type="button" size="lg" className="h-auto min-h-12 whitespace-normal rounded-lg px-4 normal-case tracking-normal" onClick={cobrar} disabled={cobrando || Boolean(ventaCreada) || items.length === 0}>
           {ventaCreada ? 'Venta registrada' : cobrando ? 'Cobrando…' : `Cobrar ${formatearSoles(totales.total)}`}
         </Button>
       </aside>
