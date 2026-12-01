@@ -3,12 +3,14 @@
 //   npm run db:check    prueba la conexión
 //   npm run db:create   crea la base local si no existe
 //   npm run db:migrate  aplica las migraciones pendientes
-//   npm run db:seed     carga los datos de prueba pendientes
+//   npm run db:seed     carga los datos de prueba pendientes (no en producción)
+//   npm run db:admin    crea el primer administrador con ADMIN_EMAIL y ADMIN_PASSWORD
 
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
+const conexion = require('../config/conexion');
 
 const RAIZ = path.join(__dirname, '..', '..');
 
@@ -37,9 +39,13 @@ async function check() {
 
 async function create() {
   const env = require('../config/env');
+  if (env.db.url) {
+    console.log('Hay DATABASE_URL: la base la crea el proveedor, no se hace nada.');
+    return;
+  }
   // Se conecta a la base "postgres", que siempre existe, para crear la nuestra.
-  const { host, port, user, password, database } = env.db;
-  const client = new Client({ host, port, user, password, database: 'postgres' });
+  const { database } = env.db;
+  const client = new Client({ ...conexion(env.db), database: 'postgres' });
   await client.connect();
   try {
     const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [database]);
@@ -95,12 +101,57 @@ async function aplicar(carpeta) {
   }
 }
 
+async function seed() {
+  const env = require('../config/env');
+  if (!env.datosDemo) {
+    console.log('Producción: no se cargan datos de prueba (SEED_DEMO=true para forzarlo).');
+    return;
+  }
+  await aplicar('seeds');
+}
+
+// Primer administrador de una base sin datos de prueba. Si ya hay un admin
+// activo no hace nada, así que puede ejecutarse en cada arranque.
+async function admin() {
+  const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NOMBRE = 'Administrador' } = process.env;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    console.log('admin: sin ADMIN_EMAIL y ADMIN_PASSWORD, no se crea.');
+    return;
+  }
+  const bcrypt = require('bcryptjs');
+  const pool = require('../config/database');
+  try {
+    const { rowCount } = await pool.query(
+      "SELECT 1 FROM usuarios WHERE rol = 'admin' AND activo LIMIT 1"
+    );
+    if (rowCount) {
+      console.log('admin: ya existe un administrador, no se crea otro.');
+      return;
+    }
+    const email = ADMIN_EMAIL.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error('ADMIN_EMAIL no tiene un formato válido');
+    }
+    if (ADMIN_PASSWORD.length < 12 || Buffer.byteLength(ADMIN_PASSWORD) > 72) {
+      throw new Error('ADMIN_PASSWORD debe tener entre 12 y 72 caracteres');
+    }
+    await pool.query(
+      "INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES ($1, $2, $3, 'admin')",
+      [ADMIN_NOMBRE, email, await bcrypt.hash(ADMIN_PASSWORD, 10)]
+    );
+    console.log('admin: administrador creado.');
+  } finally {
+    await pool.end();
+  }
+}
+
 const comandos = {
   'env-init': envInit,
   check,
   create,
   migrate: () => aplicar('migrations'),
-  seed: () => aplicar('seeds'),
+  seed,
+  admin,
 };
 
 async function main() {

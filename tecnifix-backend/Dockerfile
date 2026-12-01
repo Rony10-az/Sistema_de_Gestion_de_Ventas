@@ -10,5 +10,6 @@ COPY src ./src
 USER node
 EXPOSE 4000
 
-# Aplica migraciones y datos de prueba pendientes antes de arrancar la API.
-CMD ["sh", "-c", "node src/database/cli.js migrate && node src/database/cli.js seed && node src/server.js"]
+# Antes de arrancar: migraciones; datos de prueba solo si SEED_DEMO=true; y el
+# primer administrador si se definieron ADMIN_EMAIL y ADMIN_PASSWORD.
+CMD ["sh", "-c", "node src/database/cli.js migrate && node src/database/cli.js seed && node src/database/cli.js admin && node src/server.js"]

@@ -32,6 +32,8 @@ services:
       DB_USER: postgres
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env}
+      # Demo local: carga los usuarios y productos de prueba. Nunca en la nube.
+      SEED_DEMO: ${SEED_DEMO:-true}
       # Correo de stock mínimo (opcional): vacías, la API funciona sin enviar.
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
