@@ -16,19 +16,15 @@ Prioridad: 🔴 necesario para entregar · 🟡 conviene hacerlo · ⚪ opcional
 
 ## 2. Publicar la API y PostgreSQL
 
-| Prioridad | Tarea | Cómo | Listo cuando |
-|---|---|---|---|
-| 🔴 | Conexión a la base en la nube | `DATABASE_URL` y SSL en `config/env.js`, `config/database.js` y `database/cli.js` | `npm run db:setup` crea las tablas en la nube, hasta la `006` |
-| 🔴 | Crear la base en UTF-8 | Con `LC_CTYPE=C` no se reconocen como iguales nombres con tildes en distinta mayúscula | La base publicada usa una configuración UTF-8 |
-| 🔴 | No cargar datos de prueba en producción | Hoy el `Dockerfile` ejecuta `seed` al arrancar: usuarios con contraseña del repositorio y productos de prueba | En producción no existen `*@tecnifix.pe` |
-| 🔴 | Crear el primer administrador sin datos de prueba | Un comando en `database/cli.js` que tome los datos de variables de entorno | Se puede entrar tras desplegar |
-| 🔴 | Rechazar el `JWT_SECRET` de ejemplo y usar uno nuevo | Comprobarlo en `env.validar()` | El servidor no arranca con el valor de ejemplo |
-| 🔴 | CORS con el frontend publicado | Agregar `https://tecnifix-frontend.vercel.app` a `CORS_ORIGIN` | El frontend publicado puede llamar a la API |
-| 🔴 | Confiar en el proxy del proveedor | `app.set('trust proxy', 1)` en producción | Los límites de login y reservas cuentan la IP real |
-| 🔴 | Compartir la URL HTTPS con frontend | Va en `NEXT_PUBLIC_API_URL` | La demo consulta la API publicada |
-| 🟡 | Ruta `/health` | Responde 200 sin sesión y comprueba la base | El proveedor la usa para saber si está viva |
+**El código ya está preparado** (`DATABASE_URL` y SSL, sin datos de prueba en producción,
+primer administrador, validación del `JWT_SECRET`, CORS, proxy y `/health`). Pasos en
+[`docs/DESPLIEGUE.md`](../../docs/DESPLIEGUE.md).
 
-Responsables, según el README principal: Rony y Jerónimo.
+| Prioridad | Tarea | Responsable | Listo cuando |
+|---|---|---|---|
+| 🔴 | Crear la base y el servicio en Render con `render.yaml` | Rony y Jerónimo | `/health` responde `ok` |
+| 🔴 | Crear el primer administrador con `ADMIN_*` | Rony | Se puede entrar al panel publicado |
+| 🔴 | Apuntar Vercel a la API (`NEXT_PUBLIC_API_URL`, sin datos de prueba) | Oscar | La demo consulta la API publicada |
 
 ## 3. Pruebas
 

@@ -41,7 +41,7 @@ base que el usuario siga activo y se usa su rol actual; si no, responde 401.
 
 ## Permisos por rol
 
-Todas las rutas, salvo `/auth/login` y las de `/tienda`, exigen sesión. Sin sesión
+Todas las rutas, salvo `/auth/login`, `/health` y las de `/tienda`, exigen sesión. Sin sesión
 responden 401 y con un rol no permitido, 403.
 
 | Rutas | Admin | Vendedor | Almacenero |
@@ -216,6 +216,13 @@ La reserva **no descuenta stock** ni lo aparta: se descuenta cuando se cobra com
 ```
 
 `precio_venta` es el precio actual del producto. Todavía no hay ruta para cambiar el estado.
+
+---
+
+# Estado del servicio
+
+`GET /health` (sin sesión) responde 200 `{ "estado": "ok" }` si la API alcanza la base, y
+503 `{ "estado": "sin base de datos" }` si no.
 
 ---
 
