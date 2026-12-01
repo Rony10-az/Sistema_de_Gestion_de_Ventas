@@ -26,6 +26,8 @@ Estado de inventario y avisos: [nota para J Ortiz](para-j-ortiz/README.md) (cump
 
 ## 2. Pendiente
 
+Lista completa y ordenada por prioridad: [PENDIENTES.md](PENDIENTES.md).
+
 ### Base, usuarios y seguridad (Rony)
 
 - [x] Login: 401 con clave incorrecta y cuentas desactivadas
