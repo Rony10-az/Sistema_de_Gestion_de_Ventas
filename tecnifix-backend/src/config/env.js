@@ -11,7 +11,18 @@ const env = {
   corsOrigin: (process.env.CORS_ORIGIN || 'http://localhost:3000')
     .split(',')
     .map((origen) => origen.trim()),
+  // Proxies delante de la API (1 en Render). Con 0 no se confía en X-Forwarded-For.
+  proxies: Number(process.env.TRUST_PROXY) || 0,
+  // Datos de prueba: se cargan en desarrollo; en producción solo con SEED_DEMO=true.
+  datosDemo: process.env.SEED_DEMO
+    ? process.env.SEED_DEMO === 'true'
+    : process.env.NODE_ENV !== 'production',
   db: {
+    // Si hay DATABASE_URL (base en la nube), tiene prioridad sobre DB_*.
+    url: process.env.DATABASE_URL,
+    // Cifrado. Con DB_SSL_CA además se verifica el certificado del servidor.
+    ssl: process.env.DB_SSL === 'true',
+    sslCa: process.env.DB_SSL_CA,
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
     database: process.env.DB_NAME,
@@ -39,12 +50,22 @@ const env = {
 
 // Detiene el arranque si falta algo indispensable. La llama server.js (no se
 // ejecuta al importar, para que las pruebas unitarias no necesiten .env).
-env.validar = () => {
-  const requeridas = ['JWT_SECRET', 'DB_HOST', 'DB_NAME', 'DB_USER'];
+env.validar = (variables = process.env) => {
+  const requeridas = ['JWT_SECRET'];
+  if (!variables.DATABASE_URL) requeridas.push('DB_HOST', 'DB_NAME', 'DB_USER');
 
-  const faltan = requeridas.filter((nombre) => !process.env[nombre]);
+  // Producción real: no es la demo local de Docker, que usa SEED_DEMO=true.
+  const produccion = variables.NODE_ENV === 'production' && variables.SEED_DEMO !== 'true';
+  if (produccion) requeridas.push('CORS_ORIGIN');
+
+  const faltan = requeridas.filter((nombre) => !variables[nombre]);
   if (faltan.length) {
     throw new Error(`Faltan variables de entorno: ${faltan.join(', ')}. Revisa tu .env`);
+  }
+
+  const secreto = variables.JWT_SECRET;
+  if (produccion && (secreto.length < 32 || secreto.startsWith('cambia_este'))) {
+    throw new Error('JWT_SECRET debe ser propio, aleatorio y de al menos 32 caracteres');
   }
 };
 

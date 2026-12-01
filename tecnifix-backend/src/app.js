@@ -12,6 +12,9 @@ const errorMiddleware = require('./middlewares/error.middleware');
 
 const app = express();
 
+// Detrás del proxy del proveedor, la IP real llega en X-Forwarded-For.
+if (env.proxies) app.set('trust proxy', env.proxies);
+
 // Cabeceras de seguridad y registro de peticiones (silenciado en pruebas).
 app.use(helmet());
 if (env.nodeEnv !== 'test') app.use(morgan('dev'));

@@ -3,14 +3,9 @@
 
 const { Pool } = require('pg');
 const env = require('./env');
+const conexion = require('./conexion');
 
-const pool = new Pool({
-  host: env.db.host,
-  port: env.db.port,
-  database: env.db.database,
-  user: env.db.user,
-  password: env.db.password,
-});
+const pool = new Pool(conexion(env.db));
 
 // Sin este manejador, un corte en una conexión inactiva tumba el proceso.
 pool.on('error', (error) => console.error('Error en PostgreSQL:', error.message));
