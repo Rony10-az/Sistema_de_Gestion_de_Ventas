@@ -1,4 +1,30 @@
-# Informe de Gabriel · 30 de noviembre de 2026
+# Informe de Gabriel · 5 de diciembre de 2026
+
+## Actualización para la presentación
+
+- Apliqué las seis migraciones en una base PostgreSQL de ensayo y verifiqué las cinco referencias `ICE-001` a
+  `ICE-005`. En el panel se pueden crear y editar la marca, el código de fabricante, el GTIN y la URL de la foto.
+- Con `NEXT_PUBLIC_USE_MOCKS=false`, la portada, el catálogo, las fichas, el buscador, el pie y el carrito leen la API
+  de TecniFix. A 1440 y 390 px se probó la reserva desde el navegador, la conservación del carrito después de recargar
+  y la consulta del pedido en el panel. Verifiqué que la reserva se guarda sin descontar stock.
+- La guía original y los resultados del 30/11 se conservan más abajo como registro. El procedimiento de ensayo
+  actualizado está en [Conectar la tienda](conectar-tienda.md).
+
+| Vista con la API local | Rendimiento móvil / PC | Accesibilidad móvil / PC |
+|---|---:|---:|
+| Portada | 78 / 99 | 100 / 100 |
+| Catálogo | 79 / 80 | 100 / 100 |
+| Reservas del panel | 99 / 100 | 100 / 100 |
+
+Medición local con Lighthouse sobre la versión compilada. Los resultados dependen del dispositivo y las condiciones de
+red. Falta la prueba de usabilidad con una persona ajena al desarrollo y repetir el flujo contra la API pública.
+
+El modo de demostración conserva el contenido original. En modo API, la tienda mantiene espacios para promociones,
+opiniones, contacto, ayuda y boletín con mensajes de disponibilidad hasta que el equipo publique sus fuentes reales.
+Icecat se probó con la cuenta pública de demostración. La integración de la cuenta del proyecto y la carga de imágenes
+autorizadas siguen pendientes.
+
+## Registro del 30 de noviembre
 
 ## Ya está
 

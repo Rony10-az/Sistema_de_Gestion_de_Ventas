@@ -3,12 +3,12 @@
 Cómo poner a funcionar el frontend, cómo está organizado, qué falta y quién lo hace.
 No escribas aquí contraseñas, tokens ni datos personales: todo el que tenga acceso al repositorio puede leerlo.
 
-**Última actualización:** 29 de noviembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con datos de prueba)
+**Última actualización:** 5 de diciembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con datos de prueba)
 
 > [!IMPORTANT]
-> **Pendiente del frontend: [lo que le toca a Gabriel (Haro)](guia-diseno-gabriel.md).**
-> Conectar y comprobar el frontend con el backend, rediseñar ocho pantallas, aplicar UX/UI a todo el frontend y
-> hacer pruebas. Adriana y Yakeli [ya terminaron sus páginas](guia-diseno-ventas.md).
+> **Presentación:** los ocho rediseños del panel y el flujo de tienda y reservas están verificados con la API local.
+> Para ensayar, sigue [Conectar la tienda](conectar-tienda.md). Los resultados y lo que queda para publicar con datos
+> reales están en el [informe de Gabriel](informe-gabriel.md). Adriana y Yakeli [ya terminaron sus páginas](guia-diseno-ventas.md).
 
 ## 1. Ponerlo a funcionar
 
@@ -159,11 +159,12 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 | Parte | Estado | Quién |
 |---|---|---|
 | Base: Tailwind, shadcn/ui, tema estilo hodl.swiss, layout del panel, menú por rol y componentes comunes | **Listo** | Oscar |
-| Tienda pública: portada con bóveda, catálogo, ficha, carrito, buscador `Ctrl+K`, chat y sello | **Listo con datos de prueba**; falta conectarla | Oscar · conexión: Gabriel |
+| Tienda pública: portada, catálogo, ficha, carrito y buscador `Ctrl+K` | **Verificada con API local**. Vercel conserva el modo de prueba | Oscar · conexión: Gabriel |
+| Reservas en el panel | **Verificadas con API local** en `/reservas` | Gabriel |
 | Login, páginas de error, menú lateral y barra superior | **Rediseñados** | Gabriel |
 | Productos, categorías, proveedores, compras, ajustes y kardex | **Rediseñados** | Gabriel |
-| Dashboard, reportes y usuarios | **Hechos**; por rediseñar y comprobar con la API real | Adriana y Yakeli · sigue Gabriel |
-| Caja, historial, comprobante, anulación, clientes y ficha | **Hechos**; por rediseñar y comprobar con la API real | Adriana y Yakeli · sigue Gabriel |
+| Dashboard, reportes y usuarios | **Rediseñados y probados con la API real** | Adriana y Yakeli · sigue Gabriel |
+| Caja, historial, comprobante, anulación, clientes y ficha | **Rediseñados y probados con la API real** | Adriana y Yakeli · sigue Gabriel |
 | Despliegue en Vercel | **Listo** (se actualiza a pedido) | Oscar |
 
 ## 7. Lo que falta hacer
@@ -174,10 +175,9 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 
 | # | Tarea | Listo cuando |
 |---|---|---|
-| 1 | **Importante:** comprobar y completar la conexión con el backend, incluida la tienda, y al final quitar los datos de prueba | Todo funciona con `NEXT_PUBLIC_USE_MOCKS=false` |
-| 2 | Rediseñar dashboard, reportes, usuarios, caja, historial, comprobante, clientes y ficha | Las ocho pantallas tienen su diseño y siguen funcionando |
-| 3 | Aplicar UX/UI a todo el frontend y probarlo | La lista de comprobación se cumple en PC y celular |
-| 4 | Pruebas de funcionamiento y rendimiento | Resultados anotados por pantalla |
+| 1 | Apuntar Vercel a la API cuando backend comparta la URL HTTPS | Se registra y consulta una reserva desde la demo publicada |
+| 2 | Confirmar fuentes de contenido de tienda e integrar la cuenta de Icecat del proyecto | Las fotos, reseñas, promociones y datos de contacto corresponden a TecniFix |
+| 3 | Completar la prueba de usabilidad y repetir el flujo publicado | Se registran resultados en PC y celular con los tres roles |
 
 **Apoyo:** Oscar revisa los push, actualiza esta guía y despliega en Vercel. Adriana y Yakeli responden dudas sobre sus
 pantallas. Lo que falle en el backend se le avisa a Rony.
@@ -189,9 +189,9 @@ pantallas. Lo que falle en el backend se le avisa a Rony.
 | `/`, `/catalogo`, `/catalogo/[slug]` | **Propio** | Oscar |
 | `/login`, errores, menú lateral y barra superior | **Propio** | Gabriel |
 | `/productos`, `/categorias`, `/proveedores`, `/compras` | **Propio** | Gabriel |
-| `/dashboard`, `/reportes`, `/usuarios` | Base, **por rediseñar** | Gabriel |
-| `/ventas/nueva`, `/ventas`, `/ventas/[id]` | Base, **por rediseñar** | Gabriel |
-| `/clientes`, `/clientes/[id]` | Base, **por rediseñar** | Gabriel |
+| `/dashboard`, `/reportes`, `/usuarios` | **Rediseñados** | Gabriel |
+| `/ventas/nueva`, `/ventas`, `/ventas/[id]` | **Rediseñados** | Gabriel |
+| `/clientes`, `/clientes/[id]` | **Rediseñados** | Gabriel |
 | Tienda: "Mi reserva", contacto y ubicación | **No existen**; las reservas ya se guardan en el backend, sin consulta para el cliente | Por definir |
 
 ## 9. Lo que se le pidió al backend
@@ -208,8 +208,8 @@ El detalle, con el estado de cada punto, está en **`docs/pendientes-backend.md`
 | Contrato de auth y usuarios en `docs/API.md` | **Hecho** |
 | Rutas de usuarios (listar, crear, editar y desbloquear; solo admin) | **Hecho** |
 | Rutas de dashboard y reportes (`/reportes/resumen` y `/reportes/productos-mas-vendidos`) | **Hecho** |
-| Rutas públicas para la tienda (catálogo sin sesión) | **Hecho** (`/tienda`); falta conectarlas en el frontend |
-| Reservas de la tienda | **Hecho** en backend; falta conectar la tienda |
+| Rutas públicas para la tienda (catálogo sin sesión) | **Conectadas en local** (`/tienda`) |
+| Reservas de la tienda | **Conectadas en local** desde el carrito y consultables en el panel |
 | CORS con la URL de Vercel | Pendiente |
 
 ## 10. Quién toca qué

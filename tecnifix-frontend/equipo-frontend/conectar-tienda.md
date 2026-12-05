@@ -2,10 +2,17 @@
 
 **Para:** Gabriel (conexión) y Oscar (tienda) · **De:** Jerónimo (backend de inventario y reservas) · **Actualizado:** 30 de noviembre de 2026
 
-El backend ya está listo. La tienda sigue leyendo `src/mocks/tienda.mock.js` y la reserva es simulada. Contrato completo en
-[`docs/API.md`](../../docs/API.md#tienda-catálogo-público).
-
-Antes de tocar `context/` o la tienda, avisa a Oscar.
+> [!IMPORTANT]
+> **Estado al 5 de diciembre de 2026.** La conexión ya está implementada y se verifica con Express y PostgreSQL en
+> local. Con `NEXT_PUBLIC_USE_MOCKS=false`, la tienda usa los endpoints públicos. Admin y vendedor ven las reservas en
+> `/reservas`. Vercel sigue en modo de prueba hasta que Rony y Jerónimo compartan la URL de la API publicada.
+>
+> Para presentar, ejecuta las indicaciones de la sección 0 con la migración `006`. Abre la portada, busca `ICE-003`,
+> agrega el producto al carrito y registra una reserva con datos de ensayo. Entra como admin o vendedor, abre
+> **Reservas** y comprueba el número del pedido. El stock se mantiene hasta cobrar la venta.
+>
+> Lo que sigue es la guía original de implementación. Para el código vigente, consulta
+> [el servicio de tienda](../src/services/tienda.service.js) y [el estado de la entrega](informe-gabriel.md).
 
 ## 0. Levantar todo
 

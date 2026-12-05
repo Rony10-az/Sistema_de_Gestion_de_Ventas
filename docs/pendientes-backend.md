@@ -1,9 +1,9 @@
 # Pendientes para el backend
 
-**Para:** Rony, Jerónimo y la pareja de ventas en backend · **De:** equipo frontend (Oscar, Gabriel y la pareja de ventas en frontend) · **Actualizado:** 30 de noviembre de 2026
+**Para:** Rony, Jerónimo y la pareja de ventas en backend · **De:** equipo frontend (Oscar, Gabriel y la pareja de ventas en frontend) · **Actualizado:** 5 de diciembre de 2026
 
 Aquí el frontend anota lo que necesita del backend para conectar sus pantallas. El estado de cada punto se revisó contra el
-código del backend el 30/11.
+código del backend el 5/12.
 
 Cómo se usa este archivo:
 - Lo edita el equipo frontend (Oscar lo mantiene). El backend responde en Discord o en su `tecnifix-backend/equipo-backend/README.md`.
@@ -14,20 +14,18 @@ Cómo se usa este archivo:
 
 | Tema | Quién | Estado |
 |---|---|---|
-| Conectar la tienda al catálogo (`/tienda`) | Frontend | La tienda usa `mocks/tienda.mock.js` |
-| Enviar las reservas desde la tienda (`POST /tienda/reservas`) | Frontend | Falta el formulario de nombre, documento y teléfono; hoy la reserva es simulada |
+| Verificar tienda y reservas de Vercel | Frontend · backend | El flujo está conectado y probado en local. Bloqueado en Vercel hasta disponer de la URL pública |
 | Quitar `register` de `services/auth.service.js` | Frontend | `POST /auth/register` ya no existe |
 | CORS con la URL de Vercel | Backend | El código ya lo admite con `CORS_ORIGIN`; se configura al publicar |
-| Campos de producto en el formulario del panel | Frontend | La API ya acepta `marca`, `codigo_fabricante`, `gtin` e `imagen_url`; falta pedirlos |
 | Fotos y fichas con Icecat | Frontend · Oscar | Hay cinco productos de prueba con marca y código (`ICE-001` a `ICE-005`). Falta la cuenta de Icecat y guardar `imagen_url` |
-| Ver las reservas en el panel y cambiar su estado | Por decidir | Existe la lista (`GET /reservas`); no hay pantalla ni ruta para cambiar el estado |
+| Ver las reservas en el panel y cambiar su estado | Por decidir | Admin y vendedor ya tienen la lista en `/reservas`. Falta decidir si habrá una ruta para cambiar el estado |
 | Publicar la API y PostgreSQL | Rony y Jerónimo | Pendiente: crear los servicios, migrar hasta la 006 y compartir la URL |
 | Boletín, chat, reseñas, promociones y contacto | Oscar y Gabriel | Definir la fuente. Hoy no requieren cambios en el backend |
 | Comparación de nombres de categorías con tildes | Jerónimo | Confirmado: ocurre solo si la base usa `LC_CTYPE=C`; la base publicada se debe crear en UTF-8. Con `LC_CTYPE=C`, `LOWER('Revisión')` y `LOWER('REVISIÓN')` no resultaron iguales en la base local. |
 
 ---
 
-## 1. Tienda pública · backend listo, falta conectar
+## 1. Tienda pública · conexión verificada en local
 
 **Guía paso a paso:** [conectar la tienda](../tecnifix-frontend/equipo-frontend/conectar-tienda.md).
 
@@ -46,8 +44,8 @@ Cuerpos, respuestas y errores: [catálogo](API.md#tienda-catálogo-público) y [
 - `GET /reservas` (admin y vendedor) lista las reservas.
 - La tienda usa el `id` en la URL. Si `imagen_url` es `null`, muestra una imagen genérica.
 
-Verificación local del 30/11. Se comprobó que la API pública devuelve el catálogo, registra una reserva consultable
-por el administrador y mantiene el stock. La conexión con la interfaz pública se documenta en el
+Verificación local del 5/12. La interfaz consulta el catálogo, registra la reserva, la muestra en el panel y mantiene
+el stock. Los pasos y resultados constan en el
 [informe de Gabriel](../tecnifix-frontend/equipo-frontend/informe-gabriel.md).
 
 ## 2. CORS para el despliegue · pendiente

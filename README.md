@@ -9,7 +9,7 @@ seguir escalando (rate limiting, roles más finos, etc. se añaden sobre esta mi
 
 ## Estado del proyecto
 
-Actualizado al 30 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
+Actualizado al 5 de diciembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
 
 **Demo en línea:** https://tecnifix-frontend.vercel.app (frontend con datos de prueba)
 
@@ -17,22 +17,20 @@ Actualizado al 30 de noviembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendi
 > **Después del `git pull`, ejecuten `npm run db:setup`** en `tecnifix-backend/` (o `docker compose up --build -d`).
 > Sin la migración `006`, las pantallas de productos fallan.
 >
-> **Pedidos de frontend para la tienda · estado al 30/11**
+> **Tienda y reservas · entrega del frontend**
 >
-> | Pedido | Estado | Detalle |
+> | Punto | Estado | Detalle |
 > |---|---|---|
-> | Publicar la API y PostgreSQL | ⬜ Pendiente | Rony · Jerónimo: migrar hasta la `006` y compartir la URL HTTPS para `NEXT_PUBLIC_API_URL` |
-> | CORS para Vercel | 🟡 Se configura al publicar | Agregar `https://tecnifix-frontend.vercel.app` a `CORS_ORIGIN`; no requiere código |
-> | Identificar cinco productos | ✅ Listo | `ICE-001` a `ICE-005`, de prueba, con marca y código de fabricante (precios y stock inventados) |
-> | Campos para fotos y fichas | ✅ Listo | `marca`, `codigo_fabricante`, `gtin` e `imagen_url` en productos y en `/tienda` |
-> | Promociones, reseñas, contacto, chat y boletín | ⬜ Por definir | Oscar · Gabriel |
+> | Productos en el panel | ✅ Verificado con la API local | Alta y edición de `marca`, `codigo_fabricante`, `gtin` e `imagen_url` |
+> | Tienda con la API real | ✅ Verificada con la API local | Portada, catálogo, ficha, buscador, carrito y formulario de reservas en PC y a 390 px |
+> | Reservas en el panel | ✅ Implementado | Admin y vendedor consultan `/reservas`. Una reserva se guarda y el stock se descuenta solo al cobrar la venta |
+> | API y PostgreSQL en la nube | ⬜ Pendiente | Rony y Jerónimo crean los servicios, comparten la URL HTTPS y verifican `/health`; Oscar configura Vercel |
+> | Contenido de tienda e Icecat | ⬜ Pendiente | Cuenta del proyecto, imágenes autorizadas y contenido real de promociones, contacto, reseñas, chat y boletín |
 >
-> **Rony, antes de publicar:** el `Dockerfile` carga los datos de prueba al arrancar, así que en la nube se crearían los
-> tres usuarios con la contraseña de desarrollo. Hay que evitarlo y usar un `JWT_SECRET` nuevo. Crear la base en UTF-8.
-> La conexión a una base en la nube todavía no se probó.
->
-> Las rutas de catálogo y reservas ya funcionan en local
-> ([guía para conectar la tienda](tecnifix-frontend/equipo-frontend/conectar-tienda.md)).
+> Vercel mantiene el modo de demostración hasta verificar la API pública. Para presentar con datos de PostgreSQL en
+> local, aplica las migraciones y usa `NEXT_PUBLIC_USE_MOCKS=false` antes de compilar el frontend.
+> Pasos en la [guía de la tienda](tecnifix-frontend/equipo-frontend/conectar-tienda.md) y la
+> [guía de despliegue](docs/DESPLIEGUE.md).
 
 **Avance del frontend · Gabriel (Haro).** Ocho pantallas del panel rediseñadas y flujo principal verificado con la API
 real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/informe-gabriel.md) y la
@@ -45,7 +43,7 @@ real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/i
 | Páginas de error | ✅ Errores en JSON, sin detalles internos | ✅ 404 y 500 ilustradas, 403 en el panel y vistas de 405, 406 y otros | Rony · Gabriel |
 | Usuarios | ✅ | ✅ Lista, alta, edición y desbloqueo | Rony · Yakeli y Adriana |
 | Categorías y proveedores | ✅ | ✅ Listados, alta y edición, rediseñados | Jerónimo · Gabriel |
-| Productos | ✅ | ✅ Listado, alta, detalle, edición y estado, rediseñados | Jerónimo · Gabriel |
+| Productos | ✅ | ✅ Listado, alta, detalle, edición, estado y datos del catálogo | Jerónimo · Gabriel |
 | Compras, ajustes y kardex | ✅ | ✅ Registro y consulta de compras, ajustes y kardex, rediseñados | Jerónimo · Gabriel |
 | Alerta de stock mínimo | ✅ Correo opcional, probado con Gmail | ✅ Indicador y filtro de stock bajo en Productos | Jerónimo · Gabriel |
 | Clientes | ✅ | ✅ Lista, alta, edición, eliminación y ficha con historial | Yakeli y Adriana |
@@ -53,7 +51,7 @@ real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/i
 | Pagos y reportes | ✅ | ✅ Pago simulado en la caja y pantalla de reportes | Yakeli y Adriana |
 | Dashboard | ✅ Usa los reportes | ✅ Una vista para administrador, vendedor y almacenero | Yakeli y Adriana |
 | Despliegue | ⬜ Backend y base | 🟡 Demo en Vercel con datos de prueba | Rony · Oscar |
-| Tienda pública | ✅ Catálogo y reservas | 🟡 Con datos de prueba | Jerónimo · Oscar y Gabriel |
+| Tienda pública | ✅ Catálogo y reservas | ✅ API real en local. Demo de Vercel en modo de prueba | Jerónimo · Oscar y Gabriel |
 | Pruebas automáticas en cada push (GitHub Actions) | ✅ | ✅ Lint y build | Rony |
 
 El 30/11 se probó el flujo del panel con Express y PostgreSQL en escritorio y a 390 px.
@@ -69,8 +67,8 @@ el historial del cliente, la devolución de existencias y el acceso según el ro
 | Catálogo público | `/tienda/productos` entrega los cuatro campos |
 | Productos para Icecat | `ICE-001` a `ICE-005`: Logitech K120 y M185, Dell P2422H, Kingston A400 y Samsung 970 EVO Plus, con los códigos del piloto de Gabriel |
 
-Se comprobó con `npm test` sobre una base temporal. Falta que frontend pida los campos en el formulario de productos y
-pruebe Icecat con la cuenta del proyecto.
+El backend se comprobó con `npm test` sobre una base temporal. El frontend ya pide los campos al crear y editar.
+Queda configurar la cuenta de Icecat del proyecto y cargar las imágenes autorizadas.
 
 ### Avance del 30/11 · inventario y reservas (Jerónimo)
 
@@ -88,9 +86,9 @@ y admiten 10 envíos por IP cada 15 minutos. Contrato en
 
 | Vista | Dirección | A cargo | ¿Hecha? | Diseño |
 |---|---|---|---|---|
-| Portada de la tienda | `/` | Oscar | 🟡 | ✅ Propio |
-| Catálogo | `/catalogo` | Oscar | 🟡 | ✅ Propio |
-| Ficha de producto | `/catalogo/[slug]` | Oscar | 🟡 | ✅ Propio |
+| Portada de la tienda | `/` | Oscar · conexión: Gabriel | ✅ API local | ✅ Propio |
+| Catálogo | `/catalogo` | Oscar · conexión: Gabriel | ✅ API local | ✅ Propio |
+| Ficha de producto | `/catalogo/[slug]` | Oscar · conexión: Gabriel | ✅ API local | ✅ Propio |
 | Login | `/login` | Gabriel | ✅ | ✅ Propio |
 | Errores 404, 500, 403 y otros | `/errores` | Gabriel | ✅ | ✅ Propio |
 | Menú lateral y barra superior | todo el panel | Gabriel | ✅ | ✅ Propio |
@@ -98,6 +96,7 @@ y admiten 10 envíos por IP cada 15 minutos. Contrato en
 | Categorías | `/categorias` | Gabriel | ✅ | ✅ Propio |
 | Proveedores | `/proveedores` | Gabriel | ✅ | ✅ Propio |
 | Compras (lista, nueva, detalle) | `/compras` | Gabriel | ✅ | ✅ Propio |
+| Reservas en el panel | `/reservas` | Gabriel | ✅ API local | ✅ Panel |
 | Dashboard | `/dashboard` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
 | Reportes | `/reportes` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
 | Usuarios | `/usuarios` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñado |
@@ -107,7 +106,7 @@ y admiten 10 envíos por IP cada 15 minutos. Contrato en
 | Clientes y ficha | `/clientes` y `/clientes/[id]` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñados |
 
 El [informe de Gabriel](tecnifix-frontend/equipo-frontend/informe-gabriel.md) distingue las comprobaciones por pantalla.
-La tienda pública sigue con datos de prueba hasta completar su integración.
+La tienda local puede consultar la API real. La demo pública conserva el modo de prueba hasta verificar el despliegue.
 
 ## Lo que falta (importante)
 
@@ -117,13 +116,12 @@ En orden de urgencia:
 |---|---|---|---|
 | 1 | Publicar la API y PostgreSQL con las migraciones hasta la 006, compartir la URL HTTPS y habilitar CORS para Vercel | Rony · Jerónimo | La demo puede consultar la API pública y registrar una reserva |
 | 2 | Probar Icecat con `ICE-001` a `ICE-005` y definir las fuentes de promociones, contacto, reseñas, chat y boletín | Oscar · Gabriel | La tienda puede mostrar contenido real en sus secciones actuales |
-| 3 | Conectar la portada, el catálogo, la ficha, el buscador, el carrito y las reservas | Gabriel · Oscar | Se puede reservar un producto real y consultar la reserva desde el backend |
+| 3 | Verificar la portada, el catálogo, la ficha, el buscador, el carrito y las reservas en Vercel | Gabriel · Oscar | Se registra y consulta una reserva contra la API publicada |
 | 4 | Retirar el modo de datos de prueba después de verificar el despliegue | Gabriel · Oscar · Rony | La demo funciona con la API pública |
 | 5 | Completar UX/UI, repetir las pruebas de tienda en PC y celular y realizar una prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Se registran los resultados de integración, lint, build, Lighthouse y usabilidad |
 | 6 | Ensayar la presentación y actualizar el informe final | Todos | Se demuestra el flujo completo y se documentan sus resultados |
 
-Todas las pantallas del panel ya existen. Las reservas ya están en el backend; falta que la
-tienda las use (frontend). El detalle del frontend está en la
+En local, la tienda registra una reserva y el personal la consulta en el panel. El detalle del frontend está en la
 [guía del equipo](tecnifix-frontend/equipo-frontend/README.md).
 
 Detalle y pendientes: [backend](tecnifix-backend/equipo-backend/README.md) ·
