@@ -78,10 +78,10 @@ Queda configurar la cuenta de Icecat del proyecto y cargar las imágenes autoriz
 | Desarrollado | Resultado | Cómo se comprobó |
 |---|---|---|
 | Pantallas de inventario con la API real | ✅ Sin errores | 44 pasos en Chrome con los tres roles: alta y edición, compra, ajuste, stock bajo, desactivar, reactivar y accesos denegados |
-| Reservas de la tienda: `POST /tienda/reservas` y `GET /reservas` | ✅ Backend listo | Pruebas unitarias y de integración, y 12 peticiones en Thunder Client |
+| Reservas de la tienda: `POST /tienda/reservas`, `GET /reservas` y `PATCH /reservas/:id/estado` (atender o cancelar) | ✅ Backend listo | Pruebas unitarias y de integración, y 12 peticiones en Thunder Client |
 | Correo de stock mínimo con un servidor SMTP real | ✅ Llegó el aviso | Gmail con contraseña de aplicación, ajustando el stock hasta el mínimo |
 
-Las reservas usan la migración `005_reservas.sql` (`npm run db:setup`), no descuentan stock
+Las reservas usan las migraciones `005_reservas.sql` y `007_reserva_cliente.sql` (`npm run db:setup`), no descuentan stock
 y admiten 10 envíos por IP cada 15 minutos. Contrato en
 [`docs/API.md`](docs/API.md#reservar-un-pedido).
 
@@ -133,6 +133,7 @@ La tienda registra una reserva y el personal la consulta en el panel (verificado
 [guía del equipo](tecnifix-frontend/equipo-frontend/README.md).
 
 Arquitectura, tecnologías y despliegue: [`docs/ARQUITECTURA_Y_DESPLIEGUE.md`](docs/ARQUITECTURA_Y_DESPLIEGUE.md).
+Material para la presentación (rúbrica, guion de la demo y desafíos): [`docs/PRESENTACION.md`](docs/PRESENTACION.md).
 
 Detalle y pendientes: [backend](tecnifix-backend/equipo-backend/README.md) ·
 [frontend](tecnifix-frontend/equipo-frontend/README.md) ·
@@ -222,7 +223,7 @@ dominio, con parámetros dinámicos donde corresponde:
 | Pagos | `POST /pagos/simular` |
 | Reportes | `GET /reportes/resumen` · `GET /reportes/productos-mas-vendidos` |
 | Tienda (sin sesión) | `GET /tienda/categorias` · `GET /tienda/productos` · `GET /tienda/productos/:id` · `POST /tienda/reservas` |
-| Reservas | `GET /reservas` |
+| Reservas | `GET /reservas` · `PATCH /reservas/:id/estado` |
 
 El frontend consume la API vía `NEXT_PUBLIC_API_URL` (ver `tecnifix-frontend/.env.example`).
 

@@ -177,6 +177,7 @@ Responde 201, sin repetir los datos personales:
 ```json
 {
   "id": 1,
+  "codigo": "R-000001",
   "estado": "pendiente",
   "fecha": "2026-11-30T15:00:00.000Z",
   "items": [{ "producto_id": 1, "nombre": "Teclado mecánico", "cantidad": 2 }]
@@ -187,23 +188,26 @@ Errores: 400 (datos inválidos, o un producto que no existe o está desactivado,
 `items.0.producto_id`), 409 (`Stock insuficiente para <producto>`) y 429 (más de 10
 envíos desde la misma IP en 15 minutos; se cambia con `LIMITE_RESERVAS`).
 
-La reserva **no descuenta stock** ni lo aparta: se descuenta cuando se cobra como venta.
+`codigo` es el número que la persona lleva a la tienda (`R-` y el `id` con 6 dígitos). La reserva **no descuenta
+stock** ni lo aparta: se descuenta cuando se cobra como venta en la tienda física.
 
 ## Lista de reservas
 
 `GET /reservas?buscar=&pagina=&limite=` (admin y vendedor; el almacenero recibe 403).
-`buscar` usa nombre o documento. Van de la más reciente a la más antigua:
+`buscar` usa nombre, documento o código (`R-000012`). Van de la más reciente a la más antigua:
 
 ```json
 {
   "data": [
     {
       "id": 1,
+      "codigo": "R-000001",
       "nombre": "Ana Torres",
       "documento": "70123456",
       "telefono": "987654321",
       "estado": "pendiente",
       "fecha": "2026-11-30T15:00:00.000Z",
+      "cliente_id": null,
       "items": [
         { "producto_id": 1, "sku": "TEC-001", "nombre": "Teclado mecánico", "cantidad": 2, "precio_venta": 189.9 }
       ]
@@ -215,7 +219,26 @@ La reserva **no descuenta stock** ni lo aparta: se descuenta cuando se cobra com
 }
 ```
 
-`precio_venta` es el precio actual del producto. Todavía no hay ruta para cambiar el estado.
+`precio_venta` es el precio actual del producto. `cliente_id` es `null` hasta que la reserva se atiende.
+
+## Atender o cancelar una reserva
+
+`PATCH /reservas/:id/estado` (admin y vendedor; el almacenero recibe 403):
+
+```json
+{ "estado": "atendida" }
+```
+
+`estado` es `atendida` o `cancelada`. Solo cambia una reserva **pendiente**; después ya no cambia. Responde 200 con la
+reserva y sus `items`. Errores: 400 (`id` o `estado` inválidos), 404 (la reserva no existe) y 409
+(`La reserva ya está atendida` o `cancelada`).
+
+Al **atender**, quien reservó queda registrado en Clientes: se busca un cliente con ese `documento` y, si no existe, se crea
+(tipo `DNI` con 8 dígitos o `RUC` con 11, con el nombre y el teléfono de la reserva). Un cliente que ya existe no se
+modifica. La reserva guarda su `cliente_id`. **Cancelar** no crea ningún cliente.
+
+Cambiar el estado **no mueve el stock**: las existencias se descuentan al cobrar la venta en la caja de la tienda física.
+La reserva y la venta no están enlazadas.
 
 ---
 

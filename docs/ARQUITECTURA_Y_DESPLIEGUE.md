@@ -158,7 +158,7 @@ página (app/) → componentes del módulo → services/ → lib/fetcher.js → 
 - **Tienda pública con la API.** `services/tienda.service.js` pide el catálogo (`/tienda/categorias` y `/tienda/productos`, de 100 en 100) y envía la reserva a `POST /tienda/reservas`. **`context/CatalogoTiendaContext`** lo carga una vez y lo comparte con la tienda, con estados `cargando`, `listo` y `error` (con reintento). La API no trae `slug`, así que la URL de una ficha usa el `id` del producto.
 - **Carrito y reserva.** **`context/CarritoContext`** guarda el carrito en `localStorage` (con otra clave en modo API que en la demo), admite hasta 20 productos distintos y 100 unidades por producto, igual que la API. `FormularioReserva` valida nombre, DNI o RUC y celular en el navegador, y la API vuelve a validar.
 - **Portada según el modo.** Con la API, la portada (`InicioReal`) muestra solo lo que existe: catálogo y buscador reales, y en cada sección sin fuente de datos (promociones, reseñas, contacto) un aviso de «no hay … publicados» en vez de contenido inventado. La portada animada con textos de ejemplo queda solo para la demo.
-- **Reservas en el panel.** La pantalla `/reservas` consulta `GET /reservas` (administrador y vendedor). Todavía no se puede cambiar el estado de una reserva.
+- **Reservas en el panel.** La pantalla `/reservas` consulta `GET /reservas` (administrador y vendedor), busca por código (`R-000012`), nombre o documento, y permite **Atender** o **Cancelar** una reserva pendiente con `PATCH /reservas/:id/estado`. Al atender, quien reservó queda registrado en **Clientes** (se reutiliza el cliente si ya existe ese documento) y la reserva guarda su `cliente_id`.
 - **Modo de datos de prueba** (`NEXT_PUBLIC_USE_MOCKS=true`): cada servicio usa `src/mocks/` con la misma forma que la API, de modo que el frontend funciona sin backend. La demo de Vercel ya **no** usa este modo: se compila con `USE_MOCKS=false` y lee la API de Render.
 
 ### 2.5 Modelo de datos (PostgreSQL)
@@ -188,7 +188,7 @@ Características relevantes:
 
 - El **stock** solo cambia por compras, ventas, anulaciones y ajustes, y cada cambio deja su fila en el kardex con la cantidad con signo y el stock resultante.
 - Una operación que dejaría el stock negativo responde `409`.
-- Las **reservas no descuentan stock**: se descuenta cuando se cobran como venta.
+- Las **reservas no descuentan stock**: la persona reserva en la tienda en línea, y paga y recoge en la **tienda física**, donde el vendedor registra la venta en Caja y recién ahí se descuenta el stock. La reserva y la venta no están enlazadas; la reserva solo tiene un código (`R-000012`) para ubicarla.
 - La numeración de comprobantes (`B001-000142`) sale de `series_comprobante`.
 
 ### 2.6 Roles y permisos
@@ -203,7 +203,7 @@ Características relevantes:
 | Registrar ventas y cobrar | Sí | Sí | — |
 | Anular ventas (devuelve el stock) | Sí | — | — |
 | Reportes | Sí | — | — |
-| Reservas de la tienda (consultar) | Sí | Sí | — |
+| Reservas de la tienda (consultar, atender o cancelar) | Sí | Sí | — |
 
 El dashboard muestra una vista distinta por rol.
 

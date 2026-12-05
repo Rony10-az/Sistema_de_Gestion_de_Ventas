@@ -41,7 +41,7 @@ export function FormularioReserva({ items, alReservar, enviando, alCambiarEnvio 
         items: items.map(({ producto, cantidad }) => ({ producto_id: producto.id, cantidad })),
       });
       if (DEMO_TIENDA) toast.success('Reserva de demostración completada');
-      else toast.success(`Pedido reservado (N.º ${reserva.id})`, { description: 'El pedido se paga al recogerlo en tienda.' });
+      else toast.success(`Pedido reservado: ${reserva.codigo}`, { description: 'Menciona este código en la tienda. El pedido se paga al recogerlo.' });
       alReservar();
     } catch (error) {
       const campos = error.campos ?? {};

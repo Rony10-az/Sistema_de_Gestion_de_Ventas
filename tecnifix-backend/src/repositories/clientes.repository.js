@@ -41,6 +41,20 @@ async function crear({ tipo_documento, documento, nombre, telefono, email, direc
   return rows[0];
 }
 
+// Devuelve el id del cliente con ese documento; si no existe lo crea. Un cliente que
+// ya existe no se modifica, y dos llamadas a la vez no chocan por el documento único.
+// Se llama dentro de la transacción de quien lo necesita (client).
+async function asegurarPorDocumento(client, { tipo_documento, documento, nombre, telefono }) {
+  const { rows } = await client.query(
+    `INSERT INTO clientes (tipo_documento, documento, nombre, telefono)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (documento) DO UPDATE SET documento = clientes.documento
+     RETURNING id`,
+    [tipo_documento, documento, nombre, telefono ?? null]
+  );
+  return rows[0].id;
+}
+
 async function actualizar(
   id,
   { tipo_documento, documento, nombre, telefono, email, direccion }
@@ -77,6 +91,7 @@ module.exports = {
   obtenerPorId,
   obtenerPorDocumento,
   crear,
+  asegurarPorDocumento,
   actualizar,
   eliminar,
   listarVentas,

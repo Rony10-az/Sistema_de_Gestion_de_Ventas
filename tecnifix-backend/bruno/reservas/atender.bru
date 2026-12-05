@@ -1,0 +1,36 @@
+meta {
+  name: Atender o cancelar una reserva
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/reservas/{{reservaId}}/estado
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "estado": "atendida"
+  }
+}
+
+docs {
+  Primero crea una reserva en tienda/Reservar y copia su id en la variable reservaId.
+  El estado puede ser "atendida" o "cancelada". Solo cambia una reserva pendiente:
+  si ya está cerrada responde 409. No mueve el stock.
+  Al atender, quien reservó queda registrado en Clientes y la respuesta trae su cliente_id.
+}
+
+tests {
+  test("cierra la reserva pendiente", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("atendida");
+    expect(res.getBody().cliente_id).to.be.a("number");
+  });
+}

@@ -50,6 +50,37 @@ const consulta = z.object({
   buscar: z.string().trim().max(60).catch(''),
 });
 
+const parametros = z.object({
+  id: z.coerce.number().int().positive().max(ENTERO_MAXIMO),
+});
+
+// Solo se puede cerrar una reserva: atenderla o cancelarla.
+const cambioEstado = z.object({
+  estado: z.enum(['atendida', 'cancelada'], { error: 'El estado debe ser atendida o cancelada' }),
+});
+
+function validarId(req, res, next) {
+  const resultado = parametros.safeParse(req.params);
+  if (!resultado.success) {
+    return res.status(400).json({ error: 'Datos inválidos', campos: { id: 'El id no es válido' } });
+  }
+  res.locals.params = resultado.data;
+  return next();
+}
+
+function validarCambioEstado(req, res, next) {
+  const resultado = cambioEstado.safeParse(req.body ?? {});
+  if (!resultado.success) {
+    const campos = {};
+    for (const { path, message } of resultado.error.issues) {
+      campos[path.join('.') || 'body'] ??= message;
+    }
+    return res.status(400).json({ error: 'Datos inválidos', campos });
+  }
+  res.locals.body = resultado.data;
+  return next();
+}
+
 function validarReserva(req, res, next) {
   const resultado = reserva.safeParse(req.body ?? {});
   if (!resultado.success) {
@@ -68,4 +99,4 @@ function validarConsulta(req, res, next) {
   next();
 }
 
-module.exports = { validarReserva, validarConsulta };
+module.exports = { validarReserva, validarConsulta, validarId, validarCambioEstado };

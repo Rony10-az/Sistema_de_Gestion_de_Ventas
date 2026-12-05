@@ -91,7 +91,7 @@ objetivo").
 - **pagos** — simulación del cobro (`/pagos/simular`).
 - **reportes** — resumen de ventas y productos más vendidos.
 - **tienda** — catálogo público y envío de reservas, sin sesión.
-- **reservas** — lista de reservas para admin y vendedor; no descuentan stock.
+- **reservas** — lista, atender y cancelar para admin y vendedor; no descuentan stock. Al atender, quien reservó queda como cliente.
 
 ## Rutas (sin prefijo `/api/`)
 
@@ -146,6 +146,7 @@ GET    /tienda/productos/:id              (sin sesión)
 POST   /tienda/reservas                   (sin sesión)
 
 GET    /reservas                          (admin y vendedor)
+PATCH  /reservas/:id/estado               (admin y vendedor)
 ```
 
 Todas piden sesión, menos las de `/auth` y `/tienda`. Cuerpos, respuestas, permisos y errores de

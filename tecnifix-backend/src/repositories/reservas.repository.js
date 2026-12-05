@@ -2,7 +2,9 @@
 
 const pool = require('../config/database');
 
-const COLUMNAS = 'id, nombre, documento, telefono, estado, fecha';
+// El código que ve la gente (R-000012) se calcula con el id: no se guarda otra columna.
+const CODIGO = "'R-' || LPAD(id::text, 6, '0')";
+const COLUMNAS = `id, ${CODIGO} AS codigo, nombre, documento, telefono, estado, fecha, cliente_id`;
 
 // Los caracteres % y _ son comodines en ILIKE: se escapan para buscarlos tal cual.
 const patron = (texto) => `%${texto.replace(/[\\%_]/g, '\\$&')}%`;
@@ -20,7 +22,7 @@ async function productosPorIds(ids) {
 async function insertar(client, { nombre, documento, telefono }) {
   const { rows } = await client.query(
     `INSERT INTO reservas (nombre, documento, telefono) VALUES ($1, $2, $3)
-     RETURNING id, estado, fecha`,
+     RETURNING id, ${CODIGO} AS codigo, estado, fecha`,
     [nombre, documento, telefono]
   );
   return rows[0];
@@ -33,10 +35,10 @@ async function insertarDetalle(client, reservaId, { producto_id, cantidad }) {
   );
 }
 
-// De la reserva más reciente a la más antigua.
+// De la reserva más reciente a la más antigua. Se busca por nombre, documento o código.
 async function listar({ buscar, limite, desplazamiento }) {
   const valores = [patron(buscar)];
-  const donde = 'WHERE (nombre ILIKE $1 OR documento ILIKE $1)';
+  const donde = `WHERE (nombre ILIKE $1 OR documento ILIKE $1 OR (${CODIGO}) ILIKE $1)`;
   const [filas, conteo] = await Promise.all([
     pool.query(
       `SELECT ${COLUMNAS} FROM reservas ${donde}
@@ -61,4 +63,38 @@ async function listarDetalles(reservaIds) {
   return rows;
 }
 
-module.exports = { productosPorIds, insertar, insertarDetalle, listar, listarDetalles };
+// Una sola sentencia: solo cambia si la reserva sigue pendiente, así dos personas
+// no pueden cerrarla a la vez. No toca el stock ni el kardex.
+// Se llama dentro de la transacción de cambiarEstado (client).
+async function cambiarEstado(client, id, estado) {
+  const { rows } = await client.query(
+    `UPDATE reservas SET estado = $2 WHERE id = $1 AND estado = 'pendiente'
+     RETURNING ${COLUMNAS}`,
+    [id, estado]
+  );
+  return rows[0];
+}
+
+async function vincularCliente(client, id, clienteId) {
+  const { rows } = await client.query(
+    `UPDATE reservas SET cliente_id = $2 WHERE id = $1 RETURNING ${COLUMNAS}`,
+    [id, clienteId]
+  );
+  return rows[0];
+}
+
+async function obtenerPorId(id) {
+  const { rows } = await pool.query(`SELECT ${COLUMNAS} FROM reservas WHERE id = $1`, [id]);
+  return rows[0];
+}
+
+module.exports = {
+  productosPorIds,
+  insertar,
+  insertarDetalle,
+  listar,
+  listarDetalles,
+  cambiarEstado,
+  vincularCliente,
+  obtenerPorId,
+};

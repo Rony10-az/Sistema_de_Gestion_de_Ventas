@@ -18,4 +18,12 @@ async function listar(req, res, next) {
   }
 }
 
-module.exports = { crear, listar };
+async function cambiarEstado(req, res, next) {
+  try {
+    res.json(await reservasService.cambiarEstado(res.locals.params.id, res.locals.body.estado));
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { crear, listar, cambiarEstado };

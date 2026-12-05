@@ -2,6 +2,7 @@
 // suficiente. Reservar no descuenta stock ni mueve el kardex.
 
 const reservasRepository = require('../repositories/reservas.repository');
+const clientesRepository = require('../repositories/clientes.repository');
 const { enTransaccion } = require('../repositories/inventario.repository');
 
 function errorHttp(status, mensaje, campos) {
@@ -59,4 +60,35 @@ async function listar({ pagina, limite, buscar }) {
   return { data, total, pagina, limite };
 }
 
-module.exports = { crear, listar };
+// El documento de 8 dígitos es un DNI y el de 11, un RUC (así lo valida la reserva).
+const tipoDocumento = (documento) => (documento.length === 11 ? 'RUC' : 'DNI');
+
+// Una reserva pendiente pasa a atendida o cancelada; después ya no cambia.
+// Al atenderla, quien reservó queda como cliente (o se reutiliza el que ya tiene ese
+// documento) y la reserva guarda su cliente_id. Cancelar no crea ningún cliente.
+// El stock no se mueve aquí: se descuenta al cobrar la venta en caja.
+async function cambiarEstado(id, estado) {
+  const actualizada = await enTransaccion(async (client) => {
+    const cerrada = await reservasRepository.cambiarEstado(client, id, estado);
+    if (!cerrada || estado !== 'atendida') return cerrada;
+    const clienteId = await clientesRepository.asegurarPorDocumento(client, {
+      tipo_documento: tipoDocumento(cerrada.documento),
+      documento: cerrada.documento,
+      nombre: cerrada.nombre,
+      telefono: cerrada.telefono,
+    });
+    return reservasRepository.vincularCliente(client, id, clienteId);
+  });
+  if (!actualizada) {
+    const existente = await reservasRepository.obtenerPorId(id);
+    if (!existente) throw errorHttp(404, 'Reserva no encontrada');
+    throw errorHttp(409, `La reserva ya está ${existente.estado}`);
+  }
+  const detalles = await reservasRepository.listarDetalles([id]);
+  return {
+    ...actualizada,
+    items: detalles.map(({ reserva_id, ...linea }) => linea),
+  };
+}
+
+module.exports = { crear, listar, cambiarEstado };

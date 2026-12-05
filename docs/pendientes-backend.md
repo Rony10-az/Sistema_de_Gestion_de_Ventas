@@ -17,7 +17,6 @@ Cómo se usa este archivo:
 | Verificar tienda y reservas en Vercel | Frontend · backend | Vercel ya usa la API publicada y lista 25 productos. Falta registrar una **reserva real** y verla en `/reservas` |
 | Quitar `register` de `services/auth.service.js` | Frontend | `POST /auth/register` ya no existe |
 | Fotos y fichas con Icecat | Frontend · Oscar | `ICE-001` a `ICE-005` siguen sin foto (los `TFX-*` ya traen `imagen_url` de Unsplash). Falta la cuenta de Icecat |
-| Ver las reservas en el panel y cambiar su estado | Por decidir | Admin y vendedor ya tienen la lista en `/reservas`. Falta decidir si habrá una ruta para cambiar el estado |
 | Boletín, chat, reseñas, promociones y contacto | Oscar y Gabriel | Definir la fuente. Hoy no requieren cambios en el backend |
 | Comparación de nombres de categorías con tildes | Jerónimo | Confirmado: ocurre solo si la base usa `LC_CTYPE=C`; la base publicada se debe crear en UTF-8. Con `LC_CTYPE=C`, `LOWER('Revisión')` y `LOWER('REVISIÓN')` no resultaron iguales en la base local. |
 
@@ -39,7 +38,8 @@ Cuerpos, respuestas y errores: [catálogo](API.md#tienda-catálogo-público) y [
 
 - La reserva valida el stock (409 si no alcanza) y **no lo descuenta**: se descuenta cuando se cobra como venta.
 - Admite 10 envíos por IP cada 15 minutos (429).
-- `GET /reservas` (admin y vendedor) lista las reservas.
+- `GET /reservas` (admin y vendedor) lista las reservas y busca por código `R-000012`, nombre o documento.
+- `PATCH /reservas/:id/estado` (admin y vendedor) atiende o cancela una reserva pendiente. Al atender se crea el cliente (o se reutiliza el que tiene ese documento).
 - La tienda usa el `id` en la URL. Si `imagen_url` es `null`, muestra una imagen genérica.
 
 Verificación local del 5/12. La interfaz consulta el catálogo, registra la reserva, la muestra en el panel y mantiene
