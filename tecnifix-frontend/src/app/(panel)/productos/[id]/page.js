@@ -53,6 +53,9 @@ export default function ProductoDetallePage({ params }) {
   }
 
   const datos = producto ? [['SKU', producto.sku], ['Categoría', producto.categoria_nombre]] : [];
+  if (producto?.marca) datos.push(['Marca', producto.marca]);
+  if (producto?.codigo_fabricante) datos.push(['Código de fabricante', producto.codigo_fabricante]);
+  if (producto?.gtin) datos.push(['GTIN (EAN o UPC)', producto.gtin]);
   if (producto && esAdmin) datos.push(['Precio de compra', formatearSoles(producto.precio_compra)]);
   if (producto && usuario.rol !== 'almacenero') datos.push(['Precio de venta', formatearSoles(producto.precio_venta)]);
 
@@ -100,6 +103,7 @@ export default function ProductoDetallePage({ params }) {
                   <div key={etiqueta} className="min-w-0"><dt className="text-sm text-muted-foreground">{etiqueta}</dt><dd className="break-words font-semibold tabular-nums">{valor}</dd></div>
                 ))}
               </dl>
+              {producto.imagen_url && <a href={producto.imagen_url} target="_blank" rel="noreferrer" className="inline-block text-sm text-accent-foreground underline">Ver foto del producto</a>}
               {puedeGestionar && (
                 <div className="flex flex-wrap gap-2">
                   {producto.activo

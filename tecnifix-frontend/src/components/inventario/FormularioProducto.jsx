@@ -12,12 +12,22 @@ import { cargarOpciones, useConsulta } from './useConsulta';
 import { enteroValido, importeValido } from './validacion';
 
 const consultarCategorias = () => cargarOpciones(listarCategorias);
+const DATOS_CATALOGO = ['marca', 'codigo_fabricante', 'gtin', 'imagen_url'];
+
+function esImagenHttps(valor) {
+  try {
+    return new URL(valor).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 export function FormularioProducto({ producto, editarPrecios, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState({
     sku: producto?.sku ?? '', nombre: producto?.nombre ?? '', categoria_id: String(producto?.categoria_id ?? ''),
     stock_minimo: String(producto?.stock_minimo ?? ''), precio_compra: String(producto?.precio_compra ?? ''),
     precio_venta: String(producto?.precio_venta ?? ''),
+    ...Object.fromEntries(DATOS_CATALOGO.map((nombre) => [nombre, producto?.[nombre] ?? ''])),
   });
   const [errores, setErrores] = useState({});
   const [guardando, setGuardando] = useState(false);
@@ -39,7 +49,10 @@ export function FormularioProducto({ producto, editarPrecios, onGuardar, onCance
     e.preventDefault();
     const sku = datos.sku.trim();
     const nombre = datos.nombre.trim();
+    const extras = Object.fromEntries(DATOS_CATALOGO.map((campo) => [campo, datos[campo].trim() || null]));
     const erroresLocales = {};
+    if (extras.gtin && !/^(\d{8}|\d{12,14})$/.test(extras.gtin)) erroresLocales.gtin = 'Usa 8, 12, 13 o 14 dígitos.';
+    if (extras.imagen_url && !esImagenHttps(extras.imagen_url)) erroresLocales.imagen_url = 'Ingresa una URL válida que empiece con https://.';
     if (!/^[A-Za-z0-9-]{1,30}$/.test(sku)) erroresLocales.sku = 'Usa de 1 a 30 letras, números o guiones.';
     if (nombre.length < 3 || nombre.length > 150) erroresLocales.nombre = 'Escribe un nombre de 3 a 150 caracteres.';
     if (!categorias.datos?.some((c) => c.id === Number(datos.categoria_id))) erroresLocales.categoria_id = 'Selecciona una categoría.';
@@ -53,6 +66,7 @@ export function FormularioProducto({ producto, editarPrecios, onGuardar, onCance
     try {
       await onGuardar({
         sku: sku.toUpperCase(), nombre, categoria_id: Number(datos.categoria_id), stock_minimo: Number(datos.stock_minimo),
+        ...extras,
         ...(editarPrecios ? { precio_compra: Number(datos.precio_compra), precio_venta: Number(datos.precio_venta) } : {}),
       });
     } catch (error) {
@@ -80,6 +94,13 @@ export function FormularioProducto({ producto, editarPrecios, onGuardar, onCance
             <option value="">Selecciona una categoría</option>
             {categorias.datos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </CampoInventario>
+        </fieldset>
+        <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2">
+          <legend className="px-2 font-display text-lg font-semibold">Datos para el catálogo</legend>
+          <CampoInventario etiqueta="Marca" maxLength={60} {...campo('marca')} />
+          <CampoInventario etiqueta="Código de fabricante" maxLength={60} {...campo('codigo_fabricante')} />
+          <CampoInventario etiqueta="GTIN (EAN o UPC)" inputMode="numeric" maxLength={14} ayuda="Conserva los ceros iniciales." {...campo('gtin')} />
+          <CampoInventario etiqueta="URL de la foto" type="url" maxLength={500} placeholder="https://..." {...campo('imagen_url')} />
         </fieldset>
         <fieldset disabled={guardando} className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2">
           <legend className="px-2 font-display text-lg font-semibold">{editarPrecios ? 'Stock y precios' : 'Control de stock'}</legend>
