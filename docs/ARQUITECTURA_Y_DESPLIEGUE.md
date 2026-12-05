@@ -174,9 +174,15 @@ página (app/) → componentes del módulo → services/ → lib/fetcher.js → 
 | Inventario | `movimientos_inventario` (kardex) |
 | Tienda pública | `reservas`, `reserva_detalle` |
 
-Diagramas: [`modelo-er.png`](modelo-er.png), [`arquitectura.png`](arquitectura.png) y
-[`arquitectura_capas.png`](arquitectura_capas.png). *Los diagramas PNG todavía no reflejan
-todo lo anterior (ver §6).*
+Diagramas (actualizados el 5 de diciembre de 2026 con las 14 tablas, los tres roles y el despliegue en Render y Vercel):
+[`modelo-er.png`](modelo-er.png), [`arquitectura.png`](arquitectura.png) y
+[`arquitectura_capas.png`](arquitectura_capas.png).
+
+![Modelo entidad-relación](modelo-er.png)
+
+![Arquitectura general](arquitectura.png)
+
+![Arquitectura por capas](arquitectura_capas.png)
 
 Características relevantes:
 
@@ -438,9 +444,8 @@ Docker local `SEED_DEMO` es `true` por defecto; **nunca debe estarlo en la nube*
 | 2 | Cargar un proveedor, un cliente, una compra y una venta desde el panel, para que reportes y kardex tengan datos | Equipo |
 | 3 | Repetir el flujo completo contra la API publicada, incluida una **reserva real** (deja una fila en `reservas`; no hay ruta para borrarla) | Todos |
 | 4 | Definir el contenido real de promociones, contacto, reseñas, chat y boletín, y las fotos con Icecat para `ICE-001` a `ICE-005` | Oscar · Gabriel |
-| 5 | Actualizar `arquitectura.png`, `arquitectura_capas.png` y `modelo-er.png` (TecniFix, tres roles y 14 tablas) | Rony |
-| 6 | Quitar `register()` de `services/auth.service.js` del frontend | Frontend |
-| 7 | Borrar `ADMIN_PASSWORD` del panel de Render | Rony |
-| 8 | Revisar la fecha de caducidad de la base gratuita de Render | Rony |
-| 9 | Rotar la contraseña de la base de datos de Render (se compartió en el chat del equipo) y actualizar `DATABASE_URL` | Rony |
-| 10 | Opcional: pasar `ICE-001` a `ICE-005` de `General` a su categoría real | Equipo |
+| 5 | Quitar `register()` de `services/auth.service.js` del frontend | Frontend |
+| 6 | Opcional: borrar `ADMIN_PASSWORD` del panel de Render. El equipo decidió dejarla: es una contraseña de prueba, en un equipo personal y sin datos reales | Rony |
+| 7 | Revisar la fecha de caducidad de la base gratuita de Render | Rony |
+| 8 | Rotar la contraseña de la base de datos de Render (se compartió en el chat del equipo) y actualizar `DATABASE_URL` | Rony |
+| 9 | Opcional: pasar `ICE-001` a `ICE-005` de `General` a su categoría real | Equipo |

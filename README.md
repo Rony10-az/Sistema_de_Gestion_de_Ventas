@@ -120,12 +120,12 @@ Ya hechos: API y PostgreSQL publicadas, CORS para Vercel, Vercel con la API real
 
 | # | Pendiente | Quién | Listo cuando |
 |---|---|---|---|
-| 1 | Probar el login de admin, vendedor y almacenero en Vercel; borrar `ADMIN_PASSWORD` de Render y rotar la contraseña de la base | Rony | Los tres roles entran y ven solo lo suyo |
+| 1 | Probar el login de admin, vendedor y almacenero en Vercel; rotar la contraseña de la base (`ADMIN_PASSWORD` es de prueba y puede quedarse) | Rony | Los tres roles entran y ven solo lo suyo |
 | 2 | Cargar proveedor, cliente, una compra y una venta desde el panel | Equipo | Reportes, dashboard y kardex muestran datos coherentes |
 | 3 | Registrar y consultar una **reserva real** contra la API publicada | Gabriel · Oscar | La reserva aparece en `/reservas` del panel |
 | 4 | Repetir el flujo completo (compra, venta, anulación, reportes, reserva) en la URL pública | Todos | Sin errores |
 | 5 | Probar Icecat con `ICE-001` a `ICE-005` y definir las fuentes de promociones, contacto, reseñas, chat y boletín | Oscar · Gabriel | La tienda muestra contenido real en sus secciones |
-| 6 | Revisar la fecha de caducidad de la base gratuita de Render y actualizar los diagramas `.png` de `docs/` | Rony | Fecha anotada y diagramas con TecniFix, tres roles y 14 tablas |
+| 6 | Revisar la fecha de caducidad de la base gratuita de Render | Rony | Fecha anotada y plan B si caduca antes de la entrega |
 | 7 | Completar UX/UI, repetir las pruebas de tienda en PC y celular y hacer una prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Resultados de lint, build, Lighthouse y usabilidad registrados |
 | 8 | Ensayar la presentación y actualizar el informe final | Todos | Se demuestra el flujo completo |
 

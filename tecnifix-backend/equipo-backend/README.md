@@ -47,7 +47,7 @@ Lista completa y ordenada por prioridad: [PENDIENTES.md](PENDIENTES.md).
 - [x] No cargar los usuarios de prueba en producción (`SEED_DEMO=false`)
 - [x] Rechazar el `JWT_SECRET` de ejemplo al arrancar
 - [ ] Probar el login de los tres roles en Vercel
-- [ ] Borrar `ADMIN_PASSWORD` de Render y rotar la contraseña de la base
+- [ ] Rotar la contraseña de la base (`ADMIN_PASSWORD` se deja: es de prueba)
 - [ ] Revisar la fecha de caducidad de la base gratuita
 - [ ] Repetir el flujo completo contra la API publicada
 

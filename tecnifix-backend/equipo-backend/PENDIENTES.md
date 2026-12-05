@@ -23,7 +23,7 @@ La base tiene **25 productos y 7 categorías** (5 `ICE-*` y 20 `TFX-*` de
 
 | Prioridad | Tarea | Responsable | Listo cuando |
 |---|---|---|---|
-| 🔴 | Borrar `ADMIN_PASSWORD` del panel de Render | Rony | La variable ya no existe y el admin sigue entrando |
+| ⚪ | Borrar `ADMIN_PASSWORD` del panel de Render | Rony | Decisión del equipo: se deja, es una contraseña de prueba en un equipo personal. Borrarla si el repositorio o el panel se comparten |
 | 🔴 | Rotar la contraseña de la base de Render (se compartió en el chat) y actualizar `DATABASE_URL` | Rony | La API sigue respondiendo con la nueva |
 | 🟡 | Anotar la fecha de caducidad de la base gratuita | Rony | Fecha visible para el equipo, con plan B |
 
@@ -52,7 +52,7 @@ Si queda poco tiempo, deja las dos limpiezas para después de la entrega.
 
 | Prioridad | Tarea | Responsable | Listo cuando |
 |---|---|---|---|
-| 🟡 | Actualizar los diagramas de `docs/` (arquitectura y capas) | Rony | Muestran TecniFix, los tres roles y todas las tablas |
+| ✅ | Actualizar los diagramas de `docs/` (arquitectura, capas y modelo E-R) | Rony | Hecho el 5/12: muestran TecniFix, los tres roles y las 14 tablas |
 | 🟡 | Pedir a frontend que quite `register()` de `services/auth.service.js` | Rony | La función ya no existe |
 
 ## 6. Para la presentación
