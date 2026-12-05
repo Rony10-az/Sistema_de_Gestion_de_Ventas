@@ -187,7 +187,7 @@ export function Cabecera({ alBuscar }) {
 
   return (
     <>
-      {catalogo.demo && <BarraAnuncio />}
+      <BarraAnuncio />
       <header
         className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#030305]/[0.97]"
         onPointerLeave={cerrarLuego}

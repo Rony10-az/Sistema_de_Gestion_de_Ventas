@@ -91,9 +91,9 @@ export function DockMovil({ alBuscar }) {
             <Link href="/#asistente" onClick={() => setMenu(false)} className="th-boton">
               Encontrar mi repuesto <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-            {catalogo.demo && <p className="text-center text-xs text-muted-foreground">
+            <p className="text-center text-xs text-muted-foreground">
               {CONTACTO.telefono} · {CONTACTO.correo}
-            </p>}
+            </p>
           </div>
         </SheetContent>
       </Sheet>

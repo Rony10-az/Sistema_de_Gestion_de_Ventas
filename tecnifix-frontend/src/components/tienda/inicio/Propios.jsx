@@ -1,12 +1,15 @@
+'use client';
+
 // "Lo que solo encuentras en TecniFix": mosaico de tarjetas que se expanden al aparecer,
 // una con video, cada una con su precio.
 
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { formatearSoles } from '../../../lib/formato';
 import { cn } from '../../../lib/utils';
-import { foto, productoPorSlug } from '../../../mocks/tienda.mock';
+import { foto } from '../../../mocks/tienda.mock';
 import { VideoFondo } from '../movimiento/Efectos';
 import { Revelar } from '../Revelar';
 
@@ -27,6 +30,7 @@ const Pie = ({ precio, texto = 'Descubrir' }) => (
 );
 
 export function Propios() {
+  const { productoDelDiseno, hrefCategoria } = useCatalogoTienda();
   return (
     <section id="propios" data-seccion="Marca propia" style={{ '--estimado': '815px' }} className="th-cerca th-rejilla th-division scroll-mt-16 py-24 lg:py-32">
       <div className="th-ancho">
@@ -41,7 +45,7 @@ export function Propios() {
             </Revelar>
           </div>
           <Revelar retraso={3} className="shrink-0">
-            <Link href="/catalogo?categoria=herramientas" className="th-boton-borde">
+            <Link href={hrefCategoria('herramientas')} className="th-boton-borde">
               Ver herramientas <ArrowRight className="th-flecha size-4" aria-hidden="true" />
             </Link>
           </Revelar>
@@ -49,7 +53,7 @@ export function Propios() {
 
         <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           <Revelar className="th-expandir md:col-span-2 lg:col-span-1 lg:row-span-2">
-            <Link href="/catalogo?categoria=almacenamiento" className="th-caja th-esquinas th-elevable group relative flex h-full min-h-[34rem] flex-col justify-end overflow-hidden p-7">
+            <Link href={hrefCategoria('almacenamiento')} className="th-caja th-esquinas th-elevable group relative flex h-full min-h-[34rem] flex-col justify-end overflow-hidden p-7">
               <VideoFondo nombre="circuito" className="absolute inset-0 size-full object-cover transition-transform duration-1000 group-hover:scale-110" />
               <span className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" aria-hidden="true" />
               <span className="absolute right-6 top-6 flex items-center gap-2 rounded-full border border-white/15 bg-black/70 px-3 py-1.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.18em] text-white">
@@ -67,10 +71,11 @@ export function Propios() {
           </Revelar>
 
           {TARJETAS.map(({ slug, chip, alto }, i) => {
-            const k = productoPorSlug(slug);
+            const k = productoDelDiseno(slug);
+            if (!k) return null;
             return (
               <Revelar key={slug} retraso={i + 1} className="th-expandir">
-                <Link href={`/catalogo/${slug}`} className={cn('th-caja th-esquinas th-elevable group relative flex h-full flex-col justify-end overflow-hidden p-6', alto)}>
+                <Link href={`/catalogo/${k.slug}`} className={cn('th-caja th-esquinas th-elevable group relative flex h-full flex-col justify-end overflow-hidden p-6', alto)}>
                   <Image
                     src={i === 0 ? foto('photo-1597138804456-e7dca7f59d54') : k.imagenes[0]}
                     alt=""

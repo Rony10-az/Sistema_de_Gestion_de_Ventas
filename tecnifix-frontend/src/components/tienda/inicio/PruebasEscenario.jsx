@@ -8,8 +8,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowUpRight, BadgeCheck, Check, Hash, PackageCheck, Receipt, ShieldCheck, Tag, Warehouse, Wrench } from 'lucide-react';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { cn } from '../../../lib/utils';
-import { MARCAS, PRUEBAS, foto } from '../../../mocks/tienda.mock';
+import { PRUEBAS, foto } from '../../../mocks/tienda.mock';
 import { Palabras } from '../movimiento/Efectos';
 import { anim, useEscenario } from '../movimiento/escenario';
 import { Revelar } from '../Revelar';
@@ -20,6 +21,8 @@ const FIN = 0.92;
 
 export function PruebasEscenario() {
   const [marcadas, setMarcadas] = useState(0);
+  const { marcas, hrefCategoria } = useCatalogoTienda();
+  const destino = (href) => (href.startsWith('/catalogo?categoria=') ? hrefCategoria(href.split('=')[1]) : href);
   const { ref, fijo } = useEscenario((p) => {
     setMarcadas(Math.max(0, Math.min(PRUEBAS.length, Math.floor(((p - INICIO) / (FIN - INICIO)) * PRUEBAS.length) + 1)));
   });
@@ -87,7 +90,7 @@ export function PruebasEscenario() {
                             <Check className="size-3.5" aria-hidden="true" />
                           </span>
                           {x.enlace && (
-                            <Link href={x.enlace.href} className="hidden items-center gap-1 rounded-full border border-white/12 px-3 py-1 text-xs text-white hover:border-primary/60 md:inline-flex">
+                            <Link href={destino(x.enlace.href)} className="hidden items-center gap-1 rounded-full border border-white/12 px-3 py-1 text-xs text-white hover:border-primary/60 md:inline-flex">
                               {x.enlace.texto} <ArrowUpRight className="size-3" aria-hidden="true" />
                             </Link>
                           )}
@@ -107,7 +110,7 @@ export function PruebasEscenario() {
           Marcas con las que trabajamos
         </Revelar>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {MARCAS.slice(0, 8).map((m, i) => (
+          {marcas.slice(0, 8).map((m, i) => (
             <Revelar
               as="li"
               key={m}

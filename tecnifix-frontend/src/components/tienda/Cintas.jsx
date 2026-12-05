@@ -1,7 +1,10 @@
+'use client';
+
 // Dos cintas que se desplazan en sentidos opuestos: marcas que vendemos y compromisos
 // de la tienda. Se pausan al pasar el mouse. Cada fila se duplica para que el giro no tenga cortes.
 
-import { COMPROMISOS, MARCAS } from '../../mocks/tienda.mock';
+import { useCatalogoTienda } from '../../context/CatalogoTiendaContext';
+import { COMPROMISOS } from '../../mocks/tienda.mock';
 
 function Fila({ etiqueta, children, inversa, duracion }) {
   return (
@@ -24,10 +27,11 @@ function Fila({ etiqueta, children, inversa, duracion }) {
 }
 
 export function Cintas() {
+  const { marcas } = useCatalogoTienda();
   return (
     <section aria-label="Marcas y compromisos" className="border-y border-white/[0.07] bg-[#040306]">
       <Fila etiqueta="En catálogo" duracion="48s">
-        {MARCAS.map((m) => (
+        {marcas.map((m) => (
           <li
             key={m}
             className="flex h-20 items-center font-display text-2xl font-semibold tracking-tight text-white/45 transition-colors duration-300 hover:text-white"

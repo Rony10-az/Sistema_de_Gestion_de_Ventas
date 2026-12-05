@@ -283,16 +283,16 @@ export function estadoStock(producto) {
 
 // Recomendación del asistente: coincide equipo y objetivo, respeta el presupuesto y prioriza lo que hay en stock.
 // Si nada calza con el equipo, se relaja ese filtro y luego el presupuesto, para no dejar al cliente sin opciones.
-export function recomendar({ equipo, objetivo, presupuesto }) {
+export function recomendar({ equipo, objetivo, presupuesto }, productos = PRODUCTOS) {
   const ordenar = (lista) =>
-    lista.sort((a, b) => (b.stock > 0) - (a.stock > 0) || b.calificacion - a.calificacion).slice(0, 3);
+    lista.sort((a, b) => (b.stock > 0) - (a.stock > 0) || (b.calificacion ?? 0) - (a.calificacion ?? 0)).slice(0, 3);
   const intentos = [
     (x) => x.para.includes(equipo) && x.para.includes(objetivo) && x.precio_venta <= presupuesto,
     (x) => x.para.includes(objetivo) && x.precio_venta <= presupuesto,
     (x) => x.para.includes(objetivo),
   ];
   for (const filtro of intentos) {
-    const lista = PRODUCTOS.filter(filtro);
+    const lista = productos.filter(filtro);
     if (lista.length) return { exacto: filtro === intentos[0], productos: ordenar(lista) };
   }
   return { exacto: false, productos: [] };

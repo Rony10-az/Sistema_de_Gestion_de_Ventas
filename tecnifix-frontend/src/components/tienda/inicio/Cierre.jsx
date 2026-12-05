@@ -6,8 +6,8 @@
 import Link from 'next/link';
 import { ArrowRight, MessageSquare } from 'lucide-react';
 import { EscudoTecniFix } from '../../layout/EscudoTecniFix';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { cn } from '../../../lib/utils';
-import { MARCAS } from '../../../mocks/tienda.mock';
 import { Boletin } from '../Boletin';
 import { TextoEscrito } from '../movimiento/Efectos';
 import { useEnPantalla } from '../movimiento/escenario';
@@ -54,13 +54,14 @@ function Llamada() {
 }
 
 function CintaMarcas() {
+  const { marcas } = useCatalogoTienda();
   return (
     <section aria-label="Marcas" className="overflow-hidden border-y border-white/[0.05] bg-black py-8">
       <div className="carril flex">
         <div className="cinta" style={{ animationDuration: '34s' }}>
           {[0, 1].map((copia) => (
             <ul key={copia} className="flex shrink-0 items-center gap-20 px-10" aria-hidden={copia === 1 || undefined}>
-              {MARCAS.map((m, i) => (
+              {marcas.map((m, i) => (
                 <li key={m} className={cn('whitespace-nowrap font-display text-3xl', i % 3 === 1 ? 'italic text-[#d9b46a]' : 'font-semibold uppercase tracking-wide text-white')}>
                   {m}
                 </li>

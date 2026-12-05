@@ -63,7 +63,7 @@ function ProductoEnEscena({ producto, etiqueta, clase, retraso, grande }) {
 }
 
 export function Hero() {
-  const { demo, productos, productoPorSlug, categoriaPorId } = useCatalogoTienda();
+  const { productos, productoDelDiseno } = useCatalogoTienda();
   const disponibles = productos.filter((producto) => producto.stock > 0);
   return (
     <section className="relative overflow-hidden">
@@ -78,7 +78,7 @@ export function Hero() {
           </p>
 
           <h1 className="th-reflejo font-display text-[clamp(2.5rem,min(4.3vw,7.6vh),4.1rem)] font-semibold uppercase leading-[1.03] tracking-[-0.03em] text-white">
-            {['Tu equipo.', 'Tu repuesto.', demo ? 'Hoy mismo.' : 'TecniFix.'].map((linea, i) => (
+            {['Tu equipo.', 'Tu repuesto.', 'Hoy mismo.'].map((linea, i) => (
               <span key={linea} className="block animate-aparecer" style={{ animationDelay: `${150 + i * 140}ms` }}>
                 <span className={cn('inline-block', i === 2 ? 'texto-marca' : 'th-metal')} style={{ '--orden': i * 3 }}>
                   {linea}
@@ -111,21 +111,21 @@ export function Hero() {
             </Link>
           </div>
 
-          {demo && <div className="animate-aparecer" style={{ animationDelay: '900ms' }}>
+          <div className="animate-aparecer" style={{ animationDelay: '900ms' }}>
             <Estrellas valor={4.8} className="text-white" tamano="size-4" />
             <span className="ml-3 text-sm text-muted-foreground">
               <strong className="text-white">4,8/5</strong> en 126 reseñas
             </span>
-          </div>}
+          </div>
 
-          {demo && <ul className="flex animate-aparecer flex-wrap gap-2" style={{ animationDelay: '1000ms' }}>
+          <ul className="flex animate-aparecer flex-wrap gap-2" style={{ animationDelay: '1000ms' }}>
             {CONFIANZA.map(({ icono: Icono, texto }) => (
               <li key={texto} className="th-pildora">
                 <Icono className="size-4 text-accent-foreground" aria-hidden="true" />
                 {texto}
               </li>
             ))}
-          </ul>}
+          </ul>
         </div>
 
         <div>
@@ -142,12 +142,12 @@ export function Hero() {
                   <polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="hsl(296 73% 44% / 0.06)" stroke="url(#hex-borde)" strokeWidth="1.2" />
                 </svg>
                 {ESCENA.map((item, i) => {
-                  const producto = demo ? productoPorSlug(item.slug) : disponibles[i];
+                  const producto = productoDelDiseno(item.slug) ?? disponibles[i];
                   return producto && <ProductoEnEscena
                     key={producto.id}
                     {...item}
                     producto={producto}
-                    etiqueta={demo ? item.etiqueta : categoriaPorId(producto.categoria_id)?.nombre ?? producto.sku}
+                    etiqueta={item.etiqueta}
                   />;
                 })}
               </EscenaBoveda>

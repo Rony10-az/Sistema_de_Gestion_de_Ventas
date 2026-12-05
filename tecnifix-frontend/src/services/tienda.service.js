@@ -11,14 +11,37 @@ export function normalizarBusqueda(texto) {
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
+// Datos de vitrina que la base no guarda (etiqueta, calificación, precio anterior, lema y
+// para qué sirve). Son de muestra y se enlazan con el producto real por su SKU.
+const VITRINA = new Map(PRODUCTOS.map((producto) => [producto.sku, producto]));
+
+// La descripción puede traer al final "Ficha técnica: Clave: valor · Clave: valor."
+export function separarFicha(descripcion = '') {
+  const [texto, resto] = descripcion.split(/\s*Ficha técnica:\s*/);
+  const ficha = [];
+  for (const parte of (resto ?? '').replace(/\.\s*$/, '').split(' · ').filter(Boolean)) {
+    const corte = parte.indexOf(': ');
+    if (corte > 0) ficha.push([parte.slice(0, corte), parte.slice(corte + 2)]);
+    else if (ficha.length) ficha[ficha.length - 1][1] += ` · ${parte}`;
+  }
+  return { texto: texto.trim(), ficha };
+}
+
 export function adaptarProducto(producto) {
+  const { texto, ficha } = separarFicha(producto.descripcion ?? '');
+  const vitrina = VITRINA.get(producto.sku);
   return {
     ...producto,
     slug: String(producto.id),
     imagenes: [producto.imagen_url || FOTO_GENERICA],
-    resumen: producto.descripcion ?? '',
-    ficha: [],
-    para: [],
+    descripcion: texto,
+    resumen: vitrina?.resumen ?? texto.split(/(?<=\.)\s/)[0] ?? '',
+    ficha,
+    para: vitrina?.para ?? [],
+    etiqueta: vitrina?.etiqueta ?? null,
+    calificacion: vitrina?.calificacion,
+    resenas: vitrina?.resenas,
+    precio_anterior: vitrina?.precio_anterior > producto.precio_venta ? vitrina.precio_anterior : null,
   };
 }
 

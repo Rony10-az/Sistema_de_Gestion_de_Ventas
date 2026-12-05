@@ -5,6 +5,7 @@
 
 import Image from 'next/image';
 import { useRef, useState } from 'react';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { cn } from '../../../lib/utils';
 import { RESENAS, productoPorSlug } from '../../../mocks/tienda.mock';
 import { Estrellas } from '../Estrellas';
@@ -25,7 +26,8 @@ function posicion(p) {
 }
 
 function Tarjeta({ r }) {
-  const producto = productoPorSlug(r.slug);
+  const { productoDelDiseno } = useCatalogoTienda();
+  const producto = productoDelDiseno(r.slug) ?? productoPorSlug(r.slug);
   return (
     <figure className="th-caja th-esquinas grid h-full overflow-hidden sm:grid-cols-[0.9fr_1.1fr]">
       <span className="relative block min-h-40 border-white/[0.07] sm:border-r">
