@@ -124,6 +124,8 @@ En orden de urgencia:
 En local, la tienda registra una reserva y el personal la consulta en el panel. El detalle del frontend está en la
 [guía del equipo](tecnifix-frontend/equipo-frontend/README.md).
 
+Arquitectura, tecnologías y despliegue: [`docs/ARQUITECTURA_Y_DESPLIEGUE.md`](docs/ARQUITECTURA_Y_DESPLIEGUE.md).
+
 Detalle y pendientes: [backend](tecnifix-backend/equipo-backend/README.md) ·
 [frontend](tecnifix-frontend/equipo-frontend/README.md) ·
 [pedidos de frontend a backend](docs/pendientes-backend.md) ·
