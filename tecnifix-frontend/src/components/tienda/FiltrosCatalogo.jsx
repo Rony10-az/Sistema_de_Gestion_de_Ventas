@@ -6,7 +6,6 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { CATEGORIAS } from '../../mocks/tienda.mock';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
 
 export const SIN_FILTROS = { categoria: '', soloStock: false, minimo: '', maximo: '' };
@@ -31,7 +30,7 @@ function Grupo({ titulo, abierto, children }) {
   );
 }
 
-export function FiltrosCatalogo({ abierto, alCambiar, filtros, alAplicar }) {
+export function FiltrosCatalogo({ categorias, abierto, alCambiar, filtros, alAplicar }) {
   const [borrador, setBorrador] = useState(filtros);
   useEffect(() => {
     if (abierto) setBorrador(filtros);
@@ -58,7 +57,7 @@ export function FiltrosCatalogo({ abierto, alCambiar, filtros, alAplicar }) {
           <div className="flex-1 overflow-y-auto px-6">
             <Grupo titulo="Categoría" abierto>
               <div className="flex flex-col gap-1">
-                {[{ slug: '', nombre: 'Todas' }, ...CATEGORIAS].map((c) => (
+                {[{ slug: '', nombre: 'Todas' }, ...categorias].map((c) => (
                   <label key={c.slug || 'todas'} className={cn('flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm', borrador.categoria === c.slug ? 'bg-primary/10 text-white' : 'text-white/75 hover:bg-white/[0.04]')}>
                     <input type="radio" name="categoria" checked={borrador.categoria === c.slug} onChange={() => poner('categoria', c.slug)} className="size-4 accent-[hsl(296_73%_50%)]" />
                     {c.nombre}

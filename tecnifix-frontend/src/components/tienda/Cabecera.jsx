@@ -13,12 +13,12 @@ import { useAuth } from '../../hooks/useAuth';
 import { useCarrito } from '../../context/CarritoContext';
 import { formatearSoles } from '../../lib/formato';
 import { cn } from '../../lib/utils';
-import { productoPorSlug } from '../../mocks/tienda.mock';
+import { useCatalogoTienda } from '../../context/CatalogoTiendaContext';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { BarraAnuncio } from './cabecera/BarraAnuncio';
-import { MENU } from './cabecera/menu';
+import { menuDesdeCatalogo } from './cabecera/menu';
 
 export function Logo({ className }) {
   return (
@@ -31,9 +31,10 @@ export function Logo({ className }) {
   );
 }
 
-function PanelMega({ seccion, alCerrar }) {
+function PanelMega({ seccion, indice, alCerrar }) {
+  const { productoPorSlug } = useCatalogoTienda();
   const destacado = productoPorSlug(seccion.destacado);
-  const numero = String(MENU.indexOf(seccion) + 1).padStart(2, '0');
+  const numero = String(indice + 1).padStart(2, '0');
 
   return (
     <div className="absolute inset-x-0 top-full hidden pt-2 lg:block">
@@ -75,7 +76,7 @@ function PanelMega({ seccion, alCerrar }) {
             ))}
           </ul>
 
-          <Link
+          {destacado && <Link
             href={`/catalogo/${destacado.slug}`}
             onClick={alCerrar}
             className="th-cascada group m-3 flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-black transition-colors hover:border-primary/50"
@@ -89,7 +90,7 @@ function PanelMega({ seccion, alCerrar }) {
               <span className="font-display text-base text-white">{destacado.nombre}</span>
               <span className="text-sm text-muted-foreground">{formatearSoles(destacado.precio_venta)}</span>
             </span>
-          </Link>
+          </Link>}
         </div>
       </div>
     </div>
@@ -131,6 +132,8 @@ function MenuCuenta() {
 export function Cabecera({ alBuscar }) {
   const { unidades, setAbierto: abrirCarrito } = useCarrito();
   const pathname = usePathname();
+  const catalogo = useCatalogoTienda();
+  const menu = menuDesdeCatalogo(catalogo);
   const [abierta, setAbierta] = useState(null);
   const barra = useRef(null);
   const cierre = useRef(null);
@@ -180,11 +183,11 @@ export function Cabecera({ alBuscar }) {
     cierre.current = setTimeout(() => setAbierta(null), 160);
   };
 
-  const seccion = MENU.find((m) => m.id === abierta);
+  const seccion = menu.find((m) => m.id === abierta);
 
   return (
     <>
-      <BarraAnuncio />
+      {catalogo.demo && <BarraAnuncio />}
       <header
         className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#030305]/[0.97]"
         onPointerLeave={cerrarLuego}
@@ -195,7 +198,7 @@ export function Cabecera({ alBuscar }) {
 
           <nav aria-label="Categorías" className="mx-auto hidden lg:block">
             <ul className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-gradient-to-b from-white/[0.045] to-white/[0.015] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_10px_30px_-18px_rgb(0_0_0/0.9)]">
-              {MENU.map((m) => (
+              {menu.map((m) => (
                 <li key={m.id}>
                   <button
                     type="button"
@@ -252,7 +255,7 @@ export function Cabecera({ alBuscar }) {
           <div ref={barra} className="h-full origin-left bg-gradient-to-r from-[#b51ec0] to-[#7c5cf5]" style={{ transform: 'scaleX(0)' }} />
         </div>
 
-        {seccion && <PanelMega key={seccion.id} seccion={seccion} alCerrar={() => setAbierta(null)} />}
+        {seccion && <PanelMega key={seccion.id} seccion={seccion} indice={menu.indexOf(seccion)} alCerrar={() => setAbierta(null)} />}
       </header>
     </>
   );

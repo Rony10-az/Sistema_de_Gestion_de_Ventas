@@ -2,10 +2,12 @@
 // se abre y lleva a la sala de productos (boveda/). Sin gráficos o en celular se usa la
 // versión dibujada (EscenaBoveda).
 
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, BadgeCheck, Receipt, Store, Search } from 'lucide-react';
-import { productoPorSlug } from '../../../mocks/tienda.mock';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { cn } from '../../../lib/utils';
 import { Estrellas } from '../Estrellas';
 import { BovedaHero } from '../boveda/BovedaHero';
@@ -23,11 +25,10 @@ const CONFIANZA = [
   { icono: Store, texto: 'Recojo el mismo día' },
 ];
 
-function ProductoEnEscena({ slug, etiqueta, clase, retraso, grande }) {
-  const producto = productoPorSlug(slug);
+function ProductoEnEscena({ producto, etiqueta, clase, retraso, grande }) {
   return (
     <Link
-      href={`/catalogo/${slug}`}
+      href={`/catalogo/${producto.slug}`}
       className={cn('group absolute flex flex-col items-center', clase)}
       aria-label={`${producto.nombre}, ${etiqueta}`}
     >
@@ -55,13 +56,15 @@ function ProductoEnEscena({ slug, etiqueta, clase, retraso, grande }) {
       <span className="mt-[20%] flex flex-col items-center gap-1 text-center">
         <span className="h-6 w-px bg-gradient-to-b from-transparent to-primary/80" aria-hidden="true" />
         <span className="font-mono text-[0.6rem] uppercase tracking-[0.2em] text-accent-foreground sm:text-[0.66rem]">{etiqueta}</span>
-        <span className="hidden font-display text-sm font-semibold text-white sm:block">{producto.marca}</span>
+        <span className="hidden font-display text-sm font-semibold text-white sm:block">{producto.nombre}</span>
       </span>
     </Link>
   );
 }
 
 export function Hero() {
+  const { demo, productos, productoPorSlug, categoriaPorId } = useCatalogoTienda();
+  const disponibles = productos.filter((producto) => producto.stock > 0);
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_75%_at_75%_45%,hsl(var(--primary)/0.2),transparent_70%)]" aria-hidden="true" />
@@ -75,7 +78,7 @@ export function Hero() {
           </p>
 
           <h1 className="th-reflejo font-display text-[clamp(2.5rem,min(4.3vw,7.6vh),4.1rem)] font-semibold uppercase leading-[1.03] tracking-[-0.03em] text-white">
-            {['Tu equipo.', 'Tu repuesto.', 'Hoy mismo.'].map((linea, i) => (
+            {['Tu equipo.', 'Tu repuesto.', demo ? 'Hoy mismo.' : 'TecniFix.'].map((linea, i) => (
               <span key={linea} className="block animate-aparecer" style={{ animationDelay: `${150 + i * 140}ms` }}>
                 <span className={cn('inline-block', i === 2 ? 'texto-marca' : 'th-metal')} style={{ '--orden': i * 3 }}>
                   {linea}
@@ -90,8 +93,7 @@ export function Hero() {
           </p>
 
           <p className="th-texto max-w-[52ch] animate-aparecer !text-[1.08rem]" style={{ animationDelay: '700ms' }}>
-            Cargadores, audífonos, SSD, memorias y repuestos para celular y laptop. Elige en línea, reserva y recoge en tienda
-            con tu comprobante electrónico.
+            Consulta las existencias, elige tus productos y reserva para recoger en tienda.
           </p>
 
           <div className="flex animate-aparecer flex-wrap gap-3" style={{ animationDelay: '800ms' }}>
@@ -109,21 +111,21 @@ export function Hero() {
             </Link>
           </div>
 
-          <div className="animate-aparecer" style={{ animationDelay: '900ms' }}>
+          {demo && <div className="animate-aparecer" style={{ animationDelay: '900ms' }}>
             <Estrellas valor={4.8} className="text-white" tamano="size-4" />
             <span className="ml-3 text-sm text-muted-foreground">
               <strong className="text-white">4,8/5</strong> en 126 reseñas
             </span>
-          </div>
+          </div>}
 
-          <ul className="flex animate-aparecer flex-wrap gap-2" style={{ animationDelay: '1000ms' }}>
+          {demo && <ul className="flex animate-aparecer flex-wrap gap-2" style={{ animationDelay: '1000ms' }}>
             {CONFIANZA.map(({ icono: Icono, texto }) => (
               <li key={texto} className="th-pildora">
                 <Icono className="size-4 text-accent-foreground" aria-hidden="true" />
                 {texto}
               </li>
             ))}
-          </ul>
+          </ul>}
         </div>
 
         <div>
@@ -139,9 +141,15 @@ export function Hero() {
                   </defs>
                   <polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="hsl(296 73% 44% / 0.06)" stroke="url(#hex-borde)" strokeWidth="1.2" />
                 </svg>
-                {ESCENA.map((item) => (
-                  <ProductoEnEscena key={item.slug} {...item} />
-                ))}
+                {ESCENA.map((item, i) => {
+                  const producto = demo ? productoPorSlug(item.slug) : disponibles[i];
+                  return producto && <ProductoEnEscena
+                    key={producto.id}
+                    {...item}
+                    producto={producto}
+                    etiqueta={demo ? item.etiqueta : categoriaPorId(producto.categoria_id)?.nombre ?? producto.sku}
+                  />;
+                })}
               </EscenaBoveda>
             }
           />

@@ -1,5 +1,16 @@
 // Datos del menú de la tienda (cabecera, menú de celular y pie).
 
+export function menuDesdeCatalogo({ demo, categorias, productos }) {
+  if (demo) return MENU;
+  return [{
+    id: 'catalogo', titulo: 'Catálogo', nombre: 'Catálogo', eyebrow: 'Inventario de TecniFix',
+    descripcion: 'Explora los productos por categoría, consulta el stock y reserva tu pedido.',
+    enlace: { texto: 'Ver todo el catálogo', href: '/catalogo' },
+    enlaces: categorias.map(({ nombre, slug }) => ({ texto: nombre, href: cat(slug) })),
+    destacado: productos.find((producto) => producto.stock > 0)?.slug,
+  }, { ...MENU.at(-1), descripcion: 'Revisa cómo funciona la reserva y consulta las preguntas frecuentes.' }];
+}
+
 const cat = (slug) => `/catalogo?categoria=${slug}`;
 
 export const MENU = [

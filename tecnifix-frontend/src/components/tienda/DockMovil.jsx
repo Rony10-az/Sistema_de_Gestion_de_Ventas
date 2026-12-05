@@ -12,10 +12,13 @@ import { cn } from '../../lib/utils';
 import { CONTACTO } from '../../mocks/tienda.mock';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
 import { Logo } from './Cabecera';
-import { MENU } from './cabecera/menu';
+import { useCatalogoTienda } from '../../context/CatalogoTiendaContext';
+import { menuDesdeCatalogo } from './cabecera/menu';
 
 export function DockMovil({ alBuscar }) {
   const pathname = usePathname();
+  const catalogo = useCatalogoTienda();
+  const menuTienda = menuDesdeCatalogo(catalogo);
   const { unidades, setAbierto } = useCarrito();
   const [menu, setMenu] = useState(false);
 
@@ -63,7 +66,7 @@ export function DockMovil({ alBuscar }) {
           <SheetDescription className="sr-only">Secciones de la tienda</SheetDescription>
           <Logo />
           <div className="mt-6 flex flex-col">
-            {MENU.map((m, i) => (
+            {menuTienda.map((m, i) => (
               <details key={m.id} className="th-cascada group border-b border-white/[0.07]" style={{ animationDelay: `${i * 60}ms` }}>
                 <summary className="flex cursor-pointer list-none items-center gap-4 py-4 font-display text-xl font-light text-white [&::-webkit-details-marker]:hidden">
                   <span className="font-mono text-[0.65rem] text-[#d9b46a]">{String(i + 1).padStart(2, '0')}</span>
@@ -88,9 +91,9 @@ export function DockMovil({ alBuscar }) {
             <Link href="/#asistente" onClick={() => setMenu(false)} className="th-boton">
               Encontrar mi repuesto <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-            <p className="text-center text-xs text-muted-foreground">
+            {catalogo.demo && <p className="text-center text-xs text-muted-foreground">
               {CONTACTO.telefono} · {CONTACTO.correo}
-            </p>
+            </p>}
           </div>
         </SheetContent>
       </Sheet>

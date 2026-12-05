@@ -9,7 +9,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageSearch, Plus, Search, SlidersHorizontal, Store, Truck, X } from 'lucide-react';
 import { formatearSoles } from '../../lib/formato';
 import { cn } from '../../lib/utils';
-import { CATEGORIAS, PREGUNTAS, PRODUCTOS, categoriaPorId, categoriaPorSlug } from '../../mocks/tienda.mock';
+import { PREGUNTAS } from '../../mocks/tienda.mock';
+import { useCatalogoTienda } from '../../context/CatalogoTiendaContext';
+import { EstadoCatalogo } from './EstadoCatalogo';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { FiltrosCatalogo, SIN_FILTROS } from './FiltrosCatalogo';
 import { Revelar } from './Revelar';
@@ -25,27 +27,27 @@ const ORDENES = [
 ];
 
 const COMPARAR = {
-  destacados: (a, b) => (b.stock > 0) - (a.stock > 0) || Boolean(b.etiqueta) - Boolean(a.etiqueta) || b.resenas - a.resenas,
-  vendidos: (a, b) => b.resenas - a.resenas,
+  destacados: (a, b) => (b.stock > 0) - (a.stock > 0) || Boolean(b.etiqueta) - Boolean(a.etiqueta) || (b.resenas ?? 0) - (a.resenas ?? 0),
+  vendidos: (a, b) => (b.resenas ?? 0) - (a.resenas ?? 0),
   'precio-asc': (a, b) => a.precio_venta - b.precio_venta,
   'precio-desc': (a, b) => b.precio_venta - a.precio_venta,
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
   calificacion: (a, b) => b.calificacion - a.calificacion,
 };
 
-const valida = (slug) => (categoriaPorSlug(slug) ? slug : '');
 const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const pastilla = 'inline-flex h-10 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.025] px-5 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' }) {
   const pathname = usePathname();
-  const [filtros, setFiltros] = useState({ ...SIN_FILTROS, categoria: valida(categoriaInicial) });
+  const { productos, categorias, categoriaPorId, categoriaPorSlug, demo, estado } = useCatalogoTienda();
+  const [filtros, setFiltros] = useState({ ...SIN_FILTROS, categoria: categoriaInicial });
   const [busqueda, setBusqueda] = useState(busquedaInicial.slice(0, 60));
   const [orden, setOrden] = useState('destacados');
   const [panel, setPanel] = useState(false);
 
   // Si se llega desde el menú con otra categoría (o búsqueda) estando ya en el catálogo.
-  useEffect(() => setFiltros((f) => ({ ...f, categoria: valida(categoriaInicial) })), [categoriaInicial]);
+  useEffect(() => setFiltros((f) => ({ ...f, categoria: categoriaInicial })), [categoriaInicial]);
   useEffect(() => setBusqueda(busquedaInicial.slice(0, 60)), [busquedaInicial]);
 
   // Cambia la URL sin recargar la página (así el campo de búsqueda no pierde el foco).
@@ -68,15 +70,15 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
   const lista = useMemo(() => {
     const cat = categoriaPorSlug(filtros.categoria);
     const q = normalizar(busqueda.trim());
-    return PRODUCTOS.filter(
+    return productos.filter(
       (x) =>
         (!cat || x.categoria_id === cat.id) &&
         (!filtros.soloStock || x.stock > 0) &&
         (filtros.minimo === '' || x.precio_venta >= Number(filtros.minimo)) &&
         (filtros.maximo === '' || x.precio_venta <= Number(filtros.maximo)) &&
-        (!q || normalizar(`${x.nombre} ${x.marca} ${categoriaPorId(x.categoria_id)?.nombre}`).includes(q)),
+        (!q || normalizar(`${x.nombre} ${x.sku} ${x.codigo_fabricante ?? ''} ${x.gtin ?? ''} ${x.marca ?? ''} ${categoriaPorId(x.categoria_id)?.nombre ?? ''}`).includes(q)),
     ).sort(COMPARAR[orden]);
-  }, [filtros, busqueda, orden]);
+  }, [filtros, busqueda, orden, productos, categoriaPorId, categoriaPorSlug]);
 
   const actual = categoriaPorSlug(filtros.categoria);
   const palabras = (actual?.nombre ?? 'Repuestos y accesorios').split(' ');
@@ -103,21 +105,21 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
                 {palabras.slice(0, -1).join(' ')} <span className="texto-marca">{palabras.at(-1)}</span>
               </h1>
               <p className="th-texto th-cascada max-w-[58ch]" style={{ animationDelay: '90ms' }}>
-                {actual ? actual.resumen : 'Productos originales y sellados, con el stock que hay hoy en tienda. ¿No sabes cuál te sirve? Usa el asistente.'}
+                {actual?.resumen || 'Consulta el inventario, compara precios y reserva para recoger en tienda.'}
               </p>
-              <ul className="th-cascada flex flex-wrap gap-2" style={{ animationDelay: '160ms' }}>
+              {demo && <ul className="th-cascada flex flex-wrap gap-2" style={{ animationDelay: '160ms' }}>
                 {[[BadgeCheck, 'Originales y sellados'], [Store, 'Recojo el mismo día'], [Truck, 'Envíos a todo Lima']].map(([Icono, texto]) => (
                   <li key={texto} className="th-pildora">
                     <Icono className="size-4 text-accent-foreground" aria-hidden="true" /> {texto}
                   </li>
                 ))}
-              </ul>
+              </ul>}
             </div>
             <div className="th-cascada flex flex-col items-start gap-4 lg:items-end" style={{ animationDelay: '220ms' }}>
-              <p className="flex items-baseline gap-2" aria-live="polite">
+              {estado === 'listo' && <p className="flex items-baseline gap-2" aria-live="polite">
                 <span key={lista.length} className="th-cambio texto-marca font-display text-6xl font-light leading-none">{lista.length}</span>
                 <span className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-muted-foreground">{lista.length === 1 ? 'producto' : 'productos'}</span>
-              </p>
+              </p>}
               <Link href="/#asistente" className="th-boton-borde th-boton-chico">
                 <Search className="size-3.5" aria-hidden="true" /> ¿Cuál me sirve?
               </Link>
@@ -125,7 +127,7 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
           </div>
 
           <ul className="sin-barra mt-8 flex gap-2 overflow-x-auto" aria-label="Categorías">
-            {[{ slug: '', nombre: 'Todos' }, ...CATEGORIAS].map((c, i) => (
+            {[{ slug: '', nombre: 'Todos' }, ...categorias].map((c, i) => (
               <li key={c.slug || 'todos'} className="th-cascada shrink-0" style={{ animationDelay: `${260 + i * 40}ms` }}>
                 <button
                   type="button"
@@ -157,7 +159,7 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-60 rounded-2xl border-white/10 bg-[#08070d] p-1.5">
-              {ORDENES.map((o) => (
+              {ORDENES.filter((o) => demo || !['vendidos', 'calificacion'].includes(o.valor)).map((o) => (
                 <DropdownMenuItem key={o.valor} onSelect={() => setOrden(o.valor)} className="justify-between rounded-xl py-2.5 text-sm">
                   {o.texto}
                   {orden === o.valor && <Check className="size-4 text-accent-foreground" aria-label="elegido" />}
@@ -188,7 +190,7 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
           </label>
         </div>
 
-        {lista.length === 0 ? (
+        {estado !== 'listo' ? <EstadoCatalogo /> : lista.length === 0 ? (
           <div className="th-cascada my-20 flex flex-col items-center gap-4 rounded-3xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-16 text-center">
             <span className="grid size-16 place-items-center rounded-2xl border border-primary/30 bg-primary/10">
               <PackageSearch className="size-7 text-accent-foreground" aria-hidden="true" />
@@ -211,14 +213,15 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
           <ul className="grid gap-5 py-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {lista.map((x, i) => (
               <Revelar as="li" key={`${filtros.categoria}-${orden}-${x.id}`} retraso={i % 4}>
-                <TarjetaProducto producto={x} prioridad={i < 4} />
+                <TarjetaProducto producto={x} prioridad={i < 4} tituloComo="h2" />
               </Revelar>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="th-ancho grid gap-12 py-24 lg:grid-cols-[0.8fr_1.2fr]" aria-label="Preguntas frecuentes">
+      {!demo && <div className="th-ancho pb-12"><Link className="th-boton-borde th-boton-chico" href="/#preguntas">Preguntas sobre reservas</Link></div>}
+      {demo && <section className="th-ancho grid gap-12 py-24 lg:grid-cols-[0.8fr_1.2fr]" aria-label="Preguntas frecuentes">
         <div className="flex flex-col items-start gap-5">
           <Revelar as="h2" className="th-titulo">
             Resuelto, <span className="texto-marca">antes de que elijas.</span>
@@ -244,9 +247,9 @@ export function CatalogoCliente({ categoriaInicial = '', busquedaInicial = '' })
             </Revelar>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <FiltrosCatalogo abierto={panel} alCambiar={setPanel} filtros={filtros} alAplicar={aplicar} />
+      <FiltrosCatalogo categorias={categorias} abierto={panel} alCambiar={setPanel} filtros={filtros} alAplicar={aplicar} />
     </>
   );
 }

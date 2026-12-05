@@ -5,15 +5,16 @@
 // La librería 3D solo se descarga cuando se va a usar.
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { productoPorSlug } from '../../../mocks/tienda.mock';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
+import { formatearSoles } from '../../../lib/formato';
 
 // Tres pedestales; en cada uno los productos se van turnando.
 const PUESTOS = [
   ['Periférico', ['mouse-gamer-ultraligero', 'teclado-mecanico-rgb', 'camara-web-full-hd']],
   ['Audio y energía', ['audifonos-bluetooth-anc', 'cargador-gan-65w', 'audifonos-tws']],
   ['Almacenamiento', ['ssd-portatil-1tb', 'memoria-ram-ddr4-16gb', 'ssd-nvme-1tb']],
-].map(([rubro, slugs]) => ({ rubro, productos: slugs.map(productoPorSlug) }));
+];
 
 function hayGraficos() {
   try {
@@ -23,7 +24,7 @@ function hayGraficos() {
   }
 }
 
-function Escena({ alFallar }) {
+function Escena({ alFallar, puestos }) {
   const caja = useRef(null);
   const rotulos = useRef([]);
   const [lista, setLista] = useState(false);
@@ -41,7 +42,9 @@ function Escena({ alFallar }) {
       .then(({ crearEscena }) => {
         if (!activa) return;
         destruir = crearEscena(canvas, {
-          ranuras: PUESTOS.map((p) => p.productos.map((x) => ({ imagen: `${x.imagenes[0]}?auto=format&fit=crop&w=640&h=640&q=80` }))),
+          ranuras: puestos.map((p) => p.productos.map(({ imagenes: [src] }) => ({
+            imagen: src.startsWith('https://images.unsplash.com/') ? `${src}?auto=format&fit=crop&w=640&h=640&q=80` : src,
+          }))),
           alListo: () => setLista(true),
           alCambiar: (puesto, indice) => setActual((a) => a.map((v, i) => (i === puesto ? indice : v))),
           alCuadro: (opacidad, puntos) => {
@@ -63,7 +66,7 @@ function Escena({ alFallar }) {
       destruir?.();
       canvas.remove();
     };
-  }, [alFallar]);
+  }, [alFallar, puestos]);
 
   return (
     <div ref={caja} className="absolute inset-0 overflow-hidden">
@@ -79,11 +82,11 @@ function Escena({ alFallar }) {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#030305] to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#030305] to-transparent" />
 
-      {PUESTOS.map((puesto, i) => {
-        const producto = puesto.productos[actual[i]];
+      {puestos.map((puesto, i) => {
+        const producto = puesto.productos[actual[i]] ?? puesto.productos[0];
         return (
           <Link
-            key={puesto.rubro}
+            key={puesto.productos[0].id}
             ref={(el) => {
               rotulos.current[i] = el;
             }}
@@ -93,7 +96,7 @@ function Escena({ alFallar }) {
             <span className="h-4 w-px bg-gradient-to-b from-transparent to-primary" aria-hidden="true" />
             <span className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.22em] text-[#f08cf0]">{puesto.rubro}</span>
             <span key={producto.slug} className="th-cascada line-clamp-1 font-display text-sm text-white">
-              {producto.marca} · S/ {producto.precio_venta.toFixed(2)}
+              {producto.nombre} · {formatearSoles(producto.precio_venta)}
             </span>
           </Link>
         );
@@ -103,6 +106,15 @@ function Escena({ alFallar }) {
 }
 
 export function BovedaHero({ simple }) {
+  const { demo, productos, productoPorSlug } = useCatalogoTienda();
+  const puestos = useMemo(() => {
+    if (demo) return PUESTOS.map(([rubro, slugs]) => ({ rubro, productos: slugs.map(productoPorSlug).filter(Boolean) }));
+    const disponibles = productos.filter((producto) => producto.stock > 0).slice(0, 9);
+    return PUESTOS.map((_, puesto) => ({
+      rubro: 'Catálogo',
+      productos: disponibles.filter((_, indice) => indice % PUESTOS.length === puesto),
+    }));
+  }, [demo, productos, productoPorSlug]);
   const [modo, setModo] = useState('revisando'); // 'revisando' | '3d' | 'simple'
   const fallar = useRef(() => setModo('simple')).current;
 
@@ -111,7 +123,7 @@ export function BovedaHero({ simple }) {
     setModo(apta && hayGraficos() ? '3d' : 'simple');
   }, []);
 
-  if (modo === '3d') return <Escena alFallar={fallar} />;
-  if (modo === 'simple') return simple;
-  return <div className="mx-auto aspect-[1.15/1] w-full max-w-[44rem]" aria-hidden="true" />;
+  return modo === '3d' && puestos.every((puesto) => puesto.productos.length)
+    ? <Escena alFallar={fallar} puestos={puestos} />
+    : simple;
 }

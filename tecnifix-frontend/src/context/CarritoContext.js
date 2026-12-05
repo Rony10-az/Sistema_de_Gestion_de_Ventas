@@ -1,87 +1,103 @@
 'use client';
 
-// Carrito de la tienda pública. Se guarda en el navegador (localStorage) para que no
-// se pierda al recargar. La cantidad nunca supera el stock del producto.
-
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { PRODUCTOS } from '../mocks/tienda.mock';
+import { useCatalogoTienda } from './CatalogoTiendaContext';
+import { DEMO_TIENDA } from '../services/tienda.service';
 
-const CLAVE = 'tecnifix-carrito';
+const CLAVE = DEMO_TIENDA ? 'tecnifix-carrito' : 'tecnifix-carrito-api';
+const MAX_PRODUCTOS = 20;
 const CarritoContext = createContext(null);
+
+export function limiteProducto(producto) {
+  return Math.min(producto.stock, 100);
+}
 
 function leerGuardado() {
   try {
     const datos = JSON.parse(localStorage.getItem(CLAVE) || '[]');
-    return Array.isArray(datos) ? datos.filter((l) => PRODUCTOS.some((x) => x.id === l.id) && l.cantidad > 0) : [];
+    return Array.isArray(datos)
+      ? datos.filter((linea) => Number.isInteger(linea?.id) && Number.isInteger(linea.cantidad) && linea.cantidad > 0)
+      : [];
   } catch {
     return [];
   }
 }
 
 export function CarritoProvider({ children }) {
-  const [lineas, setLineas] = useState([]);
+  const { productos, estado } = useCatalogoTienda();
+  const [lineas, setLineas] = useState(null);
   const [abierto, setAbierto] = useState(false);
-  const [listo, setListo] = useState(false);
+  const porId = useMemo(() => new Map(productos.map((producto) => [producto.id, producto])), [productos]);
+
+  useEffect(() => setLineas(leerGuardado()), []);
+
+  const items = useMemo(() => (lineas ?? []).flatMap(({ id, cantidad }) => {
+    const producto = porId.get(id);
+    return producto?.stock > 0 ? [{ id, producto, cantidad: Math.min(cantidad, limiteProducto(producto)) }] : [];
+  }), [lineas, porId]);
 
   useEffect(() => {
-    setLineas(leerGuardado());
-    setListo(true);
-  }, []);
-
-  useEffect(() => {
-    if (!listo) return;
+    if (lineas === null || estado !== 'listo') return;
     try {
-      localStorage.setItem(CLAVE, JSON.stringify(lineas));
+      localStorage.setItem(CLAVE, JSON.stringify(items.map(({ id, cantidad }) => ({ id, cantidad }))));
     } catch {
-      // Navegación privada o almacenamiento bloqueado: el carrito vive solo en memoria.
+      // Si el navegador bloquea el almacenamiento, el carrito sigue funcionando en memoria.
     }
-  }, [lineas, listo]);
+  }, [estado, items, lineas]);
 
   const agregar = useCallback((producto, cantidad = 1) => {
-    if (producto.stock <= 0) {
-      toast.error('Este producto está agotado');
+    const actual = porId.get(producto.id);
+    const existente = items.find((item) => item.id === producto.id);
+    if (!actual?.stock || producto.stock <= 0) {
+      toast.error('No hay existencias disponibles para agregar este producto.');
       return;
     }
-    const linea = lineas.find((l) => l.id === producto.id);
-    const pedida = (linea?.cantidad ?? 0) + cantidad;
-    const nueva = Math.min(pedida, producto.stock);
-    setLineas((actual) =>
-      actual.some((l) => l.id === producto.id)
-        ? actual.map((l) => (l.id === producto.id ? { ...l, cantidad: nueva } : l))
-        : [...actual, { id: producto.id, cantidad: nueva }],
-    );
-    if (pedida > producto.stock) toast.warning(`Solo quedan ${producto.stock} unidades de este producto`);
-    else toast.success('Agregado al carrito', { description: producto.nombre });
+    if (!existente && items.length >= MAX_PRODUCTOS) {
+      toast.error('Puedes incluir hasta 20 productos distintos por reserva.');
+      return;
+    }
+
+    const limite = Math.min(limiteProducto(actual), limiteProducto(producto));
+    if (existente?.cantidad >= limite) {
+      toast.warning(`Puedes reservar hasta ${limite} unidades de este producto.`);
+    } else {
+      setLineas((previas) => {
+        const vigentes = (previas ?? []).filter(({ id }) => porId.get(id)?.stock > 0);
+        const linea = vigentes.find(({ id }) => id === producto.id);
+        if (linea) {
+          return vigentes.map((item) => item.id === producto.id
+            ? { ...item, cantidad: Math.min(limite, item.cantidad + cantidad) }
+            : item);
+        }
+        return vigentes.length < MAX_PRODUCTOS
+          ? [...vigentes, { id: producto.id, cantidad: Math.min(cantidad, limite) }]
+          : vigentes;
+      });
+      toast.success('Agregado al carrito', { description: producto.nombre });
+    }
     setAbierto(true);
-  }, [lineas]);
+  }, [items, porId]);
 
   const cambiarCantidad = useCallback((id, cantidad) => {
-    const producto = PRODUCTOS.find((x) => x.id === id);
-    setLineas((actual) =>
-      cantidad <= 0
-        ? actual.filter((l) => l.id !== id)
-        : actual.map((l) => (l.id === id ? { ...l, cantidad: Math.min(cantidad, producto?.stock ?? cantidad) } : l)),
-    );
-  }, []);
+    const producto = porId.get(id);
+    if (!producto) return;
+    setLineas((actual) => cantidad <= 0
+      ? actual.filter((linea) => linea.id !== id)
+      : actual.map((linea) => linea.id === id ? { ...linea, cantidad: Math.min(cantidad, limiteProducto(producto)) } : linea));
+  }, [porId]);
 
-  const quitar = useCallback((id) => setLineas((actual) => actual.filter((l) => l.id !== id)), []);
+  const quitar = useCallback((id) => setLineas((actual) => actual.filter((linea) => linea.id !== id)), []);
   const vaciar = useCallback(() => setLineas([]), []);
-
-  const valor = useMemo(() => {
-    const items = lineas
-      .map((l) => ({ ...l, producto: PRODUCTOS.find((x) => x.id === l.id) }))
-      .filter((l) => l.producto);
-    const total = items.reduce((suma, l) => suma + l.producto.precio_venta * l.cantidad, 0);
-    const unidades = items.reduce((suma, l) => suma + l.cantidad, 0);
-    return { items, total, unidades, abierto, setAbierto, agregar, cambiarCantidad, quitar, vaciar };
-  }, [lineas, abierto, agregar, cambiarCantidad, quitar, vaciar]);
+  const valor = useMemo(() => ({
+    items, abierto, setAbierto, agregar, cambiarCantidad, quitar, vaciar,
+    total: items.reduce((suma, { producto, cantidad }) => suma + producto.precio_venta * cantidad, 0),
+    unidades: items.reduce((suma, { cantidad }) => suma + cantidad, 0),
+  }), [items, abierto, agregar, cambiarCantidad, quitar, vaciar]);
 
   return <CarritoContext.Provider value={valor}>{children}</CarritoContext.Provider>;
 }
 
 export function useCarrito() {
-  const contexto = useContext(CarritoContext);
-  if (!contexto) throw new Error('useCarrito debe usarse dentro de <CarritoProvider>');
-  return contexto;
+  return useContext(CarritoContext);
 }

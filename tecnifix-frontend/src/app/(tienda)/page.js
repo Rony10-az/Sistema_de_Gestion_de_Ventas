@@ -13,6 +13,8 @@ import { PruebasEscenario } from '../../components/tienda/inicio/PruebasEscenari
 import { ResenasEscenario } from '../../components/tienda/inicio/ResenasEscenario';
 import { SeccionClara } from '../../components/tienda/inicio/SeccionClara';
 import { Temporada } from '../../components/tienda/inicio/Temporada';
+import { InicioReal } from '../../components/tienda/inicio/InicioReal';
+import { DEMO_TIENDA } from '../../services/tienda.service';
 
 export const metadata = {
   title: 'Repuestos y accesorios tecnológicos',
@@ -20,6 +22,8 @@ export const metadata = {
 };
 
 export default function InicioTienda() {
+  if (!DEMO_TIENDA) return <InicioReal />;
+
   return (
     <>
       <div data-seccion="Inicio">

@@ -10,7 +10,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Compass, Grid2x2, MessageSquare, Search, ShieldCheck, Wrench } from 'lucide-react';
 import { formatearSoles } from '../../lib/formato';
 import { cn } from '../../lib/utils';
-import { CATEGORIAS, PRODUCTOS, categoriaPorId } from '../../mocks/tienda.mock';
+import { useCatalogoTienda } from '../../context/CatalogoTiendaContext';
+import { EstadoCatalogo } from './EstadoCatalogo';
 
 const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -23,13 +24,13 @@ const RAPIDOS = [
   { icono: MessageSquare, texto: 'Preguntas frecuentes', detalle: 'Lo que más consultan', href: '/#preguntas' },
 ];
 
-function buscar(texto) {
+function buscar(texto, { productos: inventario, categorias: familias, categoriaPorId }) {
   const q = normalizar(texto.trim());
   if (!q) return [{ grupo: 'Acceso rápido', items: RAPIDOS }];
-  const productos = PRODUCTOS.filter((x) => normalizar(`${x.nombre} ${x.marca} ${categoriaPorId(x.categoria_id)?.nombre}`).includes(q))
+  const productos = inventario.filter((x) => normalizar(`${x.nombre} ${x.sku} ${x.codigo_fabricante ?? ''} ${x.gtin ?? ''} ${x.marca ?? ''} ${categoriaPorId(x.categoria_id)?.nombre ?? ''}`).includes(q))
     .slice(0, 6)
-    .map((x) => ({ producto: x, texto: x.nombre, detalle: `${x.marca} · ${formatearSoles(x.precio_venta)}`, href: `/catalogo/${x.slug}` }));
-  const categorias = CATEGORIAS.filter((c) => normalizar(`${c.nombre} ${c.resumen}`).includes(q)).map((c) => ({
+    .map((x) => ({ producto: x, texto: x.nombre, detalle: `${x.marca || x.sku} · ${formatearSoles(x.precio_venta)}`, href: `/catalogo/${x.slug}` }));
+  const categorias = familias.filter((c) => normalizar(`${c.nombre} ${c.resumen ?? ''}`).includes(q)).map((c) => ({
     icono: Grid2x2, texto: c.nombre, detalle: 'Categoría', href: `/catalogo?categoria=${c.slug}`,
   }));
   const paginas = RAPIDOS.filter((r) => normalizar(`${r.texto} ${r.detalle}`).includes(q));
@@ -43,7 +44,8 @@ function buscar(texto) {
 export function BuscadorTienda({ abierto, alCambiar }) {
   const [texto, setTexto] = useState('');
   const [elegido, setElegido] = useState(0);
-  const grupos = useMemo(() => buscar(texto), [texto]);
+  const catalogo = useCatalogoTienda();
+  const grupos = useMemo(() => buscar(texto, catalogo), [texto, catalogo]);
   const total = grupos.reduce((n, g) => n + g.items.length, 0);
 
   useEffect(() => setElegido(0), [texto]);
@@ -96,7 +98,8 @@ export function BuscadorTienda({ abierto, alCambiar }) {
 
           <div id="resultados-buscador" className="flex-1 overflow-y-auto p-3">
             {texto.trim() && <p className="px-3 pb-1 text-xs text-muted-foreground">{total} {total === 1 ? 'resultado' : 'resultados'}</p>}
-            {total === 0 && (
+            {catalogo.estado !== 'listo' && <EstadoCatalogo />}
+            {catalogo.estado === 'listo' && total === 0 && (
               <p className="px-3 py-10 text-center text-white">
                 No encontramos &quot;{texto.trim()}&quot;.
                 <span className="mt-1 block text-sm text-muted-foreground">Prueba con &quot;cargador&quot;, &quot;SSD&quot; o &quot;pantalla&quot;.</span>

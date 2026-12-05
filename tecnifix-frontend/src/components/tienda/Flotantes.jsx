@@ -15,6 +15,7 @@ import { cn } from '../../lib/utils';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
 import { Boletin } from './Boletin';
 import { Chat } from './Chat';
+import { DEMO_TIENDA } from '../../services/tienda.service';
 import { irA } from './movimiento/Navegacion';
 
 const REDES = [
@@ -179,15 +180,23 @@ export function Flotantes() {
 
   return (
     <>
-      <Laterales />
+      {DEMO_TIENDA && <Laterales />}
       <Rombos />
       <div className={cn('fixed left-3 z-40 md:left-4', abajo)}>
-        {chat && <Chat alCerrar={() => setChat(false)} />}
+        {chat && DEMO_TIENDA && <Chat alCerrar={() => setChat(false)} />}
+        {chat && !DEMO_TIENDA && (
+          <div className="mb-3 grid max-w-[calc(100vw-2rem)] gap-3 rounded-2xl border border-white/15 bg-[#08070d] p-4 text-white sm:w-72">
+            <p className="font-semibold">Ayuda de la tienda</p>
+            <p className="text-sm text-muted-foreground">El chat en línea aún no está disponible.</p>
+            <Link href="/#preguntas" onClick={() => setChat(false)} className="text-sm underline">Cómo reservar</Link>
+            <Link href="/#responsable" onClick={() => setChat(false)} className="text-sm underline">Contacto y horario</Link>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setChat((v) => !v)}
           aria-expanded={chat}
-          aria-label={chat ? 'Cerrar chat de ayuda' : 'Abrir chat de ayuda'}
+          aria-label={chat ? 'Cerrar ayuda de la tienda' : 'Abrir ayuda de la tienda'}
           className="degradado-marca relative grid size-14 place-items-center rounded-full text-white shadow-brillo-fuerte transition-transform hover:scale-105 active:scale-95"
         >
           {!chat && <span className="absolute inset-0 animate-ping rounded-full bg-primary/40 [animation-duration:2.6s] [animation-iteration-count:3]" aria-hidden="true" />}

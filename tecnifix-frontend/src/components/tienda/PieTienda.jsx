@@ -1,10 +1,13 @@
+'use client';
+
 // Pie de la tienda: franja de garantías con la valoración, columnas de enlaces, boletín,
 // medios de pago y una cinta con los precios del catálogo.
 
 import Link from 'next/link';
 import { Camera, MessageCircle, Music2, Play } from 'lucide-react';
 import { formatearSoles } from '../../lib/formato';
-import { CATEGORIAS, CONTACTO, PRODUCTOS } from '../../mocks/tienda.mock';
+import { useCatalogoTienda } from '../../context/CatalogoTiendaContext';
+import { CONTACTO } from '../../mocks/tienda.mock';
 import { Boletin } from './Boletin';
 import { Logo } from './Cabecera';
 import { Estrellas } from './Estrellas';
@@ -17,7 +20,6 @@ const GARANTIAS = [
 ];
 
 const COLUMNAS = [
-  { titulo: 'Tienda', enlaces: CATEGORIAS.map((c) => ({ texto: c.nombre, href: `/catalogo?categoria=${c.slug}` })) },
   {
     titulo: 'Ayuda',
     enlaces: [
@@ -48,11 +50,14 @@ const REDES = [
 ];
 
 export function PieTienda() {
-  const precios = PRODUCTOS.slice(0, 12);
+  const { categorias, productos, demo } = useCatalogoTienda();
+  const precios = productos.slice(0, 12);
+  const enlacesTienda = categorias.map((c) => ({ texto: c.nombre, href: `/catalogo?categoria=${c.slug}` }));
+  const columnas = [{ titulo: 'Tienda', enlaces: [{ texto: 'Ver catálogo', href: '/catalogo' }, ...enlacesTienda] }, ...COLUMNAS];
   return (
     <footer className="th-rejilla relative overflow-hidden border-t border-white/[0.06] bg-[#050409] pt-10">
       <div className="th-ancho">
-        <div className="grid gap-5 border-b border-white/[0.08] pb-8 sm:grid-cols-2 lg:grid-cols-[repeat(4,1fr)_auto]">
+        {demo && <div className="grid gap-5 border-b border-white/[0.08] pb-8 sm:grid-cols-2 lg:grid-cols-[repeat(4,1fr)_auto]">
           {GARANTIAS.map(([titulo, detalle]) => (
             <p key={titulo} className="flex gap-3">
               <span className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-[#d9b46a]" aria-hidden="true" />
@@ -68,7 +73,7 @@ export function PieTienda() {
             </p>
             <p className="text-xs text-muted-foreground">126 reseñas</p>
           </div>
-        </div>
+        </div>}
 
         <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.5fr]">
           <div className="flex flex-col gap-4">
@@ -77,13 +82,13 @@ export function PieTienda() {
             <p className="max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
               Repuestos y accesorios tecnológicos con stock real, comprobante electrónico y asesoría para elegir bien.
             </p>
-            <p className="text-sm text-white/85">
+            {demo && <p className="text-sm text-white/85">
               {CONTACTO.telefono}
               <br />
               {CONTACTO.correo}
-            </p>
+            </p>}
           </div>
-          {COLUMNAS.map((col) => (
+          {columnas.map((col) => (
             <nav key={col.titulo} aria-label={col.titulo}>
               <p className="font-mono text-[0.62rem] uppercase tracking-[0.22em] text-[#d9b46a]">{col.titulo}</p>
               <ul className="mt-4 flex flex-col gap-2.5">
@@ -100,24 +105,24 @@ export function PieTienda() {
           <div className="th-caja th-esquinas flex flex-col gap-3 self-start p-6">
             <p className="font-display text-xl font-semibold uppercase leading-tight text-white">Saber cuida. Tu equipo lo nota.</p>
             <p className="text-sm text-muted-foreground">Consejos y novedades en tu correo.</p>
-            <Boletin apilado />
-            <ul className="mt-1 flex gap-2" aria-label="Redes (próximamente)">
+            {demo ? <Boletin apilado /> : <p className="text-sm text-muted-foreground">Inscripciones aún no disponibles.</p>}
+            {demo && <ul className="mt-1 flex gap-2" aria-label="Redes (próximamente)">
               {REDES.map(([nombre, Icono]) => (
                 <li key={nombre} title={`${nombre}: próximamente`} className="grid size-9 place-items-center rounded-full border border-[#d9b46a]/45 text-[#d9b46a]">
                   <Icono className="size-4" aria-hidden="true" />
                   <span className="sr-only">{nombre}</span>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/[0.08] py-5 text-sm text-white/75">
+        {demo && <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/[0.08] py-5 text-sm text-white/75">
           <span className="font-mono text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">Aceptamos</span>
           {PAGOS.map((p) => (
             <span key={p}>{p}</span>
           ))}
-        </div>
+        </div>}
         <div className="relative h-px bg-gradient-to-r from-[#d9b46a]/60 via-primary/40 to-[#d9b46a]/60" aria-hidden="true">
           <span className="absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-[#d9b46a] bg-[#050409]" />
         </div>
@@ -127,7 +132,7 @@ export function PieTienda() {
         </div>
       </div>
 
-      <div className="flex items-stretch border-t border-white/[0.08] bg-black/60 pb-20 lg:pb-16">
+      {precios.length > 0 && <div className="flex items-stretch border-t border-white/[0.08] bg-black/60 pb-20 lg:pb-16">
         <p className="hidden shrink-0 items-center border-r border-white/[0.08] px-5 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground sm:flex">
           Precios de hoy
         </p>
@@ -147,7 +152,7 @@ export function PieTienda() {
             ))}
           </div>
         </div>
-      </div>
+      </div>}
     </footer>
   );
 }

@@ -10,7 +10,8 @@ import { ArrowRight, Plus } from 'lucide-react';
 import { useCarrito } from '../../context/CarritoContext';
 import { formatearSoles } from '../../lib/formato';
 import { cn } from '../../lib/utils';
-import { categoriaPorId, estadoStock } from '../../mocks/tienda.mock';
+import { useCatalogoTienda } from '../../context/CatalogoTiendaContext';
+import { estadoStock } from '../../mocks/tienda.mock';
 import { Estrellas } from './Estrellas';
 
 export function ChipEtiqueta({ children, className }) {
@@ -44,8 +45,9 @@ export function ChipStock({ producto, className }) {
   );
 }
 
-export function TarjetaProducto({ producto, prioridad = false, className }) {
+export function TarjetaProducto({ producto, prioridad = false, tituloComo: Titulo = 'h3', className }) {
   const { agregar } = useCarrito();
+  const { categoriaPorId } = useCatalogoTienda();
   const [cargada, setCargada] = useState(false);
   const agotado = producto.stock <= 0;
   const enlace = `/catalogo/${producto.slug}`;
@@ -77,14 +79,14 @@ export function TarjetaProducto({ producto, prioridad = false, className }) {
 
       <div className="flex flex-1 flex-col gap-2.5 p-5">
         <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-[#d9b46a]">
-          {producto.marca} · {categoriaPorId(producto.categoria_id)?.nombre}
+          {[producto.marca, categoriaPorId(producto.categoria_id)?.nombre].filter(Boolean).join(' · ') || producto.sku}
         </p>
-        <h3 className="font-display text-[1.05rem] leading-snug text-white">
+        <Titulo className="font-display text-[1.05rem] leading-snug text-white">
           <Link href={enlace} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {producto.nombre}
           </Link>
-        </h3>
-        <Estrellas valor={producto.calificacion} resenas={producto.resenas} />
+        </Titulo>
+        {producto.resenas > 0 && <Estrellas valor={producto.calificacion} resenas={producto.resenas} />}
         <ChipStock producto={producto} />
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
           <p className="flex flex-wrap items-baseline gap-2">
