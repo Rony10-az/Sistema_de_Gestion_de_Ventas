@@ -29,6 +29,7 @@ export const MENU = [
     grupo: 'Ventas',
     items: [
       { href: '/ventas', texto: 'Ventas', icono: 'ventas', roles: ['admin', 'vendedor'] },
+      { href: '/reservas', texto: 'Reservas', icono: 'reservas', roles: ['admin', 'vendedor'] },
       { href: '/clientes', texto: 'Clientes', icono: 'clientes', roles: ['admin', 'vendedor'] },
       { href: '/reportes', texto: 'Reportes', icono: 'reportes', roles: ['admin'] },
     ],

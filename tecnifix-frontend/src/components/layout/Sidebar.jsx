@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ArrowUpRight, ChartColumn, LayoutDashboard, Package, PackagePlus, ReceiptText, Tags, Truck, UserCog, Users,
+  ArrowUpRight, ChartColumn, ClipboardList, LayoutDashboard, Package, PackagePlus, ReceiptText, Tags, Truck, UserCog, Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { menuParaRol } from '@/lib/roles';
@@ -16,6 +16,7 @@ const ICONOS = {
   proveedores: Truck,
   compras: PackagePlus,
   ventas: ReceiptText,
+  reservas: ClipboardList,
   clientes: Users,
   reportes: ChartColumn,
   usuarios: UserCog,
