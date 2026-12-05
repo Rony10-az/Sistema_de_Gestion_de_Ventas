@@ -9,9 +9,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, BadgeCheck, Plus } from 'lucide-react';
 import { useCarrito } from '../../../context/CarritoContext';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { formatearSoles } from '../../../lib/formato';
 import { cn } from '../../../lib/utils';
-import { DESTACADOS, GARANTIAS, productoPorSlug } from '../../../mocks/tienda.mock';
+import { DESTACADOS, GARANTIAS } from '../../../mocks/tienda.mock';
 import { Estrellas } from '../Estrellas';
 import { Palabras, VideoFondo } from '../movimiento/Efectos';
 import { anim, useEscenario } from '../movimiento/escenario';
@@ -21,16 +22,20 @@ import { Revelar } from '../Revelar';
 // El primer producto aparece cuando el título ya está encendido
 const INICIO = 0.08;
 
-const LISTA = DESTACADOS.map((d) => ({ ...d, producto: productoPorSlug(d.slug) }));
+// Los cuatro destacados del diseño, con el producto del catálogo (precio y stock reales).
+function useDestacados() {
+  const { productoDelDiseno } = useCatalogoTienda();
+  return DESTACADOS.map((d) => ({ ...d, producto: productoDelDiseno(d.slug) })).filter((d) => d.producto);
+}
 
-function Ficha({ item, numero, className }) {
+function Ficha({ item, numero, total, className }) {
   const { agregar } = useCarrito();
   const { producto } = item;
   return (
     <article className={cn('th-caja th-esquinas th-reflector flex flex-col gap-3 p-6', className)}>
       <div className="flex items-center justify-between">
         <span className="th-chip-oro">{item.insignia}</span>
-        <span className="font-mono text-xs text-muted-foreground">{numero} / {LISTA.length}</span>
+        <span className="font-mono text-xs text-muted-foreground">{numero} / {total}</span>
       </div>
       <h3 className="font-display text-[1.75rem] font-light leading-tight text-white">{producto.nombre}</h3>
       <Estrellas valor={producto.calificacion} resenas={producto.resenas} />
@@ -67,6 +72,7 @@ function Ficha({ item, numero, className }) {
 
 export function ProductosEscenario() {
   const [actual, setActual] = useState(-1);
+  const LISTA = useDestacados();
   const { ref, fijo } = useEscenario((p) => {
     const i = p < INICIO ? -1 : Math.min(LISTA.length - 1, Math.floor(((p - INICIO) / (1 - INICIO)) * LISTA.length));
     setActual(i);
@@ -131,7 +137,7 @@ export function ProductosEscenario() {
                   {LISTA.map((item, i) => (
                     <Link
                       key={item.slug}
-                      href={`/catalogo/${item.slug}`}
+                      href={`/catalogo/${item.producto.slug}`}
                       tabIndex={i === actual ? 0 : -1}
                       aria-hidden={i !== actual}
                       aria-label={item.producto.nombre}
@@ -147,7 +153,7 @@ export function ProductosEscenario() {
                   ))}
                 </div>
                 <div className="relative min-h-[26rem]">
-                  {actual >= 0 && <Ficha key={actual} item={LISTA[actual]} numero={actual + 1} className="th-cambio" />}
+                  {actual >= 0 && LISTA[actual] && <Ficha key={actual} item={LISTA[actual]} numero={actual + 1} total={LISTA.length} className="th-cambio" />}
                 </div>
               </>
             )}
@@ -159,7 +165,7 @@ export function ProductosEscenario() {
                     <span className="relative block aspect-square overflow-hidden rounded-3xl border border-white/10 bg-black">
                       <Image src={item.producto.imagenes[0]} alt="" fill sizes="(min-width: 640px) 45vw, 92vw" className="object-cover" />
                     </span>
-                    <Ficha item={item} numero={i + 1} className="flex-1" />
+                    <Ficha item={item} numero={i + 1} total={LISTA.length} className="flex-1" />
                   </Revelar>
                 ))}
               </ul>

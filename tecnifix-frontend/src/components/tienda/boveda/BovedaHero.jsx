@@ -106,15 +106,16 @@ function Escena({ alFallar, puestos }) {
 }
 
 export function BovedaHero({ simple }) {
-  const { demo, productos, productoPorSlug } = useCatalogoTienda();
+  const { productos, productoDelDiseno } = useCatalogoTienda();
   const puestos = useMemo(() => {
-    if (demo) return PUESTOS.map(([rubro, slugs]) => ({ rubro, productos: slugs.map(productoPorSlug).filter(Boolean) }));
+    const delDiseno = PUESTOS.map(([rubro, slugs]) => ({ rubro, productos: slugs.map(productoDelDiseno).filter(Boolean) }));
+    if (delDiseno.every((puesto) => puesto.productos.length)) return delDiseno;
     const disponibles = productos.filter((producto) => producto.stock > 0).slice(0, 9);
     return PUESTOS.map((_, puesto) => ({
       rubro: 'Catálogo',
       productos: disponibles.filter((_, indice) => indice % PUESTOS.length === puesto),
     }));
-  }, [demo, productos, productoPorSlug]);
+  }, [productos, productoDelDiseno]);
   const [modo, setModo] = useState('revisando'); // 'revisando' | '3d' | 'simple'
   const fallar = useRef(() => setModo('simple')).current;
 

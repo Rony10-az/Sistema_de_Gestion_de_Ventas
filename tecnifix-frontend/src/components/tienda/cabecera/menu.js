@@ -1,7 +1,38 @@
 // Datos del menú de la tienda (cabecera, menú de celular y pie).
 
-export function menuDesdeCatalogo({ demo, categorias, productos }) {
+// Con la API, cada enlace del diseño apunta al producto o la categoría real.
+function menuReal({ productoDelDiseno, categoriaDelDiseno }) {
+  const resolver = (href) => {
+    if (href.startsWith('/catalogo?categoria=')) {
+      const categoria = categoriaDelDiseno(href.split('=')[1]);
+      return categoria ? cat(categoria.slug) : null;
+    }
+    if (href.startsWith('/catalogo/')) {
+      const producto = productoDelDiseno(href.split('/')[2]);
+      return producto ? `/catalogo/${producto.slug}` : null;
+    }
+    return href;
+  };
+  return MENU.map((seccion) => {
+    const enlaces = seccion.enlaces
+      .map((enlace) => ({ ...enlace, href: resolver(enlace.href) }))
+      .filter((enlace) => enlace.href);
+    const principal = resolver(seccion.enlace.href);
+    if (!principal || !enlaces.length) return null;
+    return {
+      ...seccion,
+      enlaces,
+      enlace: { ...seccion.enlace, href: principal },
+      destacado: seccion.destacado && productoDelDiseno(seccion.destacado)?.slug,
+    };
+  }).filter(Boolean);
+}
+
+export function menuDesdeCatalogo(catalogo) {
+  const { demo, categorias, productos } = catalogo;
   if (demo) return MENU;
+  const completo = menuReal(catalogo);
+  if (completo.length > 1) return completo;
   return [{
     id: 'catalogo', titulo: 'Catálogo', nombre: 'Catálogo', eyebrow: 'Inventario de TecniFix',
     descripcion: 'Explora los productos por categoría, consulta el stock y reserva tu pedido.',

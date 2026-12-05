@@ -7,9 +7,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check, GraduationCap, HeartHandshake, Mail, MessageSquare, Phone, ShieldCheck, ShoppingBag, Smartphone, Store, Wrench } from 'lucide-react';
 import { useCarrito } from '../../../context/CarritoContext';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { formatearSoles } from '../../../lib/formato';
 import { cn } from '../../../lib/utils';
-import { CONTACTO, TALLER, foto, productoPorSlug } from '../../../mocks/tienda.mock';
+import { CONTACTO, TALLER, foto } from '../../../mocks/tienda.mock';
 import { Revelar } from '../Revelar';
 
 const AYUDAS = [
@@ -129,7 +130,10 @@ const ABANICO = [
 
 export function KitDestacado() {
   const { agregar } = useCarrito();
-  const kit = productoPorSlug('kit-destornilladores-64');
+  const { productoDelDiseno } = useCatalogoTienda();
+  const kit = productoDelDiseno('kit-destornilladores-64');
+  if (!kit) return null;
+  const abanico = ABANICO.map((pieza) => ({ ...pieza, producto: productoDelDiseno(pieza.slug) })).filter((pieza) => pieza.producto);
 
   return (
     <section id="kit" data-seccion="El kit" style={{ '--estimado': '875px' }} className="th-cerca th-rejilla th-division py-24 lg:py-32">
@@ -137,14 +141,14 @@ export function KitDestacado() {
         <Revelar className="th-expandir">
           <div className="group relative mx-auto aspect-[5/4] w-full max-w-xl">
             <span className="absolute -inset-[8%] bg-[radial-gradient(closest-side,hsl(var(--primary)/0.3),transparent)]" aria-hidden="true" />
-            {ABANICO.map(({ slug, clase }) => (
+            {abanico.map(({ slug, clase, producto }) => (
               <Link
                 key={slug}
-                href={`/catalogo/${slug}`}
+                href={`/catalogo/${producto.slug}`}
                 className={cn('absolute aspect-[3/4] w-[54%] overflow-hidden rounded-3xl border border-white/10 bg-black shadow-[0_30px_70px_-20px_rgb(0_0_0/0.9)] transition-transform duration-700 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)]', clase)}
-                aria-label={productoPorSlug(slug).nombre}
+                aria-label={producto.nombre}
               >
-                <Image src={productoPorSlug(slug).imagenes[0]} alt="" fill sizes="(min-width: 1024px) 20rem, 50vw" className="object-cover" />
+                <Image src={producto.imagenes[0]} alt="" fill sizes="(min-width: 1024px) 20rem, 50vw" className="object-cover" />
               </Link>
             ))}
           </div>
@@ -192,6 +196,7 @@ export function KitDestacado() {
 }
 
 export function Apoyo() {
+  const { hrefCategoria } = useCatalogoTienda();
   return (
     <section id="apoyo" data-seccion="Apoyo" style={{ '--estimado': '463px' }} className="th-cerca th-division py-24">
       <div className="th-ancho">
@@ -220,7 +225,7 @@ export function Apoyo() {
                 <li className="flex items-center gap-2.5"><Check className="size-4 text-accent-foreground" aria-hidden="true" /> Recibimos tu pieza antigua sin costo</li>
                 <li className="flex items-center gap-2.5"><Check className="size-4 text-accent-foreground" aria-hidden="true" /> Baterías y pantallas van aparte, por seguridad</li>
               </ul>
-              <Link href="/catalogo?categoria=repuestos" className="th-boton-borde th-boton-chico mt-2 w-fit">
+              <Link href={hrefCategoria('repuestos')} className="th-boton-borde th-boton-chico mt-2 w-fit">
                 Ver repuestos <ArrowRight className="th-flecha size-4" aria-hidden="true" />
               </Link>
             </div>

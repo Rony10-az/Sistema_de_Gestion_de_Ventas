@@ -11,6 +11,7 @@ import {
   RotateCcw, ShieldCheck, ShoppingBag, Smartphone, Store, Wallet, Wrench, Zap,
 } from 'lucide-react';
 import { useCarrito } from '../../../context/CarritoContext';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { formatearSoles } from '../../../lib/formato';
 import { cn } from '../../../lib/utils';
 import { ASISTENTE, recomendar } from '../../../mocks/tienda.mock';
@@ -31,7 +32,8 @@ const VENTAJAS = [
 
 function Resultado({ respuestas, alReiniciar }) {
   const { agregar } = useCarrito();
-  const { exacto, productos } = recomendar(respuestas);
+  const catalogo = useCatalogoTienda();
+  const { exacto, productos } = recomendar(respuestas, catalogo.productos);
 
   return (
     <div className="flex animate-in flex-col gap-5 fade-in slide-in-from-bottom-2 duration-500">

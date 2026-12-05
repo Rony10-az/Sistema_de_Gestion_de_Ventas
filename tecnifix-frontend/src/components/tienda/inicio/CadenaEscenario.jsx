@@ -7,6 +7,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Cable, Wrench, Zap } from 'lucide-react';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { foto } from '../../../mocks/tienda.mock';
 import { Palabras } from '../movimiento/Efectos';
 import { anim, useEscenario } from '../movimiento/escenario';
@@ -15,17 +16,17 @@ const ESLABONES = [
   {
     icono: Zap, titulo: 'Energía', imagen: foto('photo-1557767382-97b28f5488e7'),
     texto: 'Un buen cargador y un cable que aguante. Sin eso, todo lo demás se queda sin batería.',
-    enlace: { texto: 'Cargadores y cables', href: '/catalogo?categoria=cargadores-y-cables' },
+    enlace: { texto: 'Cargadores y cables', categoria: 'cargadores-y-cables' },
   },
   {
     icono: Cable, titulo: 'Conexión', imagen: foto('photo-1760376789487-994070337c76'),
     texto: 'Hubs, HDMI y Wi-Fi para que tu laptop hable con el monitor, la red y tus accesorios.',
-    enlace: { texto: 'Ver periféricos', href: '/catalogo?categoria=perifericos' },
+    enlace: { texto: 'Ver periféricos', categoria: 'perifericos' },
   },
   {
     icono: Wrench, titulo: 'Mantenimiento', imagen: foto('photo-1597138804456-e7dca7f59d54'),
     texto: 'Limpieza, pasta térmica y repuestos a tiempo. Es lo que hace que tu equipo dure años.',
-    enlace: { texto: 'Repuestos y herramientas', href: '/catalogo?categoria=repuestos' },
+    enlace: { texto: 'Repuestos y herramientas', categoria: 'repuestos' },
   },
 ];
 
@@ -34,6 +35,7 @@ const ENTRADAS = [0.5, 0.65, 0.8];
 
 export function CadenaEscenario() {
   const { ref } = useEscenario();
+  const { hrefCategoria } = useCatalogoTienda();
 
   return (
     <section ref={ref} id="cadena" data-seccion="Cadena" className="th-escenario" style={{ '--alto': '300vh' }}>
@@ -77,7 +79,7 @@ export function CadenaEscenario() {
             <ul className="mt-3 grid gap-5 md:grid-cols-3">
               {ESLABONES.map((e, i) => (
                 <li key={e.titulo} {...anim('entra', ENTRADAS[i], { dy: 70 })}>
-                  <Link href={e.enlace.href} className="th-caja th-esquinas th-elevable group flex h-full flex-col overflow-hidden">
+                  <Link href={hrefCategoria(e.enlace.categoria)} className="th-caja th-esquinas th-elevable group flex h-full flex-col overflow-hidden">
                     <span className="relative block h-[clamp(7rem,17vh,12rem)] overflow-hidden border-b border-white/[0.07] lg:[@media(max-height:760px)]:h-[11vh]">
                       <Image src={e.imagen} alt="" fill sizes="(min-width: 768px) 30vw, 92vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
                     </span>

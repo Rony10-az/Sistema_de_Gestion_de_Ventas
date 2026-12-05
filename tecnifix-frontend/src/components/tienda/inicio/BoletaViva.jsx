@@ -6,6 +6,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ScanLine } from 'lucide-react';
+import { useCatalogoTienda } from '../../../context/CatalogoTiendaContext';
 import { formatearSoles } from '../../../lib/formato';
 import { cn } from '../../../lib/utils';
 import { BOLETA } from '../../../mocks/tienda.mock';
@@ -14,23 +15,36 @@ import { Revelar } from '../Revelar';
 
 const PAUSA = 5; // turnos de espera con la boleta completa
 
+// Con la API la boleta se arma con productos y precios del catálogo: [slug del diseño, cantidad]
+const LINEAS_REALES = [
+  ['ssd-nvme-1tb', 1], ['memoria-ram-ddr4-16gb', 1], ['kit-mantenimiento-pc', 1], ['cable-usb-c-trenzado-2m', 2],
+  ['cargador-gan-65w', 1], ['mouse-inalambrico-silencioso', 1], ['audifonos-tws', 1], ['cable-hdmi-2-1-2m', 1],
+];
+
 export function BoletaViva() {
+  const { demo, productoDelDiseno } = useCatalogoTienda();
+  const reales = demo ? [] : LINEAS_REALES
+    .map(([slug, cantidad]) => [productoDelDiseno(slug), cantidad])
+    .filter(([producto]) => producto)
+    .map(([producto, cantidad]) => [producto.nombre, cantidad, producto.precio_venta]);
+  const lineas = reales.length ? reales : BOLETA;
+  const cuantas = lineas.length;
   const [ref, visible] = useEnPantalla({ margen: '0px 0px -20% 0px' });
   const [paso, setPaso] = useState(0);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPaso(BOLETA.length);
+      setPaso(cuantas);
       return undefined;
     }
     if (!visible) return undefined;
-    const id = setInterval(() => setPaso((n) => (n >= BOLETA.length + PAUSA ? 0 : n + 1)), 650);
+    const id = setInterval(() => setPaso((n) => (n >= cuantas + PAUSA ? 0 : n + 1)), 650);
     return () => clearInterval(id);
-  }, [visible]);
+  }, [visible, cuantas]);
 
-  const anotadas = Math.min(paso, BOLETA.length);
-  const total = BOLETA.slice(0, anotadas).reduce((s, [, c, p]) => s + c * p, 0);
-  const completa = anotadas === BOLETA.length;
+  const anotadas = Math.min(paso, cuantas);
+  const total = lineas.slice(0, anotadas).reduce((s, [, c, p]) => s + c * p, 0);
+  const completa = anotadas === cuantas;
 
   return (
     <section ref={ref} id="boleta" data-seccion="Boleta" style={{ '--estimado': '484px' }} className="th-cerca th-rejilla th-division overflow-hidden py-24 lg:py-32">
@@ -66,7 +80,7 @@ export function BoletaViva() {
               <span className="text-xs">BOLETA ELECTRÓNICA · B001-000128</span>
             </div>
             <ol className="grid sm:grid-cols-2 sm:gap-x-6">
-              {BOLETA.map(([nombre, cantidad, precio], i) => {
+              {lineas.map(([nombre, cantidad, precio], i) => {
                 const escrita = i < anotadas;
                 const activa = i === anotadas - 1 && !completa;
                 return (
