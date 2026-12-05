@@ -29,7 +29,7 @@ Lee todo y comprueba **cada punto** en el proyecto. La columna "Hoy" es el punto
 
 | ✔ | Punto | Requisito | Hoy |
 |---|---|---|---|
-| ⬜ | A.1 | Aplicación desplegada en la nube (Render, Vercel, Railway, Supabase, Mongo Atlas, etc.) | **Falta:** solo el frontend está en Vercel, con datos de prueba; el backend y la base no están desplegados |
+| ✅ | A.1 | Aplicación desplegada en la nube (Render, Vercel, Railway, Supabase, Mongo Atlas, etc.) | **Hecho:** frontend en Vercel, API y PostgreSQL en Render. Falta repetir el flujo completo en la URL pública |
 | ⬜ | A.2 | Autenticación y seguridad: usuarios y roles | Implementado; comprobar con la API real |
 | ⬜ | A.3 | Variables de entorno y buenas prácticas | Hay archivos `.env.example` y ningún `.env` en el repositorio |
 | ⬜ | B.1 | Modelo E-R (o diagramas de colecciones, según la base) | [`docs/modelo-er.png`](../../docs/modelo-er.png); comprobar que esté al día |
@@ -93,8 +93,9 @@ Cuando todo funcione con la API real, quita las simulaciones: `src/mocks/`, las 
 accesos de prueba del login y `register()` de `services/auth.service.js` (su ruta ya no existe).
 
 > [!WARNING]
-> **No borres los datos de prueba hasta que el backend esté publicado en internet.** La demo en Vercel funciona con
-> ellos y dejaría de funcionar. Coordínalo antes con Rony y con Oscar.
+> **El backend ya está publicado** y Vercel usa la API real, así que los datos de prueba de `src/mocks/` ya no los lee la demo
+> pública. Se conservan porque `NEXT_PUBLIC_USE_MOCKS=true` sigue sirviendo para trabajar sin backend. No los borres sin
+> coordinarlo antes con Rony y con Oscar.
 
 Si algo falla en el backend, **no modifiques `tecnifix-backend/`**: avisa a Rony con la pantalla, la ruta, el código de
 respuesta y el mensaje.

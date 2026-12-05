@@ -25,6 +25,10 @@ Con `NEXT_PUBLIC_USE_MOCKS=true` (valor por defecto) la app funciona **sin el ba
 | Almacenero | `almacen@tecnifix.pe` |
 
 Cuando el backend esté corriendo, cambia a `NEXT_PUBLIC_USE_MOCKS=false` y ajusta `NEXT_PUBLIC_API_URL`.
+**Vercel ya está así**, apuntando a `https://tecnifix-api.onrender.com`. Estas variables se fijan al compilar: cambiarlas exige
+volver a desplegar. En modo API la cabecera de la tienda arma su menú con las categorías de la base (**Catálogo** y **Ayuda**);
+las cinco secciones del mock solo aparecen con `USE_MOCKS=true`. Los usuarios de la tabla son de la base local: **no existen
+en la base publicada**, donde el personal se crea desde **Usuarios**.
 
 ## Estructura
 

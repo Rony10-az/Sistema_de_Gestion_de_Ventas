@@ -1,35 +1,38 @@
 # TecniFix · Tareas pendientes del backend
 
-Actualizado al 30 de noviembre de 2026. Solo backend.
+Actualizado al 5 de diciembre de 2026. Solo backend.
 
-**Resumen:** los módulos están programados, incluidas las reservas de la tienda. Según el
-README principal, el flujo del panel y las pantallas de inventario ya se probaron con la
-API real. Lo que queda es publicar la API y la base, y algunas mejoras opcionales.
+**Resumen:** los módulos están programados y **la API y la base ya están publicadas en Render**
+(`https://tecnifix-api.onrender.com`). Lo que queda es probar los tres roles, cargar datos
+coherentes desde el panel, repetir el flujo en la URL pública y cerrar los avisos de seguridad.
 
 Prioridad: 🔴 necesario para entregar · 🟡 conviene hacerlo · ⚪ opcional.
 
-## 1. Decisión previa
+## 1. Decisión previa · resuelta
 
-| Prioridad | Tarea | Responsable | Listo cuando |
-|---|---|---|---|
-| 🔴 | Confirmar con el docente si el backend y la base deben estar en la nube. La rúbrica lo pide y hoy son locales | Rony | Hay respuesta; define la sección 2 |
+La rúbrica pide backend y base en la nube. Se publicaron en Render (decisión del equipo; el plan
+original hablaba de Supabase, ver [arquitectura](../../docs/ARQUITECTURA_Y_DESPLIEGUE.md#5-decisiones-que-cambiaron-respecto-al-plan)).
 
 ## 2. Publicar la API y PostgreSQL
 
-**El código ya está preparado** (`DATABASE_URL` y SSL, sin datos de prueba en producción,
-primer administrador, validación del `JWT_SECRET`, CORS, proxy y `/health`). Pasos en
+**Hecho:** base y servicio creados con `render.yaml`, `/health` responde `ok`, migraciones `001` a `006`
+aplicadas, primer administrador creado con `ADMIN_*`, CORS para Vercel y Vercel apuntando a la API.
+La base tiene **25 productos y 7 categorías** (5 `ICE-*` y 20 `TFX-*` de
+[`catalogo_demo.sql`](../src/database/datos-demo/catalogo_demo.sql)). Pasos en
 [`docs/DESPLIEGUE.md`](../../docs/DESPLIEGUE.md).
 
 | Prioridad | Tarea | Responsable | Listo cuando |
 |---|---|---|---|
-| 🔴 | Crear la base y el servicio en Render con `render.yaml` | Rony y Jerónimo | `/health` responde `ok` |
-| 🔴 | Crear el primer administrador con `ADMIN_*` | Rony | Se puede entrar al panel publicado |
-| 🔴 | Apuntar Vercel a la API (`NEXT_PUBLIC_API_URL`, sin datos de prueba) | Oscar | La demo consulta la API publicada |
+| 🔴 | Borrar `ADMIN_PASSWORD` del panel de Render | Rony | La variable ya no existe y el admin sigue entrando |
+| 🔴 | Rotar la contraseña de la base de Render (se compartió en el chat) y actualizar `DATABASE_URL` | Rony | La API sigue respondiendo con la nueva |
+| 🟡 | Anotar la fecha de caducidad de la base gratuita | Rony | Fecha visible para el equipo, con plan B |
 
 ## 3. Pruebas
 
 | Prioridad | Tarea | Responsable | Listo cuando |
 |---|---|---|---|
+| 🔴 | Probar el login de admin, vendedor y almacenero en Vercel | Rony | Cada rol entra y ve solo lo suyo |
+| 🔴 | Cargar proveedor, cliente, compra y venta desde el panel | Equipo | Reportes y kardex tienen datos coherentes (el stock de `TFX-*` se cargó sin kardex) |
 | 🔴 | Repetir el flujo completo contra la API publicada | Todos | Compra, venta, anulación, reportes y una reserva sin errores |
 | 🟡 | Ejecutar la colección completa dentro de Bruno | Cada responsable, sus carpetas | Todas las peticiones en verde |
 

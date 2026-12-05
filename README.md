@@ -11,26 +11,29 @@ seguir escalando (rate limiting, roles más finos, etc. se añaden sobre esta mi
 
 Actualizado al 5 de diciembre de 2026. ✅ Listo · 🟡 En avance · ⬜ Pendiente
 
-**Demo en línea:** https://tecnifix-frontend.vercel.app (frontend con datos de prueba)
+**En línea:**
+- Frontend: https://tecnifix-frontend.vercel.app (usa la API real)
+- API: https://tecnifix-api.onrender.com (`/health` para comprobarla). PostgreSQL también en Render.
 
 > [!IMPORTANT]
 > **Después del `git pull`, ejecuten `npm run db:setup`** en `tecnifix-backend/` (o `docker compose up --build -d`).
 > Sin la migración `006`, las pantallas de productos fallan.
 >
-> **Tienda y reservas · entrega del frontend**
+> **Estado de la entrega · 5 de diciembre**
 >
 > | Punto | Estado | Detalle |
 > |---|---|---|
-> | Productos en el panel | ✅ Verificado con la API local | Alta y edición de `marca`, `codigo_fabricante`, `gtin` e `imagen_url` |
-> | Tienda con la API real | ✅ Verificada con la API local | Portada, catálogo, ficha, buscador, carrito y formulario de reservas en PC y a 390 px |
-> | Reservas en el panel | ✅ Implementado | Admin y vendedor consultan `/reservas`. Una reserva se guarda y el stock se descuenta solo al cobrar la venta |
-> | API y PostgreSQL en la nube | ⬜ Pendiente | Rony y Jerónimo crean los servicios, comparten la URL HTTPS y verifican `/health`; Oscar configura Vercel |
+> | API y PostgreSQL en la nube | ✅ Publicadas en Render | `/health` responde `ok`, 14 tablas de negocio, migraciones `001` a `006` y CORS para Vercel |
+> | Vercel con la API real | ✅ | `NEXT_PUBLIC_USE_MOCKS=false`: la tienda lista los productos de la base publicada |
+> | Catálogo publicado | ✅ 25 productos y 7 categorías | 5 `ICE-*` (sin foto) y 20 `TFX-*` con foto, cargados con [`catalogo_demo.sql`](tecnifix-backend/src/database/datos-demo/catalogo_demo.sql). Precios de compra y stock son de ejemplo |
+> | Administrador y cuentas | 🟡 | El admin existe en Render. Falta probar el login de cada rol y borrar `ADMIN_PASSWORD` |
+> | Tienda y reservas | ✅ Local · 🟡 Render | Verificadas con la API local. Falta registrar una reserva real contra la API publicada |
 > | Contenido de tienda e Icecat | ⬜ Pendiente | Cuenta del proyecto, imágenes autorizadas y contenido real de promociones, contacto, reseñas, chat y boletín |
 >
-> Vercel mantiene el modo de demostración hasta verificar la API pública. Para presentar con datos de PostgreSQL en
-> local, aplica las migraciones y usa `NEXT_PUBLIC_USE_MOCKS=false` antes de compilar el frontend.
-> Pasos en la [guía de la tienda](tecnifix-frontend/equipo-frontend/conectar-tienda.md) y la
-> [guía de despliegue](docs/DESPLIEGUE.md).
+> En modo API el menú de la tienda se arma con las categorías de la base (secciones **Catálogo** y **Ayuda**); las cinco
+> secciones del mock solo aparecen con `NEXT_PUBLIC_USE_MOCKS=true`.
+> Pasos en la [guía de la tienda](tecnifix-frontend/equipo-frontend/conectar-tienda.md), la
+> [guía de despliegue](docs/DESPLIEGUE.md) y [arquitectura y despliegue](docs/ARQUITECTURA_Y_DESPLIEGUE.md).
 
 **Avance del frontend · Gabriel (Haro).** Ocho pantallas del panel rediseñadas y flujo principal verificado con la API
 real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/informe-gabriel.md) y la
@@ -50,8 +53,8 @@ real. Consulta el [informe de verificación](tecnifix-frontend/equipo-frontend/i
 | Ventas | ✅ | ✅ Caja, historial, comprobante y anulación con motivo | Yakeli y Adriana |
 | Pagos y reportes | ✅ | ✅ Pago simulado en la caja y pantalla de reportes | Yakeli y Adriana |
 | Dashboard | ✅ Usa los reportes | ✅ Una vista para administrador, vendedor y almacenero | Yakeli y Adriana |
-| Despliegue | ⬜ Backend y base | 🟡 Demo en Vercel con datos de prueba | Rony · Oscar |
-| Tienda pública | ✅ Catálogo y reservas | ✅ API real en local. Demo de Vercel en modo de prueba | Jerónimo · Oscar y Gabriel |
+| Despliegue | ✅ API y base en Render | ✅ Vercel con la API real | Rony · Oscar |
+| Tienda pública | ✅ Catálogo y reservas | ✅ Conectada a la API; catálogo de 25 productos en Render | Jerónimo · Oscar y Gabriel |
 | Pruebas automáticas en cada push (GitHub Actions) | ✅ | ✅ Lint y build | Rony |
 
 El 30/11 se probó el flujo del panel con Express y PostgreSQL en escritorio y a 390 px.
@@ -106,22 +109,27 @@ y admiten 10 envíos por IP cada 15 minutos. Contrato en
 | Clientes y ficha | `/clientes` y `/clientes/[id]` | Adriana y Yakeli · rediseño: Gabriel | ✅ | ✅ Rediseñados |
 
 El [informe de Gabriel](tecnifix-frontend/equipo-frontend/informe-gabriel.md) distingue las comprobaciones por pantalla.
-La tienda local puede consultar la API real. La demo pública conserva el modo de prueba hasta verificar el despliegue.
+La tienda de Vercel consulta la API publicada en Render; la local, la API de tu equipo. La columna «API local» indica que
+la comprobación del equipo fue en local; falta repetirla en la URL pública.
 
 ## Lo que falta (importante)
 
 En orden de urgencia:
 
+Ya hechos: API y PostgreSQL publicadas, CORS para Vercel, Vercel con la API real y catálogo de 25 productos.
+
 | # | Pendiente | Quién | Listo cuando |
 |---|---|---|---|
-| 1 | Publicar la API y PostgreSQL con las migraciones hasta la 006, compartir la URL HTTPS y habilitar CORS para Vercel | Rony · Jerónimo | La demo puede consultar la API pública y registrar una reserva |
-| 2 | Probar Icecat con `ICE-001` a `ICE-005` y definir las fuentes de promociones, contacto, reseñas, chat y boletín | Oscar · Gabriel | La tienda puede mostrar contenido real en sus secciones actuales |
-| 3 | Verificar la portada, el catálogo, la ficha, el buscador, el carrito y las reservas en Vercel | Gabriel · Oscar | Se registra y consulta una reserva contra la API publicada |
-| 4 | Retirar el modo de datos de prueba después de verificar el despliegue | Gabriel · Oscar · Rony | La demo funciona con la API pública |
-| 5 | Completar UX/UI, repetir las pruebas de tienda en PC y celular y realizar una prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Se registran los resultados de integración, lint, build, Lighthouse y usabilidad |
-| 6 | Ensayar la presentación y actualizar el informe final | Todos | Se demuestra el flujo completo y se documentan sus resultados |
+| 1 | Probar el login de admin, vendedor y almacenero en Vercel; borrar `ADMIN_PASSWORD` de Render y rotar la contraseña de la base | Rony | Los tres roles entran y ven solo lo suyo |
+| 2 | Cargar proveedor, cliente, una compra y una venta desde el panel | Equipo | Reportes, dashboard y kardex muestran datos coherentes |
+| 3 | Registrar y consultar una **reserva real** contra la API publicada | Gabriel · Oscar | La reserva aparece en `/reservas` del panel |
+| 4 | Repetir el flujo completo (compra, venta, anulación, reportes, reserva) en la URL pública | Todos | Sin errores |
+| 5 | Probar Icecat con `ICE-001` a `ICE-005` y definir las fuentes de promociones, contacto, reseñas, chat y boletín | Oscar · Gabriel | La tienda muestra contenido real en sus secciones |
+| 6 | Revisar la fecha de caducidad de la base gratuita de Render y actualizar los diagramas `.png` de `docs/` | Rony | Fecha anotada y diagramas con TecniFix, tres roles y 14 tablas |
+| 7 | Completar UX/UI, repetir las pruebas de tienda en PC y celular y hacer una prueba con una persona ajena al desarrollo | Gabriel · equipo frontend | Resultados de lint, build, Lighthouse y usabilidad registrados |
+| 8 | Ensayar la presentación y actualizar el informe final | Todos | Se demuestra el flujo completo |
 
-En local, la tienda registra una reserva y el personal la consulta en el panel. El detalle del frontend está en la
+La tienda registra una reserva y el personal la consulta en el panel (verificado en local). El detalle del frontend está en la
 [guía del equipo](tecnifix-frontend/equipo-frontend/README.md).
 
 Arquitectura, tecnologías y despliegue: [`docs/ARQUITECTURA_Y_DESPLIEGUE.md`](docs/ARQUITECTURA_Y_DESPLIEGUE.md).
@@ -222,10 +230,13 @@ El frontend consume la API vía `NEXT_PUBLIC_API_URL` (ver `tecnifix-frontend/.e
 
 ```
 Sistema_de_Gestion_de_Ventas/
-├── docs/                 → contrato de la API, modelo E-R, diagramas y notas del equipo
+├── docs/                 → API.md, ARQUITECTURA_Y_DESPLIEGUE.md, DESPLIEGUE.md, modelo E-R y diagramas
 ├── tecnifix-backend/     → API REST con Express (ver tecnifix-backend/README.md)
+│   └── src/database/     → migraciones, seeds/ (se aplican con db:seed) y datos-demo/ (carga manual)
 ├── tecnifix-frontend/    → Interfaz con Next.js (ver tecnifix-frontend/README.md)
-└── docker-compose.yml    → base de datos, backend y frontend
+├── .github/workflows/    → ci.yml: pruebas, lint y build en cada push (no despliega)
+├── render.yaml           → plano de Render: base tecnifix-db y servicio tecnifix-api
+└── docker-compose.yml    → base de datos, backend y frontend en local
 ```
 
 Cada carpeta (`tecnifix-backend/`, `tecnifix-frontend/`) es independiente: su propio `package.json`,

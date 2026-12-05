@@ -159,7 +159,7 @@ página (app/) → componentes del módulo → services/ → lib/fetcher.js → 
 - **Carrito y reserva.** **`context/CarritoContext`** guarda el carrito en `localStorage` (con otra clave en modo API que en la demo), admite hasta 20 productos distintos y 100 unidades por producto, igual que la API. `FormularioReserva` valida nombre, DNI o RUC y celular en el navegador, y la API vuelve a validar.
 - **Portada según el modo.** Con la API, la portada (`InicioReal`) muestra solo lo que existe: catálogo y buscador reales, y en cada sección sin fuente de datos (promociones, reseñas, contacto) un aviso de «no hay … publicados» en vez de contenido inventado. La portada animada con textos de ejemplo queda solo para la demo.
 - **Reservas en el panel.** La pantalla `/reservas` consulta `GET /reservas` (administrador y vendedor). Todavía no se puede cambiar el estado de una reserva.
-- **Modo de datos de prueba** (`NEXT_PUBLIC_USE_MOCKS=true`): cada servicio usa `src/mocks/` con la misma forma que la API, de modo que el frontend funciona sin backend. La demo de Vercel se mantiene así hasta verificar la API pública.
+- **Modo de datos de prueba** (`NEXT_PUBLIC_USE_MOCKS=true`): cada servicio usa `src/mocks/` con la misma forma que la API, de modo que el frontend funciona sin backend. La demo de Vercel ya **no** usa este modo: se compila con `USE_MOCKS=false` y lee la API de Render.
 
 ### 2.5 Modelo de datos (PostgreSQL)
 
@@ -310,7 +310,7 @@ El archivo [`render.yaml`](../render.yaml) define dos recursos:
 
 | Recurso | Configuración |
 |---|---|
-| Base `tecnifix-db` | PostgreSQL, base `sistema_ventas`, plan gratuito |
+| Base `tecnifix-db` | PostgreSQL, base `sistema_ventas` (Render le añade un sufijo: hoy `sistema_ventas_e9fx`), plan gratuito |
 | Servicio `tecnifix-api` | Docker (`tecnifix-backend/Dockerfile`), plan gratuito, comprobación de salud en `/health` |
 
 **Qué hace el contenedor al arrancar** (CMD del `Dockerfile`):
@@ -359,7 +359,8 @@ compilar**, así que cambiarlas exige volver a desplegar.
 4. En Vercel, definir `NEXT_PUBLIC_API_URL` y `NEXT_PUBLIC_USE_MOCKS=false`, y **volver a desplegar**.
 5. Entrar al panel con el administrador y crear las cuentas del personal en **Usuarios**.
 6. Borrar `ADMIN_PASSWORD` del panel de Render.
-7. Cargar desde el panel categorías, proveedores, productos y una compra (producción empieza vacía).
+7. Cargar categorías, proveedores, productos y una compra desde el panel (producción empieza vacía). Para mostrar la tienda sin
+   esperar, aplicar `datos-demo/catalogo_demo.sql` (ver [`DESPLIEGUE.md`](DESPLIEGUE.md#cargar-datos-de-demostración-en-la-base-publicada)).
 8. Repetir el flujo completo contra la URL publicada: compra → venta → anulación → reportes → reserva.
 
 ### 4.6 Integración continua
@@ -423,19 +424,23 @@ Docker local `SEED_DEMO` es `true` por defecto; **nunca debe estarlo en la nube*
 - CORS permite `https://tecnifix-frontend.vercel.app`.
 - La conexión a la base en la nube **funciona**: 15 tablas (las 14 de negocio y `schema_migrations`) y las migraciones aplicadas.
 - El primer administrador (`ADMIN_*`) existe, con rol `admin` y activo.
-- Se cargaron los 5 productos de prueba `ICE-001` a `ICE-005` con `seed_productos_icecat.sql` y la categoría `General`. `GET /tienda/productos` devuelve `total: 5`.
-- La tienda pública del frontend quedó conectada a la API (commit `78741c7`, de Gabriel); el equipo la verificó contra una API **local**. **No se ha probado contra la API publicada en Render**: Vercel sigue en modo demostración.
+- El catálogo de la base publicada tiene **25 productos y 7 categorías**: los 5 `ICE-001` a `ICE-005` (categoría `General`, sin foto) y los 20 `TFX-101` a `TFX-120` de [`catalogo_demo.sql`](../tecnifix-backend/src/database/datos-demo/catalogo_demo.sql) (6 categorías, con foto). `GET /tienda/productos` devuelve `total: 25`; `TFX-118` está sin stock a propósito.
+- **Vercel ya usa la API publicada** (`NEXT_PUBLIC_USE_MOCKS=false`): la tienda lista los productos de Render. En ese modo la cabecera arma su menú con las categorías de la base (secciones **Catálogo** y **Ayuda**), no con las cinco secciones del mock.
+- La tienda pública del frontend quedó conectada a la API (commit `78741c7`, de Gabriel).
+
+**Datos de demostración (importante):** los 20 productos TFX salen del mock de la tienda. Sus **precios de compra son inventados** (65 % del precio de venta) y su **stock se cargó directo, sin compra ni kardex**. Sirven para mostrar la tienda, no para auditar inventario. Para una demo coherente del kardex, registra una compra desde el panel.
 
 **Pendiente:**
 
 | # | Pendiente | Responsable |
 |---|---|---|
-| 1 | En Vercel, definir `NEXT_PUBLIC_API_URL=https://tecnifix-api.onrender.com` y `NEXT_PUBLIC_USE_MOCKS=false`, y volver a desplegar | Oscar |
-| 2 | Iniciar sesión en el panel publicado con el administrador (ya existe en la base; falta probar el login) | Rony |
-| 3 | Cargar los productos reales desde el panel (hoy solo están los 5 de prueba, con precios y stock inventados y sin foto) | Equipo |
-| 4 | Repetir el flujo completo contra la API publicada, incluida una reserva real | Todos |
-| 5 | Definir el contenido real de promociones, contacto, reseñas, chat y boletín, y las fotos con Icecat | Oscar · Gabriel |
-| 6 | Actualizar `arquitectura.png` y `arquitectura_capas.png` (muestren TecniFix, los tres roles y las 14 tablas) | Rony |
-| 7 | Quitar `register()` de `services/auth.service.js` del frontend | Frontend |
-| 8 | Borrar `ADMIN_PASSWORD` del panel de Render tras el primer ingreso | Rony |
-| 9 | Revisar la fecha de caducidad de la base gratuita de Render | Rony |
+| 1 | Probar el login de **cada rol** (admin, vendedor, almacenero) en Vercel. El admin existe; el personal se crea desde **Usuarios** con contraseñas de 12 caracteres o más | Rony |
+| 2 | Cargar un proveedor, un cliente, una compra y una venta desde el panel, para que reportes y kardex tengan datos | Equipo |
+| 3 | Repetir el flujo completo contra la API publicada, incluida una **reserva real** (deja una fila en `reservas`; no hay ruta para borrarla) | Todos |
+| 4 | Definir el contenido real de promociones, contacto, reseñas, chat y boletín, y las fotos con Icecat para `ICE-001` a `ICE-005` | Oscar · Gabriel |
+| 5 | Actualizar `arquitectura.png`, `arquitectura_capas.png` y `modelo-er.png` (TecniFix, tres roles y 14 tablas) | Rony |
+| 6 | Quitar `register()` de `services/auth.service.js` del frontend | Frontend |
+| 7 | Borrar `ADMIN_PASSWORD` del panel de Render | Rony |
+| 8 | Revisar la fecha de caducidad de la base gratuita de Render | Rony |
+| 9 | Rotar la contraseña de la base de datos de Render (se compartió en el chat del equipo) y actualizar `DATABASE_URL` | Rony |
+| 10 | Opcional: pasar `ICE-001` a `ICE-005` de `General` a su categoría real | Equipo |

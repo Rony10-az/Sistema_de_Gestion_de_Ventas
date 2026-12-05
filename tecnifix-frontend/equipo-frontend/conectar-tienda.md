@@ -5,7 +5,9 @@
 > [!IMPORTANT]
 > **Estado al 5 de diciembre de 2026.** La conexión ya está implementada y se verifica con Express y PostgreSQL en
 > local. Con `NEXT_PUBLIC_USE_MOCKS=false`, la tienda usa los endpoints públicos. Admin y vendedor ven las reservas en
-> `/reservas`. Vercel sigue en modo de prueba hasta que Rony y Jerónimo compartan la URL de la API publicada.
+> `/reservas`. **Vercel ya usa la API publicada** (`https://tecnifix-api.onrender.com`, `NEXT_PUBLIC_USE_MOCKS=false`) y
+> lista los 25 productos de la base de Render; falta registrar una reserva real en ella. Solo el origen de Vercel pasa
+> el CORS: para probar desde `localhost` contra Render hay que añadirlo a `CORS_ORIGIN`.
 >
 > Para presentar, ejecuta las indicaciones de la sección 0 con la migración `006`. Abre la portada, busca `ICE-003`,
 > agrega el producto al carrito y registra una reserva con datos de ensayo. Entra como admin o vendedor, abre

@@ -1,8 +1,10 @@
 # TecniFix · Cómo publicar la API y la base
 
-El código está preparado y simulado en local. **Todavía no se ha publicado ni probado en
-ningún proveedor.** Las cuentas y las claves las crea cada responsable en el panel del
-proveedor: nunca van en el repositorio ni en el chat.
+**Estado (5 de diciembre de 2026): publicado en Render.** La API es
+`https://tecnifix-api.onrender.com` y su PostgreSQL vive en el mismo proveedor; el frontend
+está en Vercel. Esta guía sirve para repetir el despliegue o moverlo a otro proveedor. Las
+cuentas y las claves las crea cada responsable en el panel del proveedor: nunca van en el
+repositorio ni en el chat.
 
 ## Opción recomendada: Render
 
@@ -45,3 +47,44 @@ en UTF-8.
 - Producción empieza **vacía**: registra categorías, proveedores, productos y una compra
   desde el panel.
 - Comprueba compra → venta → anulación → reportes contra la URL publicada.
+- Abre `/health` unos minutos antes: el plan gratuito suspende el servicio y la primera respuesta tarda.
+
+## Cargar datos de demostración en la base publicada
+
+Con `SEED_DEMO=false` la base arranca sin productos. Para mostrar la tienda hay dos scripts
+**manuales** (no se aplican solos ni con `db:seed`):
+
+| Archivo | Carga |
+|---|---|
+| `tecnifix-backend/src/database/seeds/seed_productos_icecat.sql` | 5 productos `ICE-001` a `ICE-005` en la categoría `General` (la categoría debe existir) |
+| `tecnifix-backend/src/database/datos-demo/catalogo_demo.sql` | 6 categorías y 20 productos `TFX-101` a `TFX-120`, con foto. Se puede repetir sin duplicar |
+
+Los dos usan el nombre de la categoría y el `sku` como llave, así que repetirlos es seguro.
+Para aplicarlos hace falta la **External Database URL** de Render (panel de la base →
+Connections) y una red que permita el puerto 5432. Desde PowerShell, en `tecnifix-backend/`:
+
+```powershell
+$env:DATABASE_URL = "<External Database URL de Render>"
+@'
+const fs = require('fs');
+const { Client } = require('pg');
+(async () => {
+  const c = new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+  await c.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query(fs.readFileSync('src/database/datos-demo/catalogo_demo.sql', 'utf8'));
+    await c.query('COMMIT');
+  } catch (e) { await c.query('ROLLBACK'); throw e; }
+  console.log((await c.query('SELECT (SELECT COUNT(*) FROM categorias)::int categorias, (SELECT COUNT(*) FROM productos)::int productos')).rows[0]);
+  await c.end();
+})().catch((e) => { console.error('ERROR:', e.message); process.exit(1); });
+'@ | node -
+```
+
+Debe imprimir `categorias: 7, productos: 25`. Los precios de compra y el stock de esos
+productos son de ejemplo y **no generan kardex**; para una demo de inventario coherente,
+registra una compra desde el panel.
+
+Si la conexión da `ETIMEDOUT`, la red bloquea el puerto 5432 (prueba con otra red). Si da
+`password authentication failed`, revisa el usuario y la contraseña de la URL.

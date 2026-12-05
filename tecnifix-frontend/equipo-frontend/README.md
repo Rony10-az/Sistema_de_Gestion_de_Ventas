@@ -3,7 +3,7 @@
 Cómo poner a funcionar el frontend, cómo está organizado, qué falta y quién lo hace.
 No escribas aquí contraseñas, tokens ni datos personales: todo el que tenga acceso al repositorio puede leerlo.
 
-**Última actualización:** 5 de diciembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con datos de prueba)
+**Última actualización:** 5 de diciembre de 2026 · **Demo en línea:** https://tecnifix-frontend.vercel.app (con la API real de Render)
 
 > [!IMPORTANT]
 > **Presentación:** los ocho rediseños del panel y el flujo de tienda y reservas están verificados con la API local.
@@ -159,7 +159,7 @@ solo aceptan `efectivo`, `tarjeta` y `yape`; las ventas tienen `fecha` (antes `c
 | Parte | Estado | Quién |
 |---|---|---|
 | Base: Tailwind, shadcn/ui, tema estilo hodl.swiss, layout del panel, menú por rol y componentes comunes | **Listo** | Oscar |
-| Tienda pública: portada, catálogo, ficha, carrito y buscador `Ctrl+K` | **Verificada con API local**. Vercel conserva el modo de prueba | Oscar · conexión: Gabriel |
+| Tienda pública: portada, catálogo, ficha, carrito y buscador `Ctrl+K` | **Verificada con API local**. Vercel ya usa la API de Render (25 productos); falta probar una reserva real allí | Oscar · conexión: Gabriel |
 | Reservas en el panel | **Verificadas con API local** en `/reservas` | Gabriel |
 | Login, páginas de error, menú lateral y barra superior | **Rediseñados** | Gabriel |
 | Productos, categorías, proveedores, compras, ajustes y kardex | **Rediseñados** | Gabriel |

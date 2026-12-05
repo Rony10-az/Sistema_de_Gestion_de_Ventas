@@ -3,11 +3,13 @@
 Qué está listo, qué falta y cómo trabajar. No escribas aquí contraseñas, tokens ni datos
 personales: todo el que tenga acceso al repositorio puede leerlo.
 
-Actualizado al 30 de noviembre de 2026.
+Actualizado al 5 de diciembre de 2026.
 
 ## 1. Listo
 
-- [x] Base local: `npm run db:setup` crea las tablas (11, más 2 de reservas) y los datos de prueba
+- [x] Base local: `npm run db:setup` crea las 14 tablas de negocio y los datos de prueba
+- [x] API y PostgreSQL publicadas en Render (`render.yaml`), con CORS para Vercel y `/health`
+- [x] Catálogo de demostración en la base publicada: 25 productos y 7 categorías (`datos-demo/catalogo_demo.sql`)
 - [x] Un usuario de prueba por rol
 - [x] Login con JWT y permisos por rol (`verificarRol`)
 - [x] Categorías, proveedores y productos (`precio_compra`, `precio_venta`, stock mínimo)
@@ -36,15 +38,20 @@ Lista completa y ordenada por prioridad: [PENDIENTES.md](PENDIENTES.md).
 - [x] Cortar las sesiones abiertas de un usuario desactivado o con rol cambiado
 - [x] Errores inesperados con 500 sin detalles internos, y 404 en JSON
 - [x] Contrato de auth y usuarios en `docs/API.md`
-### Antes de entregar (lo importante que falta)
+### Antes de entregar
 
-- [ ] Confirmar con el docente si el despliegue en la nube es obligatorio
-- [ ] Si lo es: conexión a la base en la nube (`DATABASE_URL` y SSL) y confiar en el proxy
-      para que el límite por IP funcione
-- [ ] `CORS_ORIGIN` con la URL del frontend en Vercel
-- [ ] Ruta `/health` para comprobar que la API está viva
-- [ ] No cargar los usuarios de prueba en producción (hoy Docker los crea al arrancar)
-- [ ] Rechazar el `JWT_SECRET` de ejemplo al arrancar
+- [x] Despliegue en la nube (obligatorio según la rúbrica): Render
+- [x] Conexión a la base en la nube (`DATABASE_URL` y SSL) y `TRUST_PROXY` para el límite por IP
+- [x] `CORS_ORIGIN` con la URL del frontend en Vercel
+- [x] Ruta `/health` para comprobar que la API está viva
+- [x] No cargar los usuarios de prueba en producción (`SEED_DEMO=false`)
+- [x] Rechazar el `JWT_SECRET` de ejemplo al arrancar
+- [ ] Probar el login de los tres roles en Vercel
+- [ ] Borrar `ADMIN_PASSWORD` de Render y rotar la contraseña de la base
+- [ ] Revisar la fecha de caducidad de la base gratuita
+- [ ] Repetir el flujo completo contra la API publicada
+
+Detalle y orden de prioridad en [PENDIENTES.md](PENDIENTES.md).
 
 ### Inventario (Jerónimo)
 
@@ -73,7 +80,7 @@ Lista completa y ordenada por prioridad: [PENDIENTES.md](PENDIENTES.md).
 - [x] Catálogo público para la tienda (`/tienda`)
 - [x] Columnas opcionales `marca`, `codigo_fabricante`, `gtin` e `imagen_url` (30/11)
 - [ ] Columna `slug` (por ahora la tienda usa el `id`)
-- [x] Reservas de la tienda: `POST /tienda/reservas` y `GET /reservas` (falta que la tienda las use)
+- [x] Reservas de la tienda: `POST /tienda/reservas` y `GET /reservas` (la tienda y el panel ya las usan; falta probarlas en la API publicada)
 
 Los pedidos completos están en
 [`docs/pendientes-backend.md`](../../docs/pendientes-backend.md).

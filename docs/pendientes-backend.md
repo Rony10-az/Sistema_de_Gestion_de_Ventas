@@ -14,12 +14,10 @@ Cómo se usa este archivo:
 
 | Tema | Quién | Estado |
 |---|---|---|
-| Verificar tienda y reservas de Vercel | Frontend · backend | El flujo está conectado y probado en local. Bloqueado en Vercel hasta disponer de la URL pública |
+| Verificar tienda y reservas en Vercel | Frontend · backend | Vercel ya usa la API publicada y lista 25 productos. Falta registrar una **reserva real** y verla en `/reservas` |
 | Quitar `register` de `services/auth.service.js` | Frontend | `POST /auth/register` ya no existe |
-| CORS con la URL de Vercel | Backend | El código ya lo admite con `CORS_ORIGIN`; se configura al publicar |
-| Fotos y fichas con Icecat | Frontend · Oscar | Hay cinco productos de prueba con marca y código (`ICE-001` a `ICE-005`). Falta la cuenta de Icecat y guardar `imagen_url` |
+| Fotos y fichas con Icecat | Frontend · Oscar | `ICE-001` a `ICE-005` siguen sin foto (los `TFX-*` ya traen `imagen_url` de Unsplash). Falta la cuenta de Icecat |
 | Ver las reservas en el panel y cambiar su estado | Por decidir | Admin y vendedor ya tienen la lista en `/reservas`. Falta decidir si habrá una ruta para cambiar el estado |
-| Publicar la API y PostgreSQL | Rony y Jerónimo | Pendiente: crear los servicios, migrar hasta la 006 y compartir la URL |
 | Boletín, chat, reseñas, promociones y contacto | Oscar y Gabriel | Definir la fuente. Hoy no requieren cambios en el backend |
 | Comparación de nombres de categorías con tildes | Jerónimo | Confirmado: ocurre solo si la base usa `LC_CTYPE=C`; la base publicada se debe crear en UTF-8. Con `LC_CTYPE=C`, `LOWER('Revisión')` y `LOWER('REVISIÓN')` no resultaron iguales en la base local. |
 
@@ -48,11 +46,12 @@ Verificación local del 5/12. La interfaz consulta el catálogo, registra la res
 el stock. Los pasos y resultados constan en el
 [informe de Gabriel](../tecnifix-frontend/equipo-frontend/informe-gabriel.md).
 
-## 2. CORS para el despliegue · pendiente
+## 2. CORS y despliegue · resuelto
 
-El frontend está en **https://tecnifix-frontend.vercel.app**. Cuando el backend esté en línea, agregar esa URL a
-`CORS_ORIGIN` (además de `http://localhost:3000`; admite varias separadas por coma) y pasarnos la URL del backend para
-ponerla en `NEXT_PUBLIC_API_URL`.
+La API publicada es **https://tecnifix-api.onrender.com** y `CORS_ORIGIN` es `https://tecnifix-frontend.vercel.app`, de modo
+que **solo Vercel puede llamarla desde un navegador**. Para probar desde `localhost` contra la API publicada hay que
+añadir `http://localhost:3000` a `CORS_ORIGIN` (admite varias separadas por coma). `NEXT_PUBLIC_API_URL` en Vercel ya
+apunta a esa URL.
 
 ---
 
